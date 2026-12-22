@@ -8,10 +8,10 @@ import top.xjunz.tasker.R
 import top.xjunz.tasker.bridge.ClipboardManagerBridge
 import top.xjunz.tasker.engine.applet.action.createProcessor
 import top.xjunz.tasker.engine.applet.action.optimisticVarRefAction
-import top.xjunz.tasker.engine.applet.action.simpleSingleNonNullArgAction
 import top.xjunz.tasker.ktx.foreColored
 import top.xjunz.tasker.ktx.formatSpans
 import top.xjunz.tasker.service.currentService
+import top.xjunz.tasker.task.applet.action.CopyTextAction
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.value.VariantArgType
 
@@ -60,12 +60,11 @@ class TextActionRegistry(id: Int) : AppletOptionRegistry(id) {
 
     @AppletOrdinal(0x0002)
     val copyText = appletOption(R.string.format_copy_text) {
-        simpleSingleNonNullArgAction<String> { text ->
-            ClipboardManagerBridge.copyToClipboard(text)
-            true
-        }
-    }.withUnaryArgument<String>(R.string.text)
-        .hasCompositeTitle()
+        CopyTextAction()
+    }.withUnaryArgument<String>(
+        R.string.text,
+        variantValueType = VariantArgType.TEXT_FORMAT
+    ).hasCompositeTitle()
 
     @AppletOrdinal(0x0003)
     val makeToast = appletOption(R.string.make_toast) {
