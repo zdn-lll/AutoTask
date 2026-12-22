@@ -6,6 +6,8 @@
     <string name="not_has_id">没有ID</string>
     <string name="text_partly_matches">其文本能部分匹配正则表达式</string>
     <string name="not_text_partly_matches">其文本不能部分匹配正则表达式</string>
+    <string name="text_fully_matches">其文本能完全匹配正则表达式</string>
+    <string name="not_text_fully_matches">其文本不能完全匹配正则表达式</string>
     <string name="opt_search_performance">允许优化查找速度</string>
     <string name="tip_opt_search_performance">如果你要根据文字或ID查找控件，并且该控件不在网页中，可指定此规则以较大地提升查找速度。</string>
     <string name="include_invisible_ui_object">允许查找不可见的控件</string>

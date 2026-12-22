@@ -224,7 +224,7 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
     }.withAnonymousSingleValueArgument<String>()
 
     @AppletOrdinal(0x01_05)
-    val textPattern = invertibleAppletOption(R.string.text_matches_pattern) {
+    val textPattern = invertibleAppletOption(R.string.text_fully_matches) {
         nodeTextCriterion { t, v ->
             t?.matches(Regex(v))
         }
