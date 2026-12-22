@@ -4,12 +4,14 @@
 
 package top.xjunz.tasker.bridge
 
+import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import rikka.shizuku.SystemServiceHelper
 import top.xjunz.tasker.app
 import top.xjunz.tasker.isAppProcess
+import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.ktx.execShellCmd
 import top.xjunz.tasker.premium.PremiumMixin
 
@@ -44,6 +46,55 @@ object ActivityManagerBridge {
         } else {
             SystemServiceHelper.getSystemService(Context.ACTIVITY_SERVICE)
                 .execShellCmd("start", "-n", componentName)
+        }
+    }
+
+    /**
+     * Returns recent tasks in the same order as ActivityManager. The returned list may be
+     * restricted to this app in unprivileged mode.
+     */
+    fun getRunningTasks(maxNum: Int = Int.MAX_VALUE): List<ActivityManager.RunningTaskInfo> {
+        return runCatching {
+            ContextBridge.getContext().getSystemService(ActivityManager::class.java)
+                .getRunningTasks(maxNum)
+        }.getOrDefault(emptyList())
+    }
+
+    fun getRunningAppProcesses(): List<ActivityManager.RunningAppProcessInfo> {
+        return runCatching {
+            ContextBridge.getContext().getSystemService(ActivityManager::class.java)
+                .getRunningAppProcesses()
+        }.getOrDefault(emptyList())
+    }
+
+    /**
+     * Brings an existing task to the front. This uses a hidden framework method and is therefore
+     * only expected to succeed in the privileged (Shizuku) process.
+     */
+    fun moveTaskToFront(taskId: Int): Boolean {
+        return runCatching {
+            val am = ContextBridge.getContext().getSystemService(ActivityManager::class.java)
+            val method = ActivityManager::class.java.getDeclaredMethod(
+                "moveTaskToFront",
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType
+            )
+            method.isAccessible = true
+            method.invoke(am, taskId, 0)
+            true
+        }.getOrElse {
+            runCatching {
+                val am = ContextBridge.getContext().getSystemService(ActivityManager::class.java)
+                val method = ActivityManager::class.java.getDeclaredMethod(
+                    "moveTaskToFront",
+                    Int::class.javaPrimitiveType,
+                    Int::class.javaPrimitiveType,
+                    android.os.Bundle::class.java
+                )
+                method.isAccessible = true
+                method.invoke(am, taskId, 0, null)
+                true
+            }.getOrDefault(false)
         }
     }
 }

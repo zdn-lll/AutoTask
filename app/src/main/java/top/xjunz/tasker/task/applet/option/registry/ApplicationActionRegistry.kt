@@ -16,6 +16,8 @@ import top.xjunz.tasker.engine.applet.action.simpleSingleArgAction
 import top.xjunz.tasker.engine.applet.action.simpleSingleNonNullArgAction
 import top.xjunz.tasker.isPrivilegedProcess
 import top.xjunz.tasker.service.ensurePremium
+import top.xjunz.tasker.task.applet.action.MoveAppToFrontAction
+import top.xjunz.tasker.task.applet.action.SwitchToPreviousAppAction
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.flow.ref.ComponentInfoWrapper
 import top.xjunz.tasker.task.applet.value.VariantArgType
@@ -144,4 +146,24 @@ class ApplicationActionRegistry(id: Int) : AppletOptionRegistry(id) {
         PackageManagerBridge.loadLabelOfPackage(pkg)
     }.hasCompositeTitle()
         .shizukuOnly()
+
+    // ---- Added in 1.4.x ----
+
+    @AppletOrdinal(0x0007)
+    val moveAppToFront = appletOption(R.string.format_move_app_to_front) {
+        MoveAppToFrontAction()
+    }.withBinaryArgument<ComponentInfoWrapper, String>(
+        R.string.specified_app,
+        variantValueType = VariantArgType.TEXT_PACKAGE_NAME
+    ).hasCompositeTitle()
+        .shizukuOnly()
+
+    @AppletOrdinal(0x0008)
+    val switchToPreviousApp = appletOption(R.string.switch_to_previous_app) {
+        SwitchToPreviousAppAction()
+    }.withOptionalValueArgument<Int>(
+        R.string.return_times,
+        VariantArgType.INT_QUANTITY,
+        defaultValue = 1
+    ).shizukuOnly()
 }

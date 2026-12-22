@@ -20,6 +20,11 @@ import top.xjunz.tasker.ktx.foreColored
 import top.xjunz.tasker.ktx.formatSpans
 import top.xjunz.tasker.service.uiAutomatorBridge
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
+import top.xjunz.tasker.task.applet.criterion.DurationCriterion
+import top.xjunz.tasker.task.applet.criterion.RunningStateCriterion
+import top.xjunz.tasker.task.applet.criterion.SpecificActivityCriterion
+import top.xjunz.tasker.task.applet.criterion.TopComponentCriterion
+import top.xjunz.tasker.task.applet.criterion.WindowVisibleCriterion
 import top.xjunz.tasker.task.applet.flow.ref.ComponentInfoWrapper
 import top.xjunz.tasker.task.applet.option.AppletOption
 import top.xjunz.tasker.task.applet.value.VariantArgType
@@ -101,6 +106,77 @@ class ApplicationCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
     }.withRefArgument<ComponentInfoWrapper>(R.string.app, substitution = R.string.empty)
         .hasCompositeTitle()
         .withValueArgument<String>(R.string.pane_title, VariantArgType.TEXT_PANE_TITLE)
+
+    // ---- Added in 1.4.x ----
+
+    @AppletOrdinal(0x00_04)
+    val topAppMatches = invertibleAppletOption(R.string.top_app_matches) {
+        TopComponentCriterion(false)
+    }.withValueArgument<String>(
+        R.string.specified_apps,
+        VariantArgType.TEXT_PACKAGE_NAME,
+        isCollection = true
+    )
+
+    @AppletOrdinal(0x00_05)
+    val topActivityMatches = invertibleAppletOption(R.string.top_act_matches) {
+        TopComponentCriterion(true)
+    }.withValueArgument<String>(
+        R.string.specified_activities,
+        VariantArgType.TEXT_ACTIVITY,
+        isCollection = true
+    )
+
+    @AppletOrdinal(0x00_06)
+    val isSpecificActivity = invertibleAppletOption(R.string.is_certain_activity) {
+        SpecificActivityCriterion()
+    }.hasCompositeTitle()
+        .withRefArgument<ComponentInfoWrapper>(R.string.specified_activity, R.string.empty)
+        .withValueArgument<String>(R.string.is_which_activity, VariantArgType.TEXT_ACTIVITY)
+
+    @AppletOrdinal(0x01_02)
+    val isVisible = invertibleAppletOption(R.string.format_is_window_visible) {
+        WindowVisibleCriterion()
+    }.hasCompositeTitle()
+        .withBinaryArgument<String, String>(
+            R.string.specified_app,
+            R.string.empty,
+            VariantArgType.TEXT_PACKAGE_NAME
+        )
+
+    @AppletOrdinal(0x01_03)
+    val inRunningTasks = invertibleAppletOption(R.string.format_is_in_running_tasks) {
+        RunningStateCriterion(false)
+    }.hasCompositeTitle()
+        .withBinaryArgument<String, String>(
+            R.string.specified_app,
+            R.string.empty,
+            VariantArgType.TEXT_PACKAGE_NAME
+        )
+        .shizukuOnly()
+
+    @AppletOrdinal(0x01_04)
+    val inRunningProcesses = invertibleAppletOption(R.string.format_is_in_running_processes) {
+        RunningStateCriterion(true)
+    }.hasCompositeTitle()
+        .withBinaryArgument<String, String>(
+            R.string.specified_app,
+            R.string.empty,
+            VariantArgType.TEXT_PACKAGE_NAME
+        )
+        .shizukuOnly()
+
+    @AppletOrdinal(0x01_05)
+    val durationInThisApp = appletOption(R.string.duration_in_current_app) {
+        DurationCriterion(false)
+    }.withOptionalValueArgument<Int>(R.string.not_less_than, VariantArgType.INT_INTERVAL)
+        .withOptionalValueArgument<Int>(R.string.not_greater_than, VariantArgType.INT_INTERVAL)
+
+    @AppletOrdinal(0x01_06)
+    val durationInThisAct = appletOption(R.string.duration_in_current_act) {
+        DurationCriterion(true)
+    }.withOptionalValueArgument<Int>(R.string.not_less_than, VariantArgType.INT_INTERVAL)
+        .withOptionalValueArgument<Int>(R.string.not_greater_than, VariantArgType.INT_INTERVAL)
 
     @AppletOrdinal(0x01_00)
     private val isSystem = invertibleApplicationOption(R.string.is_system_app) {
