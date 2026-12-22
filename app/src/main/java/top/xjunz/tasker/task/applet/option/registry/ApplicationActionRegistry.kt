@@ -16,6 +16,7 @@ import top.xjunz.tasker.engine.applet.action.simpleSingleArgAction
 import top.xjunz.tasker.engine.applet.action.simpleSingleNonNullArgAction
 import top.xjunz.tasker.isPrivilegedProcess
 import top.xjunz.tasker.service.ensurePremium
+import top.xjunz.tasker.task.applet.action.LaunchAppAction
 import top.xjunz.tasker.task.applet.action.MoveAppToFrontAction
 import top.xjunz.tasker.task.applet.action.SwitchToPreviousAppAction
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
@@ -46,23 +47,19 @@ class ApplicationActionRegistry(id: Int) : AppletOptionRegistry(id) {
 
     @AppletOrdinal(0x0001)
     val launchApp = appletOption(R.string.format_launch) {
-        simpleSingleArgAction<Any?> {
-            requireNotNull(it)
-            val pkg = if (it is String) it else (it as ComponentInfoWrapper).packageName
-            ActivityManagerBridge.startComponent(
-                requireNotNull(PackageManagerBridge.getLaunchIntentFor(pkg)?.component) {
-                    "Launch intent for $it not found!"
-                }
-            )
-            true
-        }
+        LaunchAppAction()
     }.hasCompositeTitle()
         .withBinaryArgument<ComponentInfoWrapper, String>(
             R.string.specified_app, variantValueType = VariantArgType.TEXT_PACKAGE_NAME
         )
+        .withOptionalValueArgument<Boolean>(
+            R.string.try_move_to_front,
+            VariantArgType.BOOLEAN,
+            defaultValue = false
+        )
         .withSingleValueDescriber<String> {
             PackageManagerBridge.loadLabelOfPackage(it)
-        }
+        }.withHelperText(R.string.help_move_to_front)
 
     @AppletOrdinal(0x0002)
     val launchActivity = appletOption(R.string.launch_activity) {

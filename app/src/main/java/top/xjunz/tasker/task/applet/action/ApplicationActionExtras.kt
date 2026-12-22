@@ -27,6 +27,32 @@ private fun taskIdOf(task: android.app.ActivityManager.RunningTaskInfo): Int {
 }
 
 /**
+ * Launches an app. When [tryMoveToFront] is enabled and the app is present in the recent tasks,
+ * the existing task is moved to the front instead of starting a new instance (AutoTask 1.4.7).
+ */
+class LaunchAppAction : Applet() {
+
+    override suspend fun apply(runtime: TaskRuntime): AppletResult {
+        val arg = getArgument(0, runtime)
+        val packageName = packageNameOf(arg) ?: return AppletResult.EMPTY_FAILURE
+        val tryMoveToFront = values[1] as? Boolean ?: false
+        if (tryMoveToFront) {
+            val tasks = ActivityManagerBridge.getRunningTasks(Int.MAX_VALUE)
+            val task = tasks.firstOrNull {
+                it.topActivity?.packageName == packageName || it.baseActivity?.packageName == packageName
+            }
+            if (task != null && ActivityManagerBridge.moveTaskToFront(taskIdOf(task))) {
+                return AppletResult.EMPTY_SUCCESS
+            }
+        }
+        val component = PackageManagerBridge.getLaunchIntentFor(packageName)?.component
+            ?: return AppletResult.EMPTY_FAILURE
+        ActivityManagerBridge.startComponent(component)
+        return AppletResult.EMPTY_SUCCESS
+    }
+}
+
+/**
  * Brings an existing task to the front, or launches the app if it has no task.
  */
 class MoveAppToFrontAction : Applet() {
