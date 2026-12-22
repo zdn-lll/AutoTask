@@ -17,6 +17,7 @@ import top.xjunz.tasker.ktx.format
 import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.criterion.NumberRangeCriterion.Companion.numberRangeCriterion
+import top.xjunz.tasker.task.applet.criterion.RandomizedTimeRangeCriterion
 import top.xjunz.tasker.task.applet.util.WorkdayDataStore
 import top.xjunz.tasker.task.applet.util.IntValueUtil
 import top.xjunz.tasker.task.applet.value.VariantArgType
@@ -98,16 +99,18 @@ class TimeCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
 
     @AppletOrdinal(0x00_04)
     val hourMinSec = invertibleAppletOption(R.string.in_hour_min_sec_range) {
-        numberRangeCriterion<Calendar, Int> {
-            IntValueUtil.composeTime(
-                it.get(Calendar.HOUR_OF_DAY), it.get(Calendar.MINUTE), it.get(Calendar.SECOND)
-            )
-        }
+        RandomizedTimeRangeCriterion()
     }.withValueArgument<Int>(-1, VariantArgType.INT_TIME_OF_DAY, true)
-        .withSingleValueDescriber<List<Int>> {
-            val start = it.firstOrNull()
-            val stop = it.lastOrNull()
-            when {
+        .withOptionalValueArgument<Boolean>(
+            R.string.random_in_range,
+            VariantArgType.BOOLEAN,
+            defaultValue = false
+        )
+        .withValuesDescriber { _, values ->
+            val range = values[0] as? Collection<*> ?: return@withValuesDescriber null
+            val start = range.firstOrNull() as? Int
+            val stop = range.lastOrNull() as? Int
+            val base: String = when {
                 start == null && stop != null -> R.string.format_before.format(formatTimeInDay(stop))
                 start != null && stop == null -> R.string.format_after.format(formatTimeInDay(start))
                 start != null && stop != null -> if (start != stop) {
@@ -118,6 +121,7 @@ class TimeCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
 
                 else -> R.string.no_limit.str
             }
+            if (values[1] as? Boolean == true) "$base > ${R.string.random_in_range.str}" else base
         }
 
     @AppletOrdinal(0x00_05)
