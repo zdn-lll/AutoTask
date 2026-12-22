@@ -324,10 +324,15 @@ class FlowEditorViewModel(states: SavedStateHandle) : FlowViewModel(states) {
         notifyFlowChanged()
     }
 
-    fun replaceWith(target: Applet, replacement: Applet) {
+    // 1.3.1: 替换为支持将一条规则替换成多条规则
+    fun replaceWith(target: Applet, replacements: List<Applet>) {
+        check(replacements.isNotEmpty())
         val parent = target.requireParent()
-        parent[target.index] = replacement
-        replacement.index = target.index
+        val index = target.index
+        parent.removeAt(index)
+        parent.addAll(index, replacements)
+        replacements.forEach { it.parent = parent }
+        updateChildrenIndexesIfNeeded(parent)
         notifyFlowChanged()
     }
 

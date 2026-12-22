@@ -159,7 +159,8 @@ class AppletSelectorDialog : BaseDialogFragment<DialogAppletSelectorBinding>() {
         viewModel.onCompletion = doOnCompletion
         viewModel.setScope(origin)
         viewModel.flow = ContainerFlow().also {
-            it.maxSize = origin.maxSize - origin.size
+            // 1.3.1: 替换为多条规则时，被替换掉的那条不再占位
+            it.maxSize = origin.maxSize - origin.size + if (substitutionMode) 1 else 0
         }
     }
 

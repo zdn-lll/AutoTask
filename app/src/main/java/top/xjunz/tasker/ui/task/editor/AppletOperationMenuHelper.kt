@@ -342,8 +342,7 @@ class AppletOperationMenuHelper(
 
             R.id.item_replace_with ->
                 AppletSelectorDialog().init(applet.requireParent(), true) {
-                    check(it.size == 1)
-                    viewModel.replaceWith(applet, it.single())
+                    viewModel.replaceWith(applet, it)
                 }.setInitialSelectionRegistryId(applet.registryId).show(fm)
 
             R.id.item_add_before, R.id.item_add_after -> {

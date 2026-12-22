@@ -219,18 +219,9 @@ class AppletSelectorViewModel(states: SavedStateHandle) : FlowViewModel(states) 
     }
 
     fun notifyOptionClicked(applet: Applet, index: Int) {
-        if (isSubstitutionMode) {
-            if (flow.isEmpty()) {
-                flow.add(applet)
-            } else {
-                flow[0] = applet
-            }
-            notifyFlowChanged()
+        // 1.3.1: 替换为也支持多条规则（substitutionMode 不再只保留第一条）
+        if (appendApplet(applet)) {
             onAppletAdded.value = index
-        } else {
-            if (appendApplet(applet)) {
-                onAppletAdded.value = index
-            }
         }
     }
 }
