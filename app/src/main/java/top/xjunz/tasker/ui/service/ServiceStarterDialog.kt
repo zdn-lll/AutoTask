@@ -7,6 +7,7 @@ package top.xjunz.tasker.ui.service
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
 import androidx.activity.result.ActivityResultLauncher
@@ -79,9 +80,17 @@ class ServiceStarterDialog : BaseBottomSheetDialog<DialogServiceStarterBinding>(
                     .setData(Uri.parse("package:${BuildConfig.APPLICATION_ID}"))
             )
         }
+        binding.btnGrantBatteryOpt.setNoDoubleClickListener {
+            // 同 1.4.7 ub/d：打开系统的电池优化设置列表
+            runCatching {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+        }
         observe(mvm.operatingMode) {
             binding.root.rootView.beginAutoTransition()
             binding.containerOverlayPermission.isVisible = it == OperatingMode.Accessibility
+            // 1.3.1: 辅助功能模式新增【忽略电池优化】提示
+            binding.containerBatteryOpt.isVisible = it == OperatingMode.Accessibility
             if (it == OperatingMode.Privilege) {
                 binding.tvMode.text = R.string.shizuku.text
                 binding.tvModeIntro.text = R.string.desc_shizuku_mode.text
@@ -129,9 +138,26 @@ class ServiceStarterDialog : BaseBottomSheetDialog<DialogServiceStarterBinding>(
         }
     }
 
+    /**
+     * 1.4.7 `ub/e.l0`：是否已忽略电池优化，决定按钮可用性与文案。
+     */
+    private fun updateBatteryOptButton() {
+        val pm = app.getSystemService(PowerManager::class.java)
+        val ignoring = pm?.isIgnoringBatteryOptimizations(BuildConfig.APPLICATION_ID) == true
+        binding.btnGrantBatteryOpt.isEnabled = !ignoring
+        if (ignoring) {
+            binding.btnGrantBatteryOpt.text = R.string.granted.text
+            binding.btnGrantBatteryOpt.setIconResource(R.drawable.ic_baseline_task_alt_24)
+        } else {
+            binding.btnGrantBatteryOpt.text = R.string.grant.text
+            binding.btnGrantBatteryOpt.setIconResource(R.drawable.ic_chevron_right_24px)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         updateOverlayButton()
+        updateBatteryOptButton()
     }
 
 }

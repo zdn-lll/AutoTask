@@ -163,6 +163,44 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/container_battery_opt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_surface"
+            android:clipToPadding="false"
+            android:gravity="end"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/battery_opt"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textColor="?colorPrimary" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/tip_battery_opt" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_grant_battery_opt"
+                style="@style/Widget.Material3.Button.TextButton.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:insetTop="6dp"
+                android:insetBottom="6dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/grant"
+                app:icon="@drawable/ic_chevron_right_24px"
+                app:iconGravity="textEnd" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/container_overlay_permission"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
