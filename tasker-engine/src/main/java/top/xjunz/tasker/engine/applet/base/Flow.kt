@@ -32,12 +32,15 @@ open class Flow(private val elements: MutableList<Applet> = ArrayList()) : Apple
         for ((index: Int, applet: Applet) in withIndex()) {
             runtime.ensureActive()
             if (runtime.shouldStop) break
+            // 1.4.4: 被禁用的规则按「从规则流中移除」处理（1.4.7 v9.w.J：!isEnabled 直接跳
+            // 过，不调用 onPreApply/onSkipped）。否则被禁用的【如果】会执行 onSkipped 而重置
+            // ifSuccessful，从而影响后面的【那么】/【否则】/【无论如何】。
+            if (!applet.isEnabled) continue
             applet.onPreApply(runtime)
             // Always execute the first applet in a flow and skip an applet if its relation to
             // previous peer applet does not meet the previous execution result.
             if (applet.shouldBeSkipped(runtime)
                 || runtime.shouldSkip()
-                || !applet.isEnabled
                 || (index != 0 && !applet.isAnyway && applet.isAnd != runtime.isSuccessful)
             ) {
                 applet.onSkipped(runtime)

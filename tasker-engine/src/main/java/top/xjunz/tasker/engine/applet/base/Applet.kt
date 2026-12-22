@@ -276,7 +276,8 @@ abstract class Applet {
 
     /**
      * Do something before the applet is executed. At this time, [TaskRuntime.currentApplet] is
-     * not yet assigned to this applet. This is guaranteed to be called even if this is skipped.
+     * not yet assigned to this applet. This is guaranteed to be called even if this is skipped,
+     * unless the applet is disabled (1.4.4: disabled applets are treated as removed).
      *
      * @see Flow.applyFlow
      */
