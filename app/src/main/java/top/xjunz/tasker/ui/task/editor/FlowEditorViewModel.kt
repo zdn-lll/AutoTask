@@ -447,13 +447,15 @@ class FlowEditorViewModel(states: SavedStateHandle) : FlowViewModel(states) {
             }
 
             else -> {
+                // 1.3.1：新建的【单次任务】为空任务（旧版本会默认添加【如果】和【那么】）；
+                // 常驻任务保持默认的【当…】【如果】【那么】。
                 if (taskType == XTask.TYPE_RESIDENT) {
                     val whenFlow = factory.flowRegistry.whenFlow.yield() as When
                     whenFlow.add(factory.eventRegistry.contentChanged.yield())
                     root.add(whenFlow)
+                    root.add(factory.flowRegistry.ifFlow.yield())
+                    root.add(factory.flowRegistry.doFlow.yield())
                 }
-                root.add(factory.flowRegistry.ifFlow.yield())
-                root.add(factory.flowRegistry.doFlow.yield())
             }
         }
         return root
