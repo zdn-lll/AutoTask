@@ -6,6 +6,8 @@ package top.xjunz.tasker.engine.applet.criterion
 
 import top.xjunz.shared.ktx.casted
 import top.xjunz.tasker.engine.applet.base.AppletResult
+import top.xjunz.tasker.engine.runtime.AppletFailure
+import top.xjunz.tasker.engine.runtime.AppletFailureMessages
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 
 /**
@@ -40,9 +42,13 @@ fun <T, V> referenceValueCriterion(matcher: (T, V) -> AppletResult): Criterion<T
     return object : Criterion<T, V>() {
 
         override fun getDefaultMatchValue(runtime: TaskRuntime): V {
-            return requireNotNull(runtime.getReferenceArgument(this, if (isScoped) 0 else 1)) {
-                "The reference match value if not found!"
-            }.casted()
+            val which = if (isScoped) 0 else 1
+            // 1.4.7 aa.i.P: a null reference value fails with a localized message.
+            val value = runtime.getReferenceArgument(this, which)
+                ?: throw AppletFailure(
+                    AppletFailureMessages.nullReference(references[which] ?: "")
+                )
+            return value.casted()
         }
 
         override fun matchTarget(target: T, value: V): AppletResult {

@@ -7,6 +7,7 @@ package top.xjunz.tasker.engine.applet.base
 import androidx.annotation.CallSuper
 import kotlinx.coroutines.CancellationException
 import top.xjunz.shared.trace.logcatStackTrace
+import top.xjunz.tasker.engine.runtime.AppletFailure
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 
 /**
@@ -61,11 +62,16 @@ open class Flow(private val elements: MutableList<Applet> = ArrayList()) : Apple
                 applet.apply(runtime)
             } catch (t: Throwable) {
                 if (t is CancellationException) throw t
-                t.logcatStackTrace()
-                if (isRepetitive) {
-                    AppletResult.EMPTY_FAILURE
+                if (t is AppletFailure) {
+                    // 1.4.7 aa.j: a failure that carries a user-facing message.
+                    AppletResult.failed(t.message)
                 } else {
-                    AppletResult.error(t)
+                    t.logcatStackTrace()
+                    if (isRepetitive) {
+                        AppletResult.EMPTY_FAILURE
+                    } else {
+                        AppletResult.error(t)
+                    }
                 }
             }
             runtime.isSuccessful = result.isSuccessful

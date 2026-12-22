@@ -8,6 +8,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.applet.base.ScopeFlow
+import top.xjunz.tasker.engine.runtime.AppletFailure
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 import top.xjunz.tasker.ktx.ensureRefresh
 import top.xjunz.tasker.service.uiAutomation
@@ -44,9 +45,14 @@ abstract class UiObjectReferencedMatchesFlow : ScopeFlow<UiObjectTarget>() {
     protected abstract fun locateRelatedNode(base: AccessibilityNodeInfo): AccessibilityNodeInfo?
 
     override suspend fun applyFlow(runtime: TaskRuntime): AppletResult {
-        val base = runCatching {
+        val base = (try {
             runtime.getReferenceArgument(this, 0)
-        }.getOrNull() as? AccessibilityNodeInfo
+        } catch (t: AppletFailure) {
+            // 1.4.7: an unregistered reference is a localized failure, not a silent miss.
+            throw t
+        } catch (t: Throwable) {
+            null
+        }) as? AccessibilityNodeInfo
         var node: AccessibilityNodeInfo? = null
         var success = false
         if (base != null) {

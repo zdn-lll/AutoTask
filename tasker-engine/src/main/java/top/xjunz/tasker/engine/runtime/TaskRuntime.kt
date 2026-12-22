@@ -211,7 +211,11 @@ class TaskRuntime private constructor() {
     }
 
     fun getReferentByName(name: String?): Any? {
-        return referents[name]?.getReferentValue(this)
+        if (name == null) return null
+        // 1.4.7 aa.i.H: an unregistered referent fails with a localized message.
+        val referent = referents[name]
+            ?: throw AppletFailure(AppletFailureMessages.referenceNotRegistered(name))
+        return referent.getReferentValue(this)
     }
 
     fun setTarget(any: Any?) {
@@ -222,7 +226,11 @@ class TaskRuntime private constructor() {
         return target
     }
 
-    fun <T> getTarget() = requireNotNull(target) { "Target is not set!" }.casted<T>()
+    fun <T> getTarget(): T {
+        // 1.4.7 aa.i.Q: a missing target fails with a localized message.
+        val value = target ?: throw AppletFailure(AppletFailureMessages.nullTarget())
+        return value.casted()
+    }
 
     /**
      * Called when new events arrive while this runtime is still active.

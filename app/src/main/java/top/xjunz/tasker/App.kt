@@ -15,6 +15,9 @@ import com.microsoft.appcenter.crashes.Crashes
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rikka.sui.Sui
 import top.xjunz.tasker.api.UpdateInfo
+import top.xjunz.tasker.engine.runtime.AppletFailureMessages
+import top.xjunz.tasker.ktx.format
+import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.premium.PremiumMixin
 import java.io.File
 import java.lang.ref.WeakReference
@@ -58,6 +61,14 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        // 1.4.7: localized failure messages for missing references and targets.
+        AppletFailureMessages.referenceNotRegistered = { name ->
+            R.string.format_failure_reference_not_registered.format(name)
+        }
+        AppletFailureMessages.nullReference = { name ->
+            R.string.format_failure_null_reference.format(name)
+        }
+        AppletFailureMessages.nullTarget = { R.string.failure_null_target.str }
         Sui.init(BuildConfig.APPLICATION_ID)
         if (!BuildConfig.DEBUG) {
             AppCenter.start(
