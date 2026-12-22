@@ -52,6 +52,7 @@ import top.xjunz.tasker.task.applet.value.ScrollMetrics
 import top.xjunz.tasker.task.applet.value.SwipeMetrics
 import top.xjunz.tasker.task.applet.value.VariantArgType
 import top.xjunz.tasker.task.gesture.SerializableInputEvent
+import top.xjunz.tasker.task.storage.TaskStorage
 import top.xjunz.tasker.task.inspector.FloatingInspector
 import top.xjunz.tasker.task.inspector.InspectorMode
 import top.xjunz.tasker.ui.base.BaseDialogFragment
@@ -391,6 +392,28 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                     }.show(fragmentManager)
             }
 
+            VariantArgType.TEXT_RESIDENT_TASK_ID,
+            VariantArgType.TEXT_ONESHOT_TASK_ID -> {
+                val tasks = if (arg.variantValueType == VariantArgType.TEXT_RESIDENT_TASK_ID) {
+                    TaskStorage.getResidentTasks()
+                } else {
+                    TaskStorage.getOneshotTasks()
+                }
+                if (tasks.isEmpty()) {
+                    toast(R.string.unknown_task)
+                } else {
+                    val names = tasks.map { it.title }.toTypedArray()
+                    val currentId = value as? String
+                    val initial = tasks.indexOfFirst { it.metadata.identifier == currentId }
+                        .takeIf { it >= 0 }
+                    EnumSelectorDialog().setSingleSelectionMode()
+                        .setInitialSelections(initial?.let { listOf(it) })
+                        .init(title, names) {
+                            updateValue(tasks[it.single()].metadata.identifier)
+                        }.show(fragmentManager)
+                }
+            }
+
             VariantArgType.TEXT_RINGTONE -> {
                 pendingRingtoneUpdate = { updateValue(it) }
                 val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
@@ -594,6 +617,13 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                                 } else value.toString()
                             }
 
+                            VariantArgType.TEXT_RESIDENT_TASK_ID,
+                            VariantArgType.TEXT_ONESHOT_TASK_ID -> {
+                                TaskStorage.getAllTasks().firstOrNull {
+                                    it.metadata.identifier == value
+                                }?.title ?: R.string.unknown_task.text
+                            }
+
                             else -> value.toString()
                         }
                     }
@@ -628,6 +658,8 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                 return null
             } else if (singleArg.isValueOnly
                 && singleArg.variantValueType != VariantArgType.TEXT_RINGTONE
+                && singleArg.variantValueType != VariantArgType.TEXT_RESIDENT_TASK_ID
+                && singleArg.variantValueType != VariantArgType.TEXT_ONESHOT_TASK_ID
             ) {
                 showValueInputDialog(true, 0, option.arguments[0])
                 dismiss()

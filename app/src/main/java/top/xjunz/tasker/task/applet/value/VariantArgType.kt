@@ -99,6 +99,12 @@ object VariantArgType {
     /** Notification collision strategy: override, new, or skip. */
     const val INT_NOTIFICATION_OVERRIDE_STRATEGY = 21 shl 16 or Applet.ARG_TYPE_INT
 
+    /** Task identifier selected from the list of resident tasks. */
+    const val TEXT_RESIDENT_TASK_ID = 13 shl 16 or Applet.ARG_TYPE_TEXT
+
+    /** Task identifier selected from the list of oneshot tasks. */
+    const val TEXT_ONESHOT_TASK_ID = 14 shl 16 or Applet.ARG_TYPE_TEXT
+
     fun shouldIgnoreVariantTypeWhenMatching(type: Int): Boolean {
         return type == NONE || type and MASK_IGNORE_VARIANT_TYPE_WHEN_MATCHING != 0
     }

@@ -20,6 +20,7 @@ import top.xjunz.tasker.task.applet.option.registry.GlobalCriterionRegistry
 import top.xjunz.tasker.task.applet.option.registry.NetworkCriterionRegistry
 import top.xjunz.tasker.task.applet.option.registry.NotificationActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.ShellCmdActionRegistry
+import top.xjunz.tasker.task.applet.option.registry.TaskActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.TextActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.TextCriterionRegistry
 import top.xjunz.tasker.task.applet.option.registry.TimeCriterionRegistry
@@ -93,6 +94,9 @@ object AppletOptionFactory : AppletFactory {
     private val notificationActionRegistry =
         NotificationActionRegistry(BootstrapOptionRegistry.ID_NOTIFICATION_ACTION_REGISTRY)
 
+    private val taskActionRegistry =
+        TaskActionRegistry(BootstrapOptionRegistry.ID_TASK_ACTION_REGISTRY)
+
     val uiObjectFlowRegistry =
         UiObjectFlowRegistry(BootstrapOptionRegistry.ID_UI_OBJECT_FLOW_REGISTRY)
 
@@ -119,6 +123,7 @@ object AppletOptionFactory : AppletFactory {
         vibrationActionRegistry,
         audioActionRegistry,
         notificationActionRegistry,
+        taskActionRegistry,
         /* control */
         uiObjectFlowRegistry,
     )

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="task_actions">任务控制</string>
+    <string name="crash_service">使服务崩溃</string>
+    <string name="tip_stop_service">所有任务都将停止，直到您打开「自动任务」重新启动服务。</string>
+    <string name="enable_resident_task">启用常驻任务</string>
+    <string name="not_enable_resident_task">禁用常驻任务</string>
+    <string name="schedule_oneshot_task">启动单次任务</string>
+    <string name="wait_for_completion">等待执行完成</string>
+    <string name="tip_wait_for_oneshot_task">如果选择等待执行完成，那么将会等待该单次任务执行完成后再继续执行下一条规则；否则启动后会立即执行下一条规则。</string>
+    <string name="pause_until_next_app_enter">暂停执行此任务直到下次进入当前应用</string>
+    <string name="pause_until_next_act_enter">暂停执行此任务直到下次进入当前页面</string>
+    <string name="tip_deactivate_task">此次执行将继续，之后此任务将不再被执行，直到您手动重新启用此任务。</string>
+    <string name="unknown_task">未知任务</string>
+</resources>
