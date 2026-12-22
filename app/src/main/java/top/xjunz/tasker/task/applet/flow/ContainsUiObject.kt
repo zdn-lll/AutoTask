@@ -27,8 +27,8 @@ open class ContainsUiObject : ScopeFlow<UiObjectTarget>() {
         return UiObjectTarget()
     }
 
-    protected open fun getUiObjectSearchRoot(runtime: TaskRuntime): AccessibilityNodeInfo {
-        return runtime.getReferenceArgument(this, 0) as AccessibilityNodeInfo
+    protected open fun getUiObjectSearchRoot(runtime: TaskRuntime): AccessibilityNodeInfo? {
+        return runtime.getReferenceArgument(this, 0) as? AccessibilityNodeInfo
     }
 
     protected open suspend fun matchUiObject(
@@ -72,7 +72,7 @@ open class ContainsUiObject : ScopeFlow<UiObjectTarget>() {
 
     override suspend fun applyFlow(runtime: TaskRuntime): AppletResult {
         val ctx = runtime.target
-        val root = getUiObjectSearchRoot(runtime)
+        val root = getUiObjectSearchRoot(runtime) ?: return AppletResult.EMPTY_FAILURE
         root.ensureRefresh()
         val includeInvisible = hasEnabledApplet<IncludeInvisibleUiObject>()
         val optimize = hasEnabledApplet<OptimizeSearchPerformance>()

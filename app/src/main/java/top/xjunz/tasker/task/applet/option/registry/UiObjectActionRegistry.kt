@@ -7,6 +7,7 @@ package top.xjunz.tasker.task.applet.option.registry
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.uiautomator.Direction
 import top.xjunz.tasker.R
+import top.xjunz.tasker.engine.applet.action.createAction
 import top.xjunz.tasker.engine.applet.action.createProcessor
 import top.xjunz.tasker.engine.applet.action.doubleArgsAction
 import top.xjunz.tasker.engine.applet.action.emptyArgOptimisticAction
@@ -24,12 +25,15 @@ import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.flow.ClickButtonWithText
 import top.xjunz.tasker.task.applet.flow.ClickUiObjectIfExists
 import top.xjunz.tasker.task.applet.flow.ClickUiObjectWithText
+import top.xjunz.tasker.task.applet.flow.ContainsUiObject
+import top.xjunz.tasker.task.applet.flow.CurrentWindowFindUiObject
 import top.xjunz.tasker.task.applet.flow.ForEachUiScrollable
 import top.xjunz.tasker.task.applet.flow.InputTextToFirstTextField
 import top.xjunz.tasker.task.applet.flow.ScrollIntoUiObject
 import top.xjunz.tasker.task.applet.flow.ref.UiObjectReferent
 import top.xjunz.tasker.task.applet.option.AppletOption
 import top.xjunz.tasker.task.applet.util.IntValueUtil
+import top.xjunz.tasker.task.applet.util.UiObjectLocator
 import top.xjunz.tasker.task.applet.value.ScrollMetrics
 import top.xjunz.tasker.task.applet.value.SwipeMetrics
 import top.xjunz.tasker.task.applet.value.VariantArgType
@@ -249,9 +253,11 @@ class UiObjectActionRegistry(id: Int) : AppletOptionRegistry(id) {
             parent.ensureRefresh()
             val child = parent.getChild(args[1] as Int - 1)
             if (child != null) {
-                UiObjectReferent(child).asResult()
+                // Return the referent itself: Processor wraps a non-null result into a
+                // successful AppletResult, whose returned value is used to register referents.
+                UiObjectReferent(child)
             } else {
-                AppletResult.EMPTY_FAILURE
+                null
             }
         }
     }.withRefArgument<AccessibilityNodeInfo>(R.string.parent_node, R.string.certain_ui_object)
@@ -282,4 +288,96 @@ class UiObjectActionRegistry(id: Int) : AppletOptionRegistry(id) {
             currentService.overlayToastBridge.clearAccessibilityBounds()
         }
     }
+
+    @AppletOrdinal(0x0112)
+    val getParent = appletOption(R.string.get_parent_ui_object) {
+        createProcessor { args, _ ->
+            val node = args[0] as? AccessibilityNodeInfo ?: return@createProcessor null
+            runCatching { node.ensureRefresh() }
+            val layers = args.getOrNull(1) as? Int ?: 1
+            var current = node
+            var count = 0
+            while (count < layers) {
+                val parent = current.parent ?: break
+                count++
+                current = parent
+            }
+            UiObjectReferent(current)
+        }
+    }.withRefArgument<AccessibilityNodeInfo>(R.string.specified_ui_object)
+        .withOptionalValueArgument<Int>(
+            R.string.which_layer_of_parent,
+            VariantArgType.INT_QUANTITY,
+            defaultValue = 1
+        )
+        .withUiObjectResults()
+        .withHelperText(R.string.tip_which_layer_of_parent)
+        .hasCompositeTitle()
+
+    @AppletOrdinal(0x0113)
+    val getRelative = appletOption(R.string.format_get_relative_widget) {
+        createProcessor { args, _ ->
+            val node = args[0] as? AccessibilityNodeInfo ?: return@createProcessor null
+            runCatching { node.ensureRefresh() }
+            val spec = args.getOrNull(1) as? String ?: return@createProcessor null
+            val path = UiObjectLocator.parseRelativePath(spec) ?: return@createProcessor null
+            val target = UiObjectLocator.relativeOf(node, path) ?: return@createProcessor null
+            UiObjectReferent(target)
+        }
+    }.withRefArgument<AccessibilityNodeInfo>(R.string.specified_ui_object)
+        .withValueArgument<String>(R.string.relative_position)
+        .withUiObjectResults()
+        .withHelperText(R.string.help_relative_position)
+        .hasCompositeTitle()
+
+    @AppletOrdinal(0x0114)
+    val findUiObject = appletOption(R.string.find_ui_object) {
+        ContainsUiObject()
+    }.withRefArgument<AccessibilityNodeInfo>(R.string.parent_ui_object)
+        .withScopeRegistryId(BootstrapOptionRegistry.ID_UI_OBJECT_CRITERION_REGISTRY)
+        .withResult<AccessibilityNodeInfo>(R.string.ui_object)
+        .withResult<String>(R.string.ui_object_text)
+        .withResult<Int>(R.string.ui_object_center_coordinate, VariantArgType.INT_COORDINATE)
+        .hasCompositeTitle()
+
+    @AppletOrdinal(0x0115)
+    val findUiObjectInCurrentWindow = appletOption(R.string.find_ui_object_in_current_window) {
+        CurrentWindowFindUiObject()
+    }.withScopeRegistryId(BootstrapOptionRegistry.ID_UI_OBJECT_CRITERION_REGISTRY)
+        .withResult<AccessibilityNodeInfo>(R.string.ui_object)
+        .withResult<String>(R.string.ui_object_text)
+        .withResult<Int>(R.string.ui_object_center_coordinate, VariantArgType.INT_COORDINATE)
+
+    @AppletOrdinal(0x0116)
+    val clickUiObjectWithIndexes = appletOption(R.string.click_ui_object_with_indexes) {
+        createAction { args, _ ->
+            val indexes = UiObjectLocator.parseIndexes(args.getOrNull(0) as? String)
+                ?: return@createAction false
+            val node = UiObjectLocator.findByIndexes(indexes) ?: return@createAction false
+            node.ensureRefresh()
+            if (node.isClickable) {
+                node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            } else {
+                if (isPrivilegedProcess) {
+                    uiDevice.wrapUiObject(node).click()
+                } else {
+                    uiDevice.wrapUiObject(node).click(5)
+                }
+                true
+            }
+        }
+    }.withValueArgument<String>(R.string.indexes)
+        .withHelperText(R.string.help_input_indexes)
+
+    @AppletOrdinal(0x0117)
+    val getUiObjectWithIndexes = appletOption(R.string.get_ui_object_by_indexes) {
+        createProcessor { args, _ ->
+            val indexes = UiObjectLocator.parseIndexes(args.getOrNull(0) as? String)
+                ?: return@createProcessor null
+            val node = UiObjectLocator.findByIndexes(indexes) ?: return@createProcessor null
+            UiObjectReferent(node)
+        }
+    }.withValueArgument<String>(R.string.indexes)
+        .withHelperText(R.string.help_input_indexes)
+        .withUiObjectResults()
 }

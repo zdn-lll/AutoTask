@@ -28,6 +28,7 @@ import top.xjunz.tasker.task.applet.flow.UiObjectChildAtIndexMatches
 import top.xjunz.tasker.task.applet.flow.UiObjectParentMatches
 import top.xjunz.tasker.task.applet.flow.UiObjectRelativeMatches
 import top.xjunz.tasker.task.applet.flow.UiObjectTarget
+import top.xjunz.tasker.task.applet.util.UiObjectLocator
 import top.xjunz.tasker.task.applet.value.Distance
 import top.xjunz.tasker.task.applet.value.VariantArgType
 
@@ -110,61 +111,6 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
                 else -> illegalArgument("unit", unit)
             }
         }
-    }
-
-    private fun indexInParent(node: AccessibilityNodeInfo): Int {
-        val parent = node.parent ?: return -1
-        for (i in 0 until parent.childCount) {
-            if (parent.getChild(i) == node) return i + 1
-        }
-        return -1
-    }
-
-    private fun depthInRoot(node: AccessibilityNodeInfo): Int {
-        val root = node.window?.root ?: return -1
-        var current = node
-        var depth = 0
-        while (current != root) {
-            current = current.parent ?: return -1
-            depth++
-            if (depth > 512) return -1
-        }
-        return depth
-    }
-
-    /**
-     * Builds the 1-based child index path from the window root to [node] by walking up the
-     * parent chain. Walking up is more reliable than walking down: the node returned by
-     * AccessibilityWindowInfo.getRoot() may not expose its children to a UiAutomation client.
-     */
-    private fun indexesInRootOf(node: AccessibilityNodeInfo): IntArray? {
-        val root = node.window?.root ?: return null
-        val rev = ArrayList<Int>()
-        var current: AccessibilityNodeInfo = node
-        while (current != root) {
-            val parent = current.parent ?: return null
-            var idx = -1
-            for (i in 0 until parent.childCount) {
-                if (parent.getChild(i) == current) {
-                    idx = i
-                    break
-                }
-            }
-            if (idx < 0) return null
-            rev.add(idx + 1)
-            current = parent
-        }
-        rev.reverse()
-        return rev.toIntArray()
-    }
-
-    private fun matchesIndexesInRoot(node: AccessibilityNodeInfo, spec: String): Boolean {
-        val indexes = spec.split('-').filter { it.isNotBlank() }
-        if (indexes.isEmpty()) return false
-        val expected = indexes.map { it.trim().toIntOrNull() ?: return false }
-        if (expected.any { it <= 0 }) return false
-        val actual = indexesInRootOf(node) ?: return false
-        return actual.contentEquals(expected.toIntArray())
     }
 
     private fun Float.toIntOrKeep(): Number {
@@ -417,21 +363,23 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
     @AppletOrdinal(0x05_00)
     val indexInParent = appletOption(R.string.ui_object_index_in_parent) {
         createCriterion<UiObjectTarget, Int> { t, v ->
-            AppletResult.emptyResult(indexInParent(t.source) == v)
+            AppletResult.emptyResult(UiObjectLocator.indexInParentOf(t.source) == v)
         }
     }.withValueArgument<Int>(R.string.which_ui_object, VariantArgType.INT_QUANTITY)
 
     @AppletOrdinal(0x05_01)
     val depthInRoot = appletOption(R.string.ui_object_depth_in_root) {
         createCriterion<UiObjectTarget, Int> { t, v ->
-            AppletResult.emptyResult(depthInRoot(t.source) == v)
+            AppletResult.emptyResult(UiObjectLocator.depthInRoot(t.source) == v)
         }
     }.withValueArgument<Int>(R.string.depth, VariantArgType.INT_QUANTITY)
 
     @AppletOrdinal(0x05_02)
     val indexesInRoot = appletOption(R.string.indexes_in_root) {
         createCriterion<UiObjectTarget, String> { t, v ->
-            AppletResult.emptyResult(matchesIndexesInRoot(t.source, v))
+            val expected = UiObjectLocator.parseIndexes(v)
+            val actual = expected?.let { UiObjectLocator.pathOf(t.source) }
+            AppletResult.emptyResult(expected != null && actual != null && actual.contentEquals(expected))
         }
     }.withValueArgument<String>(R.string.indexes)
         .withHelperText(R.string.help_widget_index)

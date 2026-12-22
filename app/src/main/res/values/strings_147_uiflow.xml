@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="click_ui_object_with_indexes">点击指定索引的控件</string>
+    <string name="get_ui_object_by_indexes">获取指定索引的控件</string>
+    <string name="find_ui_object_in_current_window">在当前窗口中查找满足条件的控件</string>
+    <string name="find_ui_object">在%s中查找满足条件的子控件</string>
+    <string name="get_parent_ui_object">获取%s的父控件</string>
+    <string name="format_get_relative_widget">获取%s的相对位置的控件</string>
+    <string name="format_parent_widget_matches">%s的父控件满足</string>
+    <string name="not_format_parent_widget_matches">%s的父控件不满足</string>
+    <string name="format_child_widget_at_index_matches">%s的指定位置的子控件满足</string>
+    <string name="not_format_child_widget_at_index_matches">%s的指定位置的子控件不满足</string>
+    <string name="format_relative_widget_matches">%s的相对位置的控件满足</string>
+    <string name="not_format_relative_widget_matches">%s的相对位置的控件不满足</string>
+    <string name="current_window_contains_ui_object_matches">当前窗口存在控件满足</string>
+    <string name="not_current_window_contains_ui_object_matches">当前窗口不存在控件满足</string>
+    <string name="specified_ui_object">指定控件</string>
+    <string name="parent_ui_object">父控件</string>
+</resources>

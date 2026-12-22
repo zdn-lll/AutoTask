@@ -13,6 +13,7 @@
     <string name="ui_object_depth_in_root">在根布局中的深度</string>
     <string name="indexes_in_root">其索引是</string>
     <string name="indexes">索引</string>
+    <string name="help_input_indexes">请使用⌈-⌋分割各层级的索引</string>
     <string name="depth">深度</string>
     <string name="which_ui_object">第几个子控件</string>
     <string name="which_layer_of_parent">第几层父控件</string>

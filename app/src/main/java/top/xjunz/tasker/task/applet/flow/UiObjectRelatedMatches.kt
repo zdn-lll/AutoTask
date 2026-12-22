@@ -9,6 +9,7 @@ import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.applet.base.ScopeFlow
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 import top.xjunz.tasker.ktx.findFirst
+import top.xjunz.tasker.task.applet.util.UiObjectLocator
 
 /**
  * Base criterion flow which matches its nested UI object criteria against another node
@@ -54,10 +55,7 @@ class UiObjectParentMatches : UiObjectRelatedMatchesFlow() {
 
     override fun locateRelatedNode(base: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         val layers = values[0] as? Int ?: 1
-        if (layers <= 0) return null
-        var node: AccessibilityNodeInfo? = base
-        repeat(layers) { node = node?.parent }
-        return node
+        return UiObjectLocator.parentOf(base, layers)
     }
 }
 
@@ -69,8 +67,7 @@ class UiObjectChildAtIndexMatches : UiObjectRelatedMatchesFlow() {
 
     override fun locateRelatedNode(base: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         val index = values[0] as? Int ?: 1
-        if (index <= 0) return null
-        return base.getChild(index - 1)
+        return UiObjectLocator.childAt(base, index)
     }
 }
 
@@ -84,20 +81,8 @@ class UiObjectChildAtIndexMatches : UiObjectRelatedMatchesFlow() {
 class UiObjectRelativeMatches : UiObjectRelatedMatchesFlow() {
 
     override fun locateRelatedNode(base: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-        val spec = values[0] as? String ?: return null
-        val steps = spec.split(':').filter { it.isNotBlank() }
-        if (steps.isEmpty()) return null
-        var node: AccessibilityNodeInfo? = base
-        for (stepText in steps) {
-            val step = stepText.trim().toIntOrNull() ?: return null
-            when {
-                step > 0 -> repeat(step) { node = node?.parent }
-                step < 0 -> node = node?.getChild(-step - 1)
-                else -> return null
-            }
-            if (node == null) return null
-        }
-        return node
+        val spec = values[0] as? String
+        return UiObjectLocator.relativeOf(base, UiObjectLocator.parseRelativePath(spec))
     }
 }
 
