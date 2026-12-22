@@ -4,37 +4,38 @@
 
 package top.xjunz.tasker.task.applet.action
 
-import android.app.UiAutomationHidden
-import android.os.ParcelFileDescriptor.AutoCloseInputStream
-import top.xjunz.shared.ktx.casted
-import top.xjunz.tasker.engine.applet.action.SingleArgAction
+import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.runtime.TaskRuntime
-import top.xjunz.tasker.service.uiAutomation
 
 /**
- * @author xjunz 2023/04/03
+ * Executes a shell command (or a shell script file, when [isFile] is true).
+ *
+ * 1.3.0/1.4.7: the command is a composite text (variable references are substituted into the
+ * format string before execution), and the standard output of a successful execution is
+ * returned as the applet's referent value.
  */
-class ShellCmdAction(private val isFile: Boolean) : SingleArgAction<String>() {
+class ShellCmdAction(private val isFile: Boolean) : Applet() {
 
-    override suspend fun doAction(arg: String?, runtime: TaskRuntime): AppletResult {
-        val value = requireNotNull(arg) {
-            "Shell cmd is empty!"
-        }
-        val cmd = if (isFile) "sh $value" else value
-        val out = uiAutomation.casted<UiAutomationHidden>().executeShellCommandRwe(cmd)
-        try {
-            val stdErr = out[2]
-            val err = AutoCloseInputStream(stdErr).bufferedReader().readText()
-            return if (err.isEmpty()) {
-                AppletResult.EMPTY_SUCCESS
-            } else {
-                AppletResult.failed(err)
+    override suspend fun apply(runtime: TaskRuntime): AppletResult {
+        val command = formatFirstArgument(runtime) ?: return AppletResult.EMPTY_FAILURE
+        val cmd = if (isFile) "sh $command" else command
+        return runCatching {
+            val process = Runtime.getRuntime().exec(cmd)
+            try {
+                val stdout = process.inputStream.bufferedReader().use { it.readText() }
+                val stderr = process.errorStream.bufferedReader().use { it.readText() }
+                process.waitFor()
+                if (stderr.isEmpty()) {
+                    AppletResult.succeeded(stdout)
+                } else {
+                    AppletResult.failed(stderr)
+                }
+            } finally {
+                process.destroy()
             }
-        } finally {
-            out.forEach {
-                it.close()
-            }
+        }.getOrElse {
+            AppletResult.error(it)
         }
     }
 }

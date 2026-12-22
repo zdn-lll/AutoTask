@@ -44,4 +44,5 @@
     <string name="not_is_keyguard_locked">设备已解锁</string>
     <string name="not_is_screen_on">设备已熄屏</string>
     <string name="not_format_contains_matches_regex">%s不包含文本满足正则表达式</string>
+    <string name="shell_execution_output">执行后的输出</string>
 </resources>

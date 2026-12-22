@@ -24,8 +24,11 @@ import kotlin.coroutines.resume
  */
 internal fun Applet.formatFirstArgument(runtime: TaskRuntime): String? {
     val format = values[0] as? String ?: return null
-    val refs = references.keys.sorted().map {
-        runtime.getReferenceArgument(this, it)
+    // 1.4.x stores all variable references of a composite text as one "\u0000"-separated string
+    // at the argument index; 1.1.3 stores them one name per consecutive index. Support both.
+    val refs = references.keys.sorted().flatMap { key ->
+        val raw = references[key] ?: return@flatMap emptyList()
+        raw.split('\u0000').map { name -> runtime.getReferentByName(name) }
     }.toTypedArray()
     return if (refs.isEmpty()) format else runCatching { format.format(*refs) }.getOrNull()
 }

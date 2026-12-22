@@ -210,7 +210,7 @@ class TaskRuntime private constructor() {
         }
     }
 
-    private fun getReferentByName(name: String?): Any? {
+    fun getReferentByName(name: String?): Any? {
         return referents[name]?.getReferentValue(this)
     }
 
