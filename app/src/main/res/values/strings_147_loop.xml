@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loop_infinitely">无限循环执行</string>
+    <string name="tip_loop_infinitely">请使用「结束当前循环」或「不再继续执行」来终止循环</string>
+    <string name="current_repeat_count">当前循环的次数</string>
+</resources>
