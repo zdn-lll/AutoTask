@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="any_bluetooth_device_connected">已连接蓝牙设备</string>
+    <string name="not_any_bluetooth_device_connected">未连接蓝牙设备</string>
+    <string name="connected_bluetooth_device_name_is">当前连接的蓝牙设备名称为</string>
+    <string name="not_connected_bluetooth_device_name_is">当前连接的蓝牙设备名称不是</string>
+
+    <string name="switch_on_wifi">打开 Wi-Fi</string>
+    <string name="not_switch_on_wifi">关闭 Wi-Fi</string>
+    <string name="switch_on_bluetooth">打开蓝牙</string>
+    <string name="not_switch_on_bluetooth">关闭蓝牙</string>
+    <string name="switch_on_flash_light">打开手电筒</string>
+    <string name="not_switch_on_flash_light">关闭手电筒</string>
+</resources>
