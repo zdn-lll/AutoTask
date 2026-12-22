@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import top.xjunz.tasker.R
 import top.xjunz.tasker.app
+import top.xjunz.tasker.bridge.ClipboardManagerBridge
 import top.xjunz.tasker.databinding.ActivityCrashReportBinding
 import top.xjunz.tasker.ktx.indexOf
 import top.xjunz.tasker.ktx.launchActivity
@@ -70,6 +71,7 @@ class CrashReportActivity : AppCompatActivity() {
                 val popup = PopupMenu(this, btn, Gravity.CENTER)
                 popup.menu.add(R.string.feedback_email)
                 popup.menu.add(R.string.send_to)
+                popup.menu.add(R.string.copy_to_clipboard)
                 popup.setOnMenuItemClickListener {
                     val uri = file.makeContentUri()
                     when (popup.menu.indexOf(it)) {
@@ -85,6 +87,10 @@ class CrashReportActivity : AppCompatActivity() {
                                 R.string.send_to.str
                             )
                         )
+
+                        2 -> runCatching {
+                            ClipboardManagerBridge.copyToClipboard(file.readText())
+                        }
                     }
                     return@setOnMenuItemClickListener true
                 }
