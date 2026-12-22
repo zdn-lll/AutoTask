@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.4.7 规则列表样式（夜间）：已激活规则条目高亮色 -->
+    <color name="color_activated_tint">@color/md_theme_dark_tertiaryContainer</color>
+</resources>

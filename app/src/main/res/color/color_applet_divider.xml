@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="true" android:color="?colorPrimary" android:alpha="0.58" />
+    <item android:state_enabled="false" android:color="@color/material_on_surface_stroke" />
+</selector>

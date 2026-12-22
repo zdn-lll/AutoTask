@@ -61,4 +61,6 @@
     <color name="md_theme_dark_surfaceTint">#50D5FF</color>
     <color name="md_theme_dark_outlineVariant">#40484C</color>
     <color name="md_theme_dark_scrim">#000000</color>
+    <!-- 1.4.7 规则列表样式：已激活（出错）的规则条目高亮色 -->
+    <color name="color_activated_tint">@color/md_theme_light_tertiaryContainer</color>
 </resources>

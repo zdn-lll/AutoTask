@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="true" android:color="@color/color_activated_tint" android:state_activated="true" android:alpha="0.82" />
+    <item android:state_enabled="true" android:color="?colorTertiaryContainer" android:state_activated="false" android:alpha="0.42" />
+    <item android:state_enabled="false" android:color="?colorTertiaryContainer" android:alpha="0.32" />
+</selector>
