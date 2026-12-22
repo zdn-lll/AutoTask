@@ -12,6 +12,9 @@
         android:id="@+id/item_select_all"
         android:title="@string/select_all" />
     <item
+        android:id="@+id/item_copy"
+        android:title="@string/copy" />
+    <item
         android:id="@+id/item_invert"
         android:title="@string/invert" />
     <item

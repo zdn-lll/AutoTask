@@ -6,7 +6,10 @@ package top.xjunz.tasker.ui.task.editor
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import top.xjunz.tasker.R
+import top.xjunz.tasker.bridge.ClipboardManagerBridge
 import top.xjunz.tasker.engine.applet.action.Repeat
 import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.base.Do
@@ -21,9 +24,12 @@ import top.xjunz.tasker.engine.applet.util.isAheadOf
 import top.xjunz.tasker.engine.applet.util.isAttached
 import top.xjunz.tasker.engine.applet.util.isContainer
 import top.xjunz.tasker.engine.dto.AppletChecksum
+import top.xjunz.tasker.engine.dto.AppletDTO
 import top.xjunz.tasker.engine.dto.AppletDTO.Serializer.toDTO
+import top.xjunz.tasker.engine.dto.XTaskJson
 import top.xjunz.tasker.engine.task.XTask
 import top.xjunz.tasker.ktx.eq
+import top.xjunz.tasker.ktx.format
 import top.xjunz.tasker.ktx.notifySelfChanged
 import top.xjunz.tasker.ktx.require
 import top.xjunz.tasker.ktx.str
@@ -334,6 +340,38 @@ class FlowEditorViewModel(states: SavedStateHandle) : FlowViewModel(states) {
         replacements.forEach { it.parent = parent }
         updateChildrenIndexesIfNeeded(parent)
         notifyFlowChanged()
+    }
+
+    // 1.3.2: 复制/粘贴规则（1.4.4 支持跨任务）——规则以 AppletDTO 的 JSON 存在剪贴板
+    fun copyApplets(applets: List<Applet>) {
+        if (applets.isEmpty()) return
+        val text = runCatching { XTaskJson.encodeToString(applets.map { it.toDTO() }) }
+            .getOrNull() ?: return
+        ClipboardManagerBridge.copyToClipboard(text)
+        toast(R.string.copy_rules_succeeded.format(applets.size))
+    }
+
+    private fun appletsFromClipboard(): List<Applet>? {
+        val text = ClipboardManagerBridge.getPrimaryClipText() ?: return null
+        val dtos = runCatching { XTaskJson.decodeFromString<List<AppletDTO>>(text) }
+            .getOrNull() ?: return null
+        if (dtos.isEmpty()) return null
+        return runCatching { dtos.map { it.toApplet(factory, false) } }.getOrNull()
+    }
+
+    fun pasteApplets(after: Applet): Boolean {
+        val applets = appletsFromClipboard()
+        if (applets == null) {
+            toast(R.string.clipboard_has_no_rules)
+            return false
+        }
+        val parent = after.requireParent()
+        if (parent.size + applets.size > parent.maxSize) {
+            toast(R.string.format_error_reach_max_applet_size.format(parent.maxSize))
+            return false
+        }
+        addAfter(after, applets)
+        return true
     }
 
     fun addAfter(target: Applet, peers: List<Applet>) {

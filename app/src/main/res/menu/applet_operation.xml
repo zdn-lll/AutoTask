@@ -26,6 +26,12 @@
         android:id="@+id/item_replace_with"
         android:title="@string/replace_with" />
     <item
+        android:id="@+id/item_copy"
+        android:title="@string/copy" />
+    <item
+        android:id="@+id/item_paste"
+        android:title="@string/paste" />
+    <item
         android:id="@+id/item_edit"
         android:title="@string/edit" />
     <item

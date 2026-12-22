@@ -199,6 +199,13 @@ class AppletOperationMenuHelper(
                 }.show(fm)
             }
 
+            R.id.item_copy -> viewModel.copyApplets(applets.toList())
+
+            R.id.item_paste -> {
+                val anchor = applets.lastOrNull() ?: return false
+                viewModel.pasteApplets(anchor)
+            }
+
             else -> return false
         }
         return true
