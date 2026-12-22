@@ -8,6 +8,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import rikka.shizuku.Shizuku
+import top.xjunz.tasker.service.A11yAutomatorService
+import top.xjunz.tasker.service.OperatingMode
+import top.xjunz.tasker.service.StandbyForegroundService
 import top.xjunz.tasker.service.controller.ShizukuAutomatorServiceController
 import top.xjunz.tasker.util.ShizukuUtil
 
@@ -30,6 +33,12 @@ class AutoStarter : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED
             || intent.action == Intent.ACTION_LOCKED_BOOT_COMPLETED
         ) {
+            if (OperatingMode.CURRENT == OperatingMode.Accessibility) {
+                // 1.4.3: 辅助功能模式开机自启
+                A11yAutomatorService.FLAG_REQUEST_INSPECTOR_MODE = false
+                StandbyForegroundService.start(context)
+                return
+            }
             Shizuku.addBinderReceivedListenerSticky(oneShotBinderReceivedListener)
         }
     }

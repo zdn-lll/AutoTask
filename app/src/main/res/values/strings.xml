@@ -590,7 +590,7 @@
     <string name="execute_shell_cmd">执行Shell指令</string>
     <string name="file_path">文件路径</string>
     <string name="shell_cmd">Shell指令</string>
-    <string name="desc_auto_start">只支持以Shizuku模式启动</string>
+    <string name="desc_auto_start">部分设备上可能需要在设置中开启自启动权限</string>
     <string name="tip_auto_start_need_premium">很抱歉，开机自启功能仅限专业版可用</string>
     <string name="pause_until_tomorrow">今天不再执行此任务</string>
     <string name="pause_for">暂停执行此任务</string>

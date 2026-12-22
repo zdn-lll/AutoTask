@@ -15,6 +15,7 @@ import top.xjunz.tasker.BuildConfig
 import top.xjunz.tasker.R
 import top.xjunz.tasker.app
 import top.xjunz.tasker.ktx.toast
+import top.xjunz.tasker.service.OperatingMode
 import top.xjunz.tasker.service.isPremium
 import top.xjunz.tasker.util.ShizukuUtil
 
@@ -48,11 +49,15 @@ object AutoStartUtil {
     val isAutoStartEnabled
         get() = isPremium && isComponentEnabled(
             myAutoStartComponentName, false
-        ) && isShizukuAutoStartEnabled
+        ) && (OperatingMode.CURRENT == OperatingMode.Accessibility || isShizukuAutoStartEnabled)
 
     fun toggleAutoStart(enabled: Boolean) {
         if (isAutoStartEnabled == enabled) return
-        if (enabled && !isShizukuAutoStartEnabled && (!ShizukuUtil.isShizukuAvailable || !enableShizukuAutoStart())) {
+        // 1.4.3: 辅助功能模式开机自启不再依赖 Shizuku 的「开机启动」
+        if (enabled && OperatingMode.CURRENT == OperatingMode.Privilege &&
+            !isShizukuAutoStartEnabled &&
+            (!ShizukuUtil.isShizukuAvailable || !enableShizukuAutoStart())
+        ) {
             toast(R.string.tip_enable_shizuku_auto_start)
             ShizukuUtil.launchShizukuManager()
             return
