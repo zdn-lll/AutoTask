@@ -245,6 +245,18 @@ class A11yAutomatorService : AccessibilityService(), AutomatorService, IUiAutoma
         task.halt(true)
     }
 
+    override fun registerPendingTask(tid: String, task: XTask) {
+        oneshotTaskScheduler.registerPendingTask(tid, task)
+    }
+
+    override fun executePendingTask(tid: String): Boolean {
+        return oneshotTaskScheduler.executePendingTask(tid)
+    }
+
+    override fun removePendingTask(tid: String) {
+        oneshotTaskScheduler.removePendingTask(tid)
+    }
+
     override fun onInterrupt() {
 
     }

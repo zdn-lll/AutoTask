@@ -29,6 +29,12 @@ interface IRemoteAutomatorService {
 
     void stopOneshotTask(long id) = 12;
 
+    void registerPendingTask(String tid, in XTaskDTO task) = 17;
+
+    boolean executePendingTask(String tid) = 18;
+
+    void removePendingTask(String tid) = 19;
+
     void setPremiumContextStoragePath(in String path) = 13;
 
     void loadPremiumContext() = 14;

@@ -14,13 +14,24 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import top.xjunz.tasker.BuildConfig
 import top.xjunz.tasker.R
 import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.base.AppletResult
+import top.xjunz.tasker.engine.applet.base.Flow
+import top.xjunz.tasker.engine.applet.base.RootFlow
+import top.xjunz.tasker.engine.applet.base.StaticError
+import top.xjunz.tasker.engine.applet.util.buildHierarchy
+import top.xjunz.tasker.engine.applet.util.clone
+import top.xjunz.tasker.engine.dto.AppletChecksum
+import top.xjunz.tasker.engine.dto.AppletDTO.Serializer.toDTO
 import top.xjunz.tasker.engine.runtime.Referent
 import top.xjunz.tasker.engine.runtime.TaskRuntime
-import top.xjunz.tasker.ui.main.MainActivity
+import top.xjunz.tasker.engine.task.XTask
+import top.xjunz.tasker.service.PendingTaskReceiver
+import top.xjunz.tasker.service.currentService
+import top.xjunz.tasker.task.applet.option.AppletOptionFactory
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -59,6 +70,13 @@ class PostNotificationAction : Applet(), Referent {
     private var postedTitle: String? = null
 
     private var postedContent: String? = null
+
+    /**
+     * The notification id used by the most recent [apply]. Other applets (e.g. the click rule
+     * set action) refer to it.
+     */
+    var lastPostedId: Int = -1
+        private set
 
     private fun stableId(runtime: TaskRuntime): Int {
         val checksum = runtime.attachingTask.checksum
@@ -106,11 +124,24 @@ class PostNotificationAction : Applet(), Referent {
             else -> baseId
         }
 
-        val intent = Intent(context, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            context, notificationId, intent,
+        lastPostedId = notificationId
+        // Clicking the notification runs the pending task registered for this notification id;
+        // dismissing it drops the pending task. The receiver falls back to the main activity when
+        // no click rule set has been registered for this notification.
+        val pendingIntent = PendingIntent.getBroadcast(
+            context, notificationId,
+            PendingTaskReceiver.createIntent(
+                context, PendingTaskReceiver.ACTION_EXECUTE_PENDING_TASK,
+                notificationId.toString()
+            ),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val deleteIntent = PendingIntent.getBroadcast(
+            context, notificationId,
+            PendingTaskReceiver.createIntent(
+                context, PendingTaskReceiver.ACTION_REMOVE_PENDING_TASK,
+                notificationId.toString()
+            ),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -123,8 +154,13 @@ class PostNotificationAction : Applet(), Referent {
             .setContentTitle(title)
             .setContentText(content)
             .setStyle(Notification.BigTextStyle().bigText(content))
-            .setAutoCancel(true)
+            // Do not auto-cancel on click: dismissing the notification also removes the pending
+            // click rule set, which may otherwise race with the click broadcast. The notification
+            // stays around so the click rule set can be executed more than once; it is removed
+            // when the user dismisses it.
+            .setAutoCancel(false)
             .setContentIntent(pendingIntent)
+            .setDeleteIntent(deleteIntent)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             @Suppress("DEPRECATION")
             builder.setPriority(Notification.PRIORITY_HIGH)
@@ -154,6 +190,59 @@ class ClearAllNotificationsAction : Applet() {
             ?: return AppletResult.EMPTY_FAILURE
         return runCatching {
             manager.cancelAll()
+            AppletResult.EMPTY_SUCCESS
+        }.getOrDefault(AppletResult.EMPTY_FAILURE)
+    }
+}
+
+/**
+ * Sets what to execute after the referenced status bar notification is clicked.
+ *
+ * The nested rule set is compiled into an in-memory oneshot task and registered under the
+ * notification id, so [PendingTaskReceiver] can execute it later without visiting the task
+ * storage.
+ */
+class NotificationContentIntentAction : Flow() {
+
+    override val minSize: Int = 0
+
+    override val maxSize: Int = Applet.MAX_FLOW_CHILD_COUNT
+
+    override fun staticCheckMyself(): Int {
+        // An empty rule set simply does nothing when the notification is clicked.
+        if (isEmpty()) return StaticError.ERR_NONE
+        return super.staticCheckMyself()
+    }
+
+    override suspend fun applyFlow(runtime: TaskRuntime): AppletResult {
+        if (!references.containsKey(0)) return AppletResult.EMPTY_FAILURE
+        val notification = runCatching {
+            runtime.getReferenceArgument(this, 0)
+        }.getOrNull() as? PostNotificationAction ?: return AppletResult.EMPTY_FAILURE
+        val notificationId = notification.lastPostedId
+        if (notificationId <= 0) return AppletResult.EMPTY_FAILURE
+        return runCatching {
+            val factory = AppletOptionFactory
+            val root = factory.flowRegistry.rootFlow.yield() as RootFlow
+            root.add(factory.flowRegistry.preloadFlow.yield())
+            forEach { root.add(it.clone(factory, false)) }
+            root.buildHierarchy()
+            val now = System.currentTimeMillis()
+            val metadata = XTask.Metadata(
+                title = "AnonymousTask#$notificationId",
+                taskType = XTask.TYPE_ONESHOT,
+                description = "From applet SetNotificationContentIntent in task(" +
+                    "${runtime.attachingTask.title})",
+                creationTimestamp = now,
+                modificationTimestamp = now,
+                checksum = -1,
+                version = BuildConfig.VERSION_CODE
+            )
+            metadata.checksum = AppletChecksum.calculateChecksum(root.toDTO(), metadata)
+            val task = XTask()
+            task.metadata = metadata
+            task.flow = root
+            currentService.registerPendingTask(notificationId.toString(), task)
             AppletResult.EMPTY_SUCCESS
         }.getOrDefault(AppletResult.EMPTY_FAILURE)
     }

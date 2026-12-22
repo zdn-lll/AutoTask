@@ -64,6 +64,20 @@ interface AutomatorService {
 
     fun stopOneshotTask(task: XTask)
 
+    /**
+     * Register an in-memory pending task which can be executed later by its [tid].
+     */
+    fun registerPendingTask(tid: String, task: XTask)
+
+    /**
+     * Execute the pending task registered with [tid].
+     *
+     * @return `true` if the task exists and has been scheduled.
+     */
+    fun executePendingTask(tid: String): Boolean
+
+    fun removePendingTask(tid: String)
+
     fun suppressResidentTaskScheduler(suppress: Boolean)
 
     fun initEventDispatcher() {

@@ -15,6 +15,7 @@ import top.xjunz.tasker.engine.task.EventDispatcher
 import top.xjunz.tasker.engine.task.TaskScheduler
 import top.xjunz.tasker.engine.task.XTask
 import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.CoroutineContext
 
 /**
@@ -25,6 +26,36 @@ class OneshotTaskScheduler : TaskScheduler<Unit>(), EventDispatcher.Callback {
     override val taskType: Int = XTask.TYPE_ONESHOT
 
     private var currentActiveTask: XTask? = null
+
+    /**
+     * Pending oneshot tasks keyed by an arbitrary id (e.g. the id of a posted notification).
+     *
+     * These tasks are not stored in the task storage; they are built from an inline rule set and
+     * stay in memory until removed by [removePendingTask] or the hosting service is destroyed.
+     */
+    private val pendingTasks = ConcurrentHashMap<String, XTask>()
+
+    fun registerPendingTask(tid: String, task: XTask) {
+        check(task.metadata.taskType == taskType) {
+            "Unsupported task type!"
+        }
+        pendingTasks[tid] = task
+    }
+
+    fun removePendingTask(tid: String) {
+        pendingTasks.remove(tid)
+    }
+
+    /**
+     * Execute a previously registered pending task.
+     *
+     * @return `true` if a task was found and scheduled.
+     */
+    fun executePendingTask(tid: String): Boolean {
+        val task = pendingTasks[tid] ?: return false
+        scheduleTasks(Collections.singletonList(task), Unit)
+        return true
+    }
 
     override fun suppressAll() {
         currentActiveTask?.halt(false)

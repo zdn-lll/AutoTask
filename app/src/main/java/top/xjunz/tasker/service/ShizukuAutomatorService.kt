@@ -23,6 +23,8 @@ import top.xjunz.tasker.annotation.Local
 import top.xjunz.tasker.annotation.Privileged
 import top.xjunz.tasker.bridge.OverlayToastBridge
 import top.xjunz.tasker.bridge.PrivilegedUiAutomatorBridge
+import top.xjunz.tasker.engine.dto.XTaskDTO
+import top.xjunz.tasker.engine.dto.toDTO
 import top.xjunz.tasker.engine.task.XTask
 import top.xjunz.tasker.isAppProcess
 import top.xjunz.tasker.isPrivilegedProcess
@@ -180,6 +182,38 @@ class ShizukuAutomatorService : IRemoteAutomatorService.Stub, AutomatorService {
     @Local
     override fun stopOneshotTask(task: XTask) {
         delegate.stopOneshotTask(task.checksum)
+    }
+
+    @Privileged
+    override fun registerPendingTask(tid: String, task: XTaskDTO) {
+        oneshotTaskScheduler.registerPendingTask(
+            tid, task.toXTask(AppletOptionFactory, false)
+        )
+    }
+
+    @Local
+    override fun registerPendingTask(tid: String, task: XTask) {
+        if (isAppProcess) {
+            delegate.registerPendingTask(tid, task.toDTO())
+        } else {
+            oneshotTaskScheduler.registerPendingTask(tid, task)
+        }
+    }
+
+    override fun executePendingTask(tid: String): Boolean {
+        return if (isAppProcess) {
+            delegate.executePendingTask(tid)
+        } else {
+            oneshotTaskScheduler.executePendingTask(tid)
+        }
+    }
+
+    override fun removePendingTask(tid: String) {
+        if (isAppProcess) {
+            delegate.removePendingTask(tid)
+        } else {
+            oneshotTaskScheduler.removePendingTask(tid)
+        }
     }
 
     override fun acquireWakeLock() {
