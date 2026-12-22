@@ -114,6 +114,11 @@ class SnapshotLogDialog : BaseDialogFragment<DialogTaskLogBinding>(),
         binding.appBar.applySystemInsets { v, insets ->
             v.updatePadding(top = insets.top)
         }
+        // Keep the tail of a long log above the navigation bar (fixed in AutoTask 1.4.6).
+        binding.scrollView.applySystemInsets { v, insets ->
+            v.updatePadding(bottom = insets.bottom)
+            v.clipToPadding = false
+        }
 
         binding.ibSave.setNoDoubleClickListener {
             saveToSAFLauncher.launch(
