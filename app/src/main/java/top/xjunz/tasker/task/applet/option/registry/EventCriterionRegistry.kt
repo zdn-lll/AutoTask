@@ -9,6 +9,7 @@ import android.content.ComponentName
 import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.runtime.Event
 import top.xjunz.tasker.ktx.array
+import top.xjunz.tasker.ktx.format
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.criterion.BluetoothEventFilter
 import top.xjunz.tasker.task.applet.criterion.EventFilter
@@ -82,7 +83,32 @@ class EventCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
 
     @AppletOrdinal(0x0006)
     val timeChanged = eventFilterOption(Event.EVENT_ON_TICK, R.string.on_tik_tok)
-        .withTitleModifier(R.string.tip_on_tik_tok)
+        .withOptionalValueArgument<Int>(R.string.to_specified_time, VariantArgType.INT_TIME_OF_DAY)
+        .withOptionalValueArgument<Int>(R.string.granularity, VariantArgType.INT_TIME_GRANULARITY)
+        .withHelperText(R.string.tip_time_change_granularity)
+        .withValuesDescriber { _, values ->
+            val specified = values[0] as? Int
+            val granularity = values[1] as? Int
+            val granularityTexts = R.array.time_change_granularity.array
+            if (specified == null) {
+                val index = when (granularity) {
+                    1 -> 1
+                    2 -> 2
+                    else -> 0
+                }
+                R.string.format_on_tik_tok.format("(${granularityTexts[index]})")
+            } else {
+                val hour = (specified shr 16) and 0xFF
+                val minute = (specified shr 8) and 0xFF
+                val second = specified and 0xFF
+                val formatted = when (granularity) {
+                    1 -> "%02d:%02d:00".format(hour, minute)
+                    2 -> "%02d:00:00".format(hour)
+                    else -> "%02d:%02d:%02d".format(hour, minute, second)
+                }
+                R.string.format_time_changed_to.format(formatted)
+            }
+        }
 
     @AppletOrdinal(0x0007)
     val fileCreated = appletOption(R.string.on_file_created) {

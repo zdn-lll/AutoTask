@@ -22,7 +22,7 @@
 
     <!-- Indexes map to 1 second, 1 minute and 1 hour respectively. -->
     <string-array name="time_change_granularity">
-        <item>每秒</item>
+        <item>每秒钟</item>
         <item>每分钟</item>
         <item>每小时</item>
     </string-array>

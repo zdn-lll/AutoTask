@@ -15,6 +15,8 @@ import top.xjunz.tasker.task.applet.flow.ref.NotificationReferent
 import top.xjunz.tasker.task.event.ClipboardEventDispatcher
 import top.xjunz.tasker.task.event.DeviceEventDispatcher
 import top.xjunz.tasker.task.event.NetworkEventDispatcher
+import top.xjunz.tasker.task.event.PollEventDispatcher
+import java.util.Calendar
 
 /**
  * @author xjunz 2022/08/25
@@ -67,6 +69,35 @@ class EventFilter(private val eventType: Int) : Applet() {
             Event.EVENT_ON_NEW_WINDOW -> {
                 val expected = activityNameOf(argumentOrNull(runtime, 0)) ?: return true
                 event.componentInfo.activityName == expected
+            }
+
+            Event.EVENT_ON_TICK -> {
+                val specified = argumentOrNull(runtime, 0) as? Int
+                val granularity = argumentOrNull(runtime, 1) as? Int
+                val time = event.getExtra<Long>(PollEventDispatcher.EXTRA_TICK_TIME_MILLS)
+                    ?: return true
+                val calendar = Calendar.getInstance()
+                calendar.timeInMillis = time
+                val hour = calendar.get(Calendar.HOUR_OF_DAY)
+                val minute = calendar.get(Calendar.MINUTE)
+                val second = calendar.get(Calendar.SECOND)
+                if (specified != null) {
+                    val expectedHour = (specified shr 16) and 0xFF
+                    val expectedMinute = (specified shr 8) and 0xFF
+                    val expectedSecond = specified and 0xFF
+                    when (granularity) {
+                        1 -> second == 0 && hour == expectedHour && minute == expectedMinute
+                        2 -> minute == 0 && second == 0 && hour == expectedHour
+                        else -> hour == expectedHour && minute == expectedMinute &&
+                                second == expectedSecond
+                    }
+                } else {
+                    when (granularity) {
+                        1 -> second == 0
+                        2 -> minute == 0 && second == 0
+                        else -> true
+                    }
+                }
             }
 
             Event.EVENT_ON_BATTERY_CAPACITY_CHANGED -> {

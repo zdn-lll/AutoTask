@@ -10,4 +10,9 @@
     <string name="help_move_to_front">尝试移动到前台：如果要启动的应用程序存在于最近的任务之中，不再全新启动该应用程序而是将已有的该应用程序切换到前台。<b>仅在Shizuku模式下生效。</b></string>
     <string name="hide_from_recents">从最近任务中隐藏本应用</string>
     <string name="random_in_range">在当前时间范围内随机取值</string>
+    <string name="to_specified_time">一天中的指定时间</string>
+    <string name="granularity">触发频率</string>
+    <string name="format_on_tik_tok">时间变化时 %s</string>
+    <string name="format_time_changed_to">时间变化到%s时</string>
+    <string name="tip_time_change_granularity">如果触发频率为\"每分钟\"或\"每小时\"，那么此事件仅会在\"整分\"或\"整点\"时触发。</string>
 </resources>
