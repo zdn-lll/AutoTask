@@ -150,6 +150,8 @@ open class RangeEditorDialog : BaseDialogFragment<DialogRangeEditorBinding>() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // AutoTask 1.4.6: 需要输入的页面自动弹出软键盘
+        showSoftInput(binding.etMinimum)
         binding.btnCancel.setNoDoubleClickListener {
             dismiss()
         }
