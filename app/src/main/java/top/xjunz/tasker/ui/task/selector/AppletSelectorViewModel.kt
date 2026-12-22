@@ -105,6 +105,29 @@ class AppletSelectorViewModel(states: SavedStateHandle) : FlowViewModel(states) 
         (selectedFlowRegistry as MutableLiveData).value = index
     }
 
+    private val hanToLatin: Any? by lazy {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            runCatching { android.icu.text.Transliterator.getInstance("Han-Latin; Latin-ASCII") }
+                .getOrNull()
+        } else null
+    }
+
+    /**
+     * Matches a rule title against [query]: case-insensitive substring of the title, or the
+     * pinyin (full or initials) of the title (AutoTask 1.4.7, API 29+ via ICU transliterator).
+     */
+    private fun titleMatches(title: String, query: String): Boolean {
+        if (title.contains(query, ignoreCase = true)) return true
+        if (query.isEmpty() || query.any { it.code > 0x7F }) return false
+        val tl = hanToLatin as? android.icu.text.Transliterator ?: return false
+        val latin = runCatching { tl.transliterate(title) }.getOrNull() ?: return false
+        val tokens = latin.split(Regex("[^A-Za-z]+")).filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) return false
+        val initials = buildString { tokens.forEach { append(it[0].lowercaseChar()) } }
+        if (initials.contains(query, ignoreCase = true)) return true
+        return tokens.joinToString(separator = "").contains(query, ignoreCase = true)
+    }
+
     /**
      * Fills [options] with [allOptions], applying the current search query (case-insensitive
      * substring match on the option title, AutoTask 1.4.6/1.4.7). Category headers are kept
@@ -124,7 +147,7 @@ class AppletSelectorViewModel(states: SavedStateHandle) : FlowViewModel(states) 
                 continue
             }
             val title = option.loadUnspannedTitle(null)?.toString() ?: continue
-            if (title.contains(query, ignoreCase = true)) {
+            if (titleMatches(title, query)) {
                 pendingHeader?.let { options.add(it) }
                 pendingHeader = null
                 options.add(option)
