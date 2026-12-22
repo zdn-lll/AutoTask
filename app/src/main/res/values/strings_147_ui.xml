@@ -19,4 +19,5 @@
     <string name="tip_package_name">请输入应用程序的<b>包名</b>（不是名称）</string>
     <string name="tip_activity_name_format">格式为：<b>包名/Activity名</b></string>
     <string name="copy_to_clipboard">复制到剪贴板</string>
+    <string name="select_all">全选</string>
 </resources>

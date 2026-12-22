@@ -41,6 +41,9 @@
         android:id="@+id/item_select"
         android:title="@string/select" />
     <item
+        android:id="@+id/item_select_all"
+        android:title="@string/select_all" />
+    <item
         android:id="@+id/item_move"
         android:title="@string/move" />
     <item

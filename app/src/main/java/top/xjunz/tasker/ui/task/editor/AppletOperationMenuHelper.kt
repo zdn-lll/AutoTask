@@ -142,6 +142,8 @@ class AppletOperationMenuHelper(
         title: CharSequence?
     ): Boolean {
         when (id) {
+            R.id.item_select_all -> viewModel.selectAllPeers()
+
             R.id.item_merge -> if (viewModel.selections.size < 2) {
                 toast(R.string.error_merge_single_applet)
             } else {

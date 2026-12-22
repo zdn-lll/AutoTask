@@ -136,6 +136,17 @@ class FlowEditorViewModel(states: SavedStateHandle) : FlowViewModel(states) {
         selectedApplet.value = applets.value?.getOrNull(index)
     }
 
+    /**
+     * Selects every peer applet at the same level (1.4.0).
+     */
+    fun selectAllPeers() {
+        val anchor = selections.firstOrNull() ?: selectedApplet.value ?: return
+        val parent = anchor.parent ?: return
+        parent.forEach {
+            if (!isMultiSelected(it)) multiSelect(it)
+        }
+    }
+
     fun clearSelections() {
         val itr = selections.iterator()
         while (itr.hasNext()) {

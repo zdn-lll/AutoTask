@@ -9,6 +9,9 @@
         android:id="@+id/item_merge"
         android:title="@string/merge_rules" />
     <item
+        android:id="@+id/item_select_all"
+        android:title="@string/select_all" />
+    <item
         android:id="@+id/item_invert"
         android:title="@string/invert" />
     <item
