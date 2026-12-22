@@ -4,6 +4,8 @@
 
 package top.xjunz.tasker.bridge
 
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.BatteryManager
 
 /**
@@ -15,7 +17,27 @@ object BatteryManagerBridge {
         ContextBridge.getContext().getSystemService(BatteryManager::class.java)
     }
 
-    val isCharging: Boolean get() = batteryManager.isCharging
+    /**
+     * Whether the device is charging.
+     *
+     * Reads the sticky [Intent.ACTION_BATTERY_CHANGED] broadcast as [BatteryManager.isCharging]
+     * could report false even when the battery is charging (fixed in AutoTask 1.4.7).
+     */
+    val isCharging: Boolean
+        get() {
+            val context = ContextBridge.getContext()
+            val sticky = context.registerReceiver(
+                null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+            )
+            if (sticky != null) {
+                val status = sticky.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+                if (status != -1) {
+                    return status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                        status == BatteryManager.BATTERY_STATUS_FULL
+                }
+            }
+            return batteryManager.isCharging
+        }
 
     val capacity: Int
         get() {
