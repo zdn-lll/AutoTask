@@ -39,6 +39,7 @@ object Preferences {
     var showDragToMoveTip by global.primitive("tip_drag_to_move", true)
     var showToggleRelationTip by global.primitive("tip_toggle_relation", true)
     var showLongClickToHost by global.primitive("tip_long_click_to_host", true)
+    var showInstantRunTip by global.primitive("tip_instant_run", true)
 
     var nightMode by global.primitive("night_mode", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
 

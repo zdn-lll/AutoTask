@@ -19,6 +19,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.behavior.HideBottomViewOnScrollBehavior
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.platform.MaterialFadeThrough
 import io.ktor.util.reflect.*
 import kotlinx.coroutines.Dispatchers
@@ -216,6 +217,17 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
             }
             updateTestHeader()
             updateTestFab()
+            if (Preferences.showInstantRunTip) {
+                // 1.4.7 tip_instant_run_fab：首次进入测试页提示短按直接运行 / 长按悬浮助手运行
+                Preferences.showInstantRunTip = false
+                // 等本弹窗的窗口真正显示后再弹提示，否则提示会被本弹窗盖住
+                binding.root.post {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setMessage(R.string.tip_instant_run_fab.formatAsHtml())
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+            }
         }
         if (vm.flow is RootFlow) {
             binding.rvBreadCrumbs.isVisible = false
