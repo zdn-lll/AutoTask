@@ -28,6 +28,12 @@
     <string name="entered_activity">进入的页面</string>
     <string name="exited_activity">离开的页面</string>
 
+    <!-- Gesture unlock -->
+    <string name="perform_unlock_device_gestures">使用手势解锁设备</string>
+    <string name="auto_awaken_screen">自动点亮屏幕</string>
+    <string name="delay_before_gestures">执行手势前的延迟（毫秒）</string>
+    <string name="tip_unlock_gesture">执行手势前可自动点亮屏幕；先进入锁屏页面，再用悬浮助手录制解锁手势。</string>
+
     <!-- Application conditions -->
     <string name="specified_apps">指定应用（可多选）</string>
     <string name="specified_activities">指定页面（可多选）</string>

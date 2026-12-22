@@ -11,6 +11,7 @@ import top.xjunz.tasker.ktx.format
 import top.xjunz.tasker.ktx.formatSpans
 import top.xjunz.tasker.service.uiDevice
 import top.xjunz.tasker.task.applet.action.GestureAction
+import top.xjunz.tasker.task.applet.action.UnlockGestureAction
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.util.IntValueUtil
 import top.xjunz.tasker.task.applet.value.VariantArgType
@@ -55,5 +56,27 @@ class GestureActionRegistry(id: Int) : AppletOptionRegistry(id) {
         .withSingleValueDescriber<List<SerializableInputEvent>> {
             R.string.format_gestures_desc.formatSpans(it.size.toString().foreColored())
         }
+
+    @AppletOrdinal(0x00_03)
+    val performUnlockGesture = appletOption(R.string.perform_unlock_device_gestures) {
+        UnlockGestureAction()
+    }.withUnaryArgument<SerializableInputEvent>(
+        R.string.gesture, variantValueType = VariantArgType.TEXT_GESTURES
+    ).withOptionalValueArgument<Boolean>(
+        R.string.auto_awaken_screen,
+        VariantArgType.BOOLEAN,
+        defaultValue = true
+    ).withOptionalValueArgument<Int>(
+        R.string.delay_before_gestures,
+        VariantArgType.INT_INTERVAL,
+        defaultValue = 500
+    ).withValuesDescriber { _, values ->
+        val gestures = values[0] as? List<*>
+        if (gestures == null) {
+            null
+        } else {
+            R.string.format_gestures_desc.formatSpans(gestures.size.toString().foreColored())
+        }
+    }.withHelperText(R.string.tip_unlock_gesture)
 
 }
