@@ -96,4 +96,6 @@
     <string name="official_account">公众号</string>
     <string name="caption_official_account">请关注我们的微信公众号，获取最新的教程和资源！</string>
     <string name="official_account_image_name">自动任务APP微信公众号.png</string>
+    <string name="wait_for_shizuku">正在等待Shizuku或Sui服务可用…</string>
+    <string name="cancel_auto_starting">取消启动</string>
 </resources>
