@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.appcompat.app.AlertDialog
@@ -64,8 +65,16 @@ class FloatingInspectorDialog : BaseBottomSheetDialog<DialogFloatingInspectorBin
             // TODO: not working on low api devices ->
             // TODO: SystemServiceHelper.getSystemService("settings") returns null
             val className = "${BuildConfig.APPLICATION_ID}/${A11yAutomatorService::class.java.name}"
+            // 1.4.3: keep the accessibility services enabled by other apps instead of overwriting
+            // the whole setting with this app's service only.
+            val enabled = app.getSystemService(AccessibilityManager::class.java)
+                .getEnabledAccessibilityServiceList(-1)
+                .mapNotNull { it.id }
             ShizukuBinderWrapper(SystemServiceHelper.getSystemService("settings"))
-                .execShellCmd("put", "secure", "enabled_accessibility_services", className)
+                .execShellCmd(
+                    "put", "secure", "enabled_accessibility_services",
+                    appendA11yService(enabled, className)
+                )
         }
 
         fun enableA11yService() {
