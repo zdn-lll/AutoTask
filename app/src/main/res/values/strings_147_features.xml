@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Event triggers -->
+    <string name="on_screen_on">屏幕亮起</string>
+    <string name="on_screen_off">屏幕熄灭</string>
+    <string name="on_keyguard_locked">设备上锁</string>
+    <string name="on_keyguard_dismissed">设备解锁</string>
+    <string name="on_battery_capacity_changed">电池电量变化</string>
+    <string name="on_power_connected">开始充电</string>
+    <string name="on_power_disconnected">停止充电</string>
+    <string name="package_added">应用安装完成</string>
+    <string name="package_removed">应用已卸载</string>
+    <string name="on_bluetooth_turned_on">连接到蓝牙设备</string>
+    <string name="not_on_bluetooth_turned_on">蓝牙设备已断开</string>
+
+    <!-- Event arguments and results -->
+    <string name="wifi_ssid">Wi-Fi 名称</string>
+    <string name="batter_capacity">电池电量</string>
+    <string name="change_direction">变化方向</string>
+    <string name="battery_power_type">电源类型</string>
+    <string name="package_add_type">安装类型</string>
+    <string name="current_capacity">当前电量</string>
+    <string name="bluetooth_device_name">蓝牙设备名称</string>
+    <string name="added_app">新安装应用</string>
+    <string name="removed_package">已卸载应用</string>
+    <string name="entered_activity_name">进入页面名称</string>
+    <string name="exited_activity_name">离开页面名称</string>
+    <string name="entered_activity">进入的页面</string>
+    <string name="exited_activity">离开的页面</string>
+
+    <!-- Application conditions -->
+    <string name="specified_apps">指定应用（可多选）</string>
+    <string name="specified_activities">指定页面（可多选）</string>
+    <string name="top_app_matches">当前应用是</string>
+    <string name="not_top_app_matches">当前应用不是</string>
+    <string name="top_act_matches">当前页面是</string>
+    <string name="not_top_act_matches">当前页面不是</string>
+    <string name="is_certain_activity">%s是%s</string>
+    <string name="not_is_certain_activity">%s不是%s</string>
+    <string name="is_which_activity">是指定页面？</string>
+    <string name="duration_in_current_app">当前应用停留时长</string>
+    <string name="duration_in_current_act">当前页面停留时长</string>
+    <string name="not_less_than">大于等于</string>
+    <string name="not_greater_than">小于等于</string>
+    <string name="format_is_window_visible">%s有可见窗口</string>
+    <string name="not_format_is_window_visible">%s没有可见窗口</string>
+    <string name="format_is_in_running_tasks">%s在最近任务中</string>
+    <string name="not_format_is_in_running_tasks">%s不在最近任务中</string>
+    <string name="format_is_in_running_processes">%s正在运行</string>
+    <string name="not_format_is_in_running_processes">%s未在运行</string>
+
+    <!-- Application actions -->
+    <string name="format_move_app_to_front">将%s带到前台</string>
+    <string name="switch_to_previous_app">返回上一个应用</string>
+    <string name="return_times">返回次数</string>
+    <string name="moved_to_front">已带到前台</string>
+    <string name="failure_package_not_found">设备上找不到该应用</string>
+    <string name="failure_app_not_found">未找到指定的上一个应用</string>
+    <string name="failure_app_not_in_tasks">最近任务中找不到该应用</string>
+</resources>

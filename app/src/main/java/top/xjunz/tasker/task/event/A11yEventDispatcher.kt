@@ -6,6 +6,7 @@ package top.xjunz.tasker.task.event
 
 import android.app.Notification
 import android.os.Looper
+import android.os.SystemClock
 import android.util.ArraySet
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
@@ -47,6 +48,8 @@ class A11yEventDispatcher(looper: Looper, private val bridge: CoroutineUiAutomat
     private var latestPackageName: String? = null
     private var latestActivityName: String? = null
     private var latestPaneTitle: String? = null
+    private var packageEnteredAt: Long = 0L
+    private var activityEnteredAt: Long = 0L
     private var pendingStopJob: WeakReference<Job>? = null
 
     fun activate(isInInspectorMode: Boolean) {
@@ -114,25 +117,41 @@ class A11yEventDispatcher(looper: Looper, private val bridge: CoroutineUiAutomat
                         && isActivity(packageName, className)
 
                 if (isNewActivity) {
-                    if (latestPackageName != packageName) {
+                    val previousPackageName = latestPackageName
+                    val previousActivityName = latestActivityName
+                    latestPackageName = packageName
+                    latestActivityName = className
+                    val now = SystemClock.uptimeMillis()
+                    if (previousPackageName != packageName) {
+                        packageEnteredAt = now
+                        activityEnteredAt = now
+                    } else {
+                        activityEnteredAt = now
+                    }
+                    if (previousPackageName != packageName) {
                         val newWindowEvent =
-                            newEvent(Event.EVENT_ON_NEW_WINDOW, packageName, className)
+                            newEvent(Event.EVENT_ON_NEW_WINDOW, packageName, className).apply {
+                                putExtra(Event.EXTRA_PREVIOUS_PACKAGE_NAME, previousPackageName)
+                                putExtra(Event.EXTRA_PREVIOUS_ACTIVITY_NAME, previousActivityName)
+                            }
                         val enterEvent =
                             newEvent(Event.EVENT_ON_PACKAGE_ENTERED, packageName, className)
-                        if (latestPackageName != null) {
+                        if (previousPackageName != null) {
                             val exitEvent = Event.obtain(
-                                Event.EVENT_ON_PACKAGE_EXITED, latestPackageName!!,
-                                latestActivityName, prevPaneTitle
+                                Event.EVENT_ON_PACKAGE_EXITED, previousPackageName,
+                                previousActivityName, prevPaneTitle
                             )
                             dispatchEvents(enterEvent, exitEvent, newWindowEvent)
                         } else {
                             dispatchEvents(enterEvent, newWindowEvent)
                         }
-                        latestPackageName = packageName
-                        latestActivityName = className
                     } else {
-                        latestActivityName = className
-                        dispatchEvents(newEvent(Event.EVENT_ON_NEW_WINDOW, packageName))
+                        val newWindowEvent =
+                            newEvent(Event.EVENT_ON_NEW_WINDOW, packageName, className).apply {
+                                putExtra(Event.EXTRA_PREVIOUS_PACKAGE_NAME, previousPackageName)
+                                putExtra(Event.EXTRA_PREVIOUS_ACTIVITY_NAME, previousActivityName)
+                            }
+                        dispatchEvents(newWindowEvent)
                     }
                 } else {
                     dispatchEvents(newEvent(Event.EVENT_ON_NEW_WINDOW, packageName))
@@ -160,6 +179,16 @@ class A11yEventDispatcher(looper: Looper, private val bridge: CoroutineUiAutomat
 
     fun getCurrentComponentInfo(): ComponentInfoWrapper {
         return ComponentInfoWrapper(latestPackageName!!, latestActivityName, latestPaneTitle)
+    }
+
+    fun getCurrentPackageDuration(): Long {
+        return if (latestPackageName == null) 0L
+        else SystemClock.uptimeMillis() - packageEnteredAt
+    }
+
+    fun getCurrentActivityDuration(): Long {
+        return if (latestActivityName == null) 0L
+        else SystemClock.uptimeMillis() - activityEnteredAt
     }
 
     private fun isActivity(pkgName: String, actName: String): Boolean {

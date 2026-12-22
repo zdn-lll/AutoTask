@@ -14,6 +14,7 @@ import top.xjunz.tasker.engine.runtime.TaskRuntime
 import top.xjunz.tasker.engine.task.XTask
 import top.xjunz.tasker.task.applet.flow.ref.ComponentInfoWrapper
 import top.xjunz.tasker.task.event.A11yEventDispatcher
+import top.xjunz.tasker.task.event.DeviceEventDispatcher
 import top.xjunz.tasker.task.event.MetaEventDispatcher
 import top.xjunz.tasker.task.event.NetworkEventDispatcher
 import top.xjunz.tasker.task.event.PollEventDispatcher
@@ -51,6 +52,14 @@ interface AutomatorService {
         return a11yEventDispatcher.getCurrentComponentInfo()
     }
 
+    fun getCurrentPackageDuration(): Long {
+        return a11yEventDispatcher.getCurrentPackageDuration()
+    }
+
+    fun getCurrentActivityDuration(): Long {
+        return a11yEventDispatcher.getCurrentActivityDuration()
+    }
+
     fun scheduleOneshotTask(task: XTask, onCompletion: ITaskCompletionCallback)
 
     fun stopOneshotTask(task: XTask)
@@ -61,6 +70,7 @@ interface AutomatorService {
         eventDispatcher.registerEventDispatcher(a11yEventDispatcher)
         eventDispatcher.registerEventDispatcher(PollEventDispatcher(looper))
         eventDispatcher.registerEventDispatcher(NetworkEventDispatcher())
+        eventDispatcher.registerEventDispatcher(DeviceEventDispatcher())
         //eventDispatcher.registerEventDispatcher(ClipboardEventDispatcher())
         eventDispatcher.addCallback(residentTaskScheduler)
         eventDispatcher.addCallback(oneshotTaskScheduler)

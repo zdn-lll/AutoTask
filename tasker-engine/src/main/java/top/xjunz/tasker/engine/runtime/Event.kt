@@ -74,6 +74,38 @@ class Event private constructor(
 
         const val EVENT_ON_NETWORK_UNAVAILABLE = 14
 
+        const val EVENT_ON_SCREEN_ON = 15
+
+        const val EVENT_ON_SCREEN_OFF = 16
+
+        const val EVENT_ON_KEYGUARD_LOCKED = 17
+
+        const val EVENT_ON_KEYGUARD_DISMISSED = 18
+
+        const val EVENT_ON_BATTERY_CAPACITY_CHANGED = 19
+
+        const val EVENT_ON_POWER_CONNECTED = 20
+
+        const val EVENT_ON_POWER_DISCONNECTED = 21
+
+        const val EVENT_ON_PACKAGE_ADDED = 22
+
+        const val EVENT_ON_PACKAGE_REMOVED = 23
+
+        const val EVENT_ON_BLUETOOTH_CONNECTED = 24
+
+        const val EVENT_ON_BLUETOOTH_DISCONNECTED = 25
+
+        /**
+         * Extra keys used by events which carry information beyond [componentInfo].
+         * Event types are disjoint, so keys are unique per event type rather than global.
+         */
+        const val EXTRA_PREVIOUS_PACKAGE_NAME = 0x100
+
+        const val EXTRA_PREVIOUS_ACTIVITY_NAME = 0x101
+
+        const val EXTRA_PACKAGE_REPLACING = 0x102
+
         fun obtain(
             eventType: Int,
             pkgName: String? = null,
@@ -103,7 +135,7 @@ class Event private constructor(
         return "Event(type=$typeName, compInfo=$componentInfo)"
     }
 
-    fun putExtra(key: Int, value: Any) {
+    fun putExtra(key: Int, value: Any?) {
         extras.put(key, value)
     }
 

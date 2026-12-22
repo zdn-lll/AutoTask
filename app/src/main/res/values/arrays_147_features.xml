@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Values are indexes: 0 = capacity increased, 1 = capacity decreased. -->
+    <string-array name="battery_capacity_change_directions">
+        <item>增加</item>
+        <item>减少</item>
+    </string-array>
+
+    <!-- Indexes map to BatteryManager.BATTERY_PLUGGED_*: AC, USB, WIRELESS, DOCK. -->
+    <string-array name="battery_power_types">
+        <item>AC</item>
+        <item>USB</item>
+        <item>无线</item>
+        <item>底座</item>
+    </string-array>
+
+    <!-- 0 = newly installed (not replacing), 1 = replacing an existing package. -->
+    <string-array name="package_add_types">
+        <item>新安装</item>
+        <item>覆盖安装</item>
+    </string-array>
+
+    <!-- Indexes map to 1 second, 1 minute and 1 hour respectively. -->
+    <string-array name="time_change_granularity">
+        <item>每秒</item>
+        <item>每分钟</item>
+        <item>每小时</item>
+    </string-array>
+</resources>
