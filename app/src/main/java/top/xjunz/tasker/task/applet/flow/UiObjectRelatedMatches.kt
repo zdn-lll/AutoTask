@@ -5,10 +5,12 @@
 package top.xjunz.tasker.task.applet.flow
 
 import android.view.accessibility.AccessibilityNodeInfo
+import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.applet.base.ScopeFlow
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 import top.xjunz.tasker.ktx.findFirst
+import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.task.applet.util.UiObjectLocator
 
 /**
@@ -29,19 +31,28 @@ abstract class UiObjectRelatedMatchesFlow : ScopeFlow<UiObjectTarget>() {
 
     protected abstract fun locateRelatedNode(base: AccessibilityNodeInfo): AccessibilityNodeInfo?
 
+    /** 1.4.3: localized failure message when the related node is missing (0 = none). */
+    protected open val failureMessageRes: Int = 0
+
     override suspend fun applyFlow(runtime: TaskRuntime): AppletResult {
         val base = (runtime.getRawTarget() as? UiObjectTarget)?.source
         val derived = base?.let { runCatching { locateRelatedNode(it) }.getOrNull() }
-        var success = false
-        if (derived != null) {
-            val related = UiObjectTarget().also { it.source = derived }
-            val backup = runtime.getRawTarget()
-            runtime.setTarget(related)
-            success = try {
-                super.applyFlow(runtime).isSuccessful
-            } finally {
-                runtime.setTarget(backup)
+        if (derived == null) {
+            if (isInverted) return AppletResult.EMPTY_SUCCESS
+            return if (failureMessageRes != 0) {
+                AppletResult.failed(failureMessageRes.str)
+            } else {
+                AppletResult.EMPTY_FAILURE
             }
+        }
+        var success = false
+        val related = UiObjectTarget().also { it.source = derived }
+        val backup = runtime.getRawTarget()
+        runtime.setTarget(related)
+        success = try {
+            super.applyFlow(runtime).isSuccessful
+        } finally {
+            runtime.setTarget(backup)
         }
         return AppletResult.emptyResult(if (isInverted) !success else success)
     }
@@ -52,6 +63,8 @@ abstract class UiObjectRelatedMatchesFlow : ScopeFlow<UiObjectTarget>() {
  * Value 0: which layer of parent (1 = immediate parent), defaults to 1.
  */
 class UiObjectParentMatches : UiObjectRelatedMatchesFlow() {
+
+    override val failureMessageRes: Int = R.string.failure_null_parent_widget
 
     override fun locateRelatedNode(base: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         val layers = values[0] as? Int ?: 1
@@ -64,6 +77,8 @@ class UiObjectParentMatches : UiObjectRelatedMatchesFlow() {
  * Value 0: child index, defaults to 1.
  */
 class UiObjectChildAtIndexMatches : UiObjectRelatedMatchesFlow() {
+
+    override val failureMessageRes: Int = R.string.failure_null_child_widget
 
     override fun locateRelatedNode(base: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         val index = values[0] as? Int ?: 1
@@ -79,6 +94,8 @@ class UiObjectChildAtIndexMatches : UiObjectRelatedMatchesFlow() {
  * e.g. "1:-2" means the second child of the parent.
  */
 class UiObjectRelativeMatches : UiObjectRelatedMatchesFlow() {
+
+    override val failureMessageRes: Int = R.string.failure_null_relative_widget
 
     override fun locateRelatedNode(base: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         val spec = values[0] as? String

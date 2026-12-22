@@ -10,6 +10,9 @@
     <string name="paste">粘贴</string>
     <string name="copy_rules_succeeded">已复制%s条规则</string>
     <string name="clipboard_has_no_rules">剪贴板中没有可粘贴的规则</string>
+    <string name="failure_null_parent_widget">找不到父控件，可能是因为当前控件是根节点，不存在父控件。</string>
+    <string name="failure_null_child_widget">找不到子控件，可能是因为：\n• 当前未处于正确的应用程序和页面。\n• 该子控件已被移除。\n• 子控件位置不正确，请重新指定。</string>
+    <string name="failure_null_relative_widget">无法根据该相对位置找到控件，可能是因为：\n• 当前未处于正确的程序或页面。\n• 屏幕内容改变导致该相对位置的控件消失。\n• 该相对位置不正确，请重新指定。</string>
     <string name="which_group_value">要提取的捕获组序号</string>
     <string name="try_move_to_front">尝试移动到前台</string>
     <string name="help_move_to_front">尝试移动到前台：如果要启动的应用程序存在于最近的任务之中，不再全新启动该应用程序而是将已有的该应用程序切换到前台。<b>仅在Shizuku模式下生效。</b></string>
