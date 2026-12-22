@@ -256,5 +256,20 @@ class FloatingInspectorDialog : BaseBottomSheetDialog<DialogFloatingInspectorBin
                 }
             }
         }
+        tryAutoEnableAssistant()
+    }
+
+    /**
+     * 1.3.0：当需要启用【悬浮助手】时，如果可以的话自动启用，不必用户手动点【启用】。
+     * 可自动启用的条件：已有悬浮窗权限、辅助功能服务未连上、当前选的是 Shizuku 模式且 Shizuku 可用
+     * （此时直接用 Shizuku 把本应用的辅助功能服务加入系统已启用列表，与点【启用】的 Shizuku 分支一致）。
+     */
+    private fun tryAutoEnableAssistant() {
+        if (FloatingInspector.isReady()) return
+        if (!Settings.canDrawOverlays(app)) return
+        if (A11yAutomatorService.get() != null) return
+        if (viewModel.checkedViewId != R.id.rb_mode_shizuku) return
+        if (!ShizukuUtil.isShizukuAvailable) return
+        viewModel.enableA11yService()
     }
 }
