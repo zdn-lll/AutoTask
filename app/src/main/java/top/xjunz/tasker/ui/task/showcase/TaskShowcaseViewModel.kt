@@ -79,24 +79,16 @@ class TaskShowcaseViewModel : ViewModel() {
     fun addRequestedTasks() {
         viewModelScope.async {
             val tasks = requestAddNewTasks.require()
-            val duplicated = mutableListOf<XTask>()
             val succeeded = mutableListOf<XTask>()
+            // 1.4.4: 允许导入规则、标题和描述都相同的任务（不再按 contains 去重）。
             tasks.forEach {
-                if (TaskStorage.getAllTasks().contains(it)) {
-                    duplicated.add(it)
-                } else {
-                    TaskStorage.persistTask(it)
-                    TaskStorage.addTask(it)
-                    onNewTaskAdded.value = it
-                    succeeded.add(it)
-                }
+                TaskStorage.persistTask(it)
+                TaskStorage.addTask(it)
+                onNewTaskAdded.value = it
+                succeeded.add(it)
             }
-            if (duplicated.size == 1 && succeeded.size == 0) {
-                toast(R.string.prompt_repeated_task)
-            } else if (duplicated.size == 0) {
+            if (succeeded.isNotEmpty()) {
                 toast(R.string.format_import_tasks_succeeded.format(succeeded.size))
-            } else {
-                toast(R.string.format_import_tasks_failed.format(duplicated.size, succeeded.size))
             }
         }.invokeOnError {
             it.logcatStackTrace()

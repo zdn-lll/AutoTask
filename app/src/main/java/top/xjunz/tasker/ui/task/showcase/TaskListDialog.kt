@@ -85,12 +85,9 @@ class TaskListDialog : BaseBottomSheetDialog<DialogTaskListBinding>() {
                 )
             }
         }) { binding, _, task ->
-            binding.btnAdd.isEnabled = !TaskStorage.getAllTasks().contains(task)
-            if (binding.btnAdd.isEnabled) {
-                binding.btnAdd.text = R.string._import.text
-            } else {
-                binding.btnAdd.text = R.string.imported.text
-            }
+            // 1.4.4: 允许导入规则、标题和描述都相同的任务。
+            binding.btnAdd.isEnabled = true
+            binding.btnAdd.text = R.string._import.text
             binding.tvTaskName.text = task.metadata.title
             binding.tvTaskDesc.text = if (task.metadata.description.isNullOrEmpty()) {
                 R.string.no_desc_provided.str.foreColored(ColorScheme.textColorDisabled)
@@ -117,9 +114,8 @@ class TaskListDialog : BaseBottomSheetDialog<DialogTaskListBinding>() {
             v.updatePadding(bottom = insets.bottom)
         }
         binding.btnImportAll.setNoDoubleClickListener {
-            val exportable = viewModel.taskList.value?.filter { task ->
-                !TaskStorage.getAllTasks().contains(task)
-            }?.map { task ->
+            // 1.4.4: 允许导入规则、标题和描述都相同的任务（不再过滤已存在的任务）。
+            val exportable = viewModel.taskList.value?.map { task ->
                 task.clone(AppletOptionFactory)
             }
             if (!exportable.isNullOrEmpty()) {
