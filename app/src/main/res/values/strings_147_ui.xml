@@ -50,4 +50,5 @@
     <string name="if_failed">"失败后: "</string>
     <string name="otherwise">否则</string>
     <string name="and_then">那么</string>
+    <string name="help_wifi_ssid">启用Shizuku服务后，应用可自动为您获取当前连接的WIFI名称。</string>
 </resources>

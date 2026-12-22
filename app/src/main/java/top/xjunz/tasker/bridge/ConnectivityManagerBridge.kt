@@ -6,6 +6,7 @@ package top.xjunz.tasker.bridge
 
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.wifi.SupplicantState
 import android.net.wifi.WifiManager
 import top.xjunz.shared.trace.logcatStackTrace
 
@@ -22,13 +23,36 @@ object ConnectivityManagerBridge {
         ContextBridge.getContext().getSystemService(WifiManager::class.java)
     }
 
+    /**
+     * 1.4.7 (q9.m.b): only treat the SSID as connected when the supplicant state is COMPLETED,
+     * and strip the surrounding double quotes that WifiInfo.getSSID() usually carries.
+     */
     @Suppress("DEPRECATION")
     fun getCurrentConnectedWifiSSID(): String? {
-        return runCatching {
-            wm.connectionInfo?.ssid
+        val ssid = runCatching {
+            val info = wm.connectionInfo
+            if (info != null && info.supplicantState == SupplicantState.COMPLETED) {
+                info.ssid
+            } else {
+                null
+            }
         }.onFailure {
             it.logcatStackTrace()
-        }.getOrNull()
+        }.getOrNull() ?: return null
+        return trimSsidQuotes(ssid)
+    }
+
+    /**
+     * Strips the surrounding double quotes that [android.net.wifi.WifiInfo.getSSID] usually adds.
+     * The value is kept as-is when it is not quoted (e.g. "<unknown ssid>").
+     */
+    internal fun trimSsidQuotes(ssid: String?): String? {
+        if (ssid == null) return null
+        return if (ssid.length >= 2 && ssid.startsWith("\"") && ssid.endsWith("\"")) {
+            ssid.substring(1, ssid.length - 1)
+        } else {
+            ssid
+        }
     }
 
     val isNetworkAvailable: Boolean get() = cm.activeNetwork != null

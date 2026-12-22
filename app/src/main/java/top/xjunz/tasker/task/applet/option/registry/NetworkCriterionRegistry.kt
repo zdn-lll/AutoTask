@@ -11,6 +11,7 @@ import top.xjunz.tasker.engine.applet.criterion.unaryEqualCriterion
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.criterion.BluetoothConnectedCriterion
 import top.xjunz.tasker.task.applet.criterion.BluetoothNameCriterion
+import top.xjunz.tasker.task.applet.value.VariantArgType
 
 /**
  * @author xjunz 2023/10/13
@@ -43,7 +44,10 @@ class NetworkCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
         unaryEqualCriterion {
             ConnectivityManagerBridge.getCurrentConnectedWifiSSID()
         }
-    }.shizukuOnly()
+    }.withOptionalValueArgument<String>(
+        R.string.connected_wifi_ssid, VariantArgType.TEXT_WIFI_SSID
+    ).withHelperText(R.string.help_wifi_ssid)
+        .shizukuOnly()
 
     @AppletOrdinal(0x0005)
     val anyBluetoothDeviceConnected =
