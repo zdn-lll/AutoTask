@@ -4,12 +4,17 @@
 
 package top.xjunz.tasker.ui.task.selector.argument
 
+import android.app.Activity
 import android.content.DialogInterface
+import android.content.Intent
 import android.graphics.Point
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
@@ -35,6 +40,7 @@ import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.ktx.text
 import top.xjunz.tasker.ktx.toast
 import top.xjunz.tasker.ktx.underlined
+import top.xjunz.tasker.task.applet.action.AudioBridge
 import top.xjunz.tasker.task.applet.criterion.BoundsCriterion
 import top.xjunz.tasker.task.applet.option.AppletOption
 import top.xjunz.tasker.task.applet.option.descriptor.ArgumentDescriptor
@@ -110,6 +116,22 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
 
     private val gvm get() = pvm.global
 
+    private var pendingRingtoneUpdate: ((String) -> Unit)? = null
+
+    private val ringtonePickerLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                @Suppress("DEPRECATION")
+                val uri = result.data?.getParcelableExtra<Uri>(
+                    RingtoneManager.EXTRA_RINGTONE_PICKED_URI
+                )
+                if (uri != null) {
+                    pendingRingtoneUpdate?.invoke(uri.toString())
+                }
+            }
+            pendingRingtoneUpdate = null
+        }
+
 
     @Suppress("UNCHECKED_CAST")
     private fun showValueInputDialog(standalone: Boolean, which: Int, arg: ArgumentDescriptor) {
@@ -140,7 +162,17 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                     updateValue(listOf(start, end))
                 }.setLimits(limits).show(fragmentManager)
             } else {
-                TODO()
+                TextEditorDialog().configEditText { et ->
+                    et.configInputType(Int::class.java, false)
+                    et.setMaxLength(limits.last.toString().length)
+                }.init(title, (value ?: arg.defaultValue ?: defStart)?.toString()) { input ->
+                    val parsed = input.toIntOrNull()
+                    if (parsed == null || parsed !in limits) {
+                        return@init R.string.error_input_not_in_range.str
+                    }
+                    updateValue(parsed)
+                    null
+                }.show(fragmentManager)
             }
         }
 
@@ -322,6 +354,55 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                         updateValue(it.single())
                     }.show(fragmentManager)
 
+            VariantArgType.INT_AUDIO_STREAM_TYPE -> {
+                val index = AudioBridge.STREAM_TYPES.indexOf(value as? Int ?: -1)
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(if (index >= 0) listOf(index) else null)
+                    .init(title, R.array.audio_stream_types) {
+                        updateValue(AudioBridge.STREAM_TYPES[it.single()])
+                    }.show(fragmentManager)
+            }
+
+            VariantArgType.INT_AUDIO_ADJUST_DIRECTION -> {
+                val index = AudioBridge.ADJUST_DIRECTIONS.indexOf(value as? Int ?: -1)
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(if (index >= 0) listOf(index) else null)
+                    .init(title, R.array.audio_adjust_directions) {
+                        updateValue(AudioBridge.ADJUST_DIRECTIONS[it.single()])
+                    }.show(fragmentManager)
+            }
+
+            VariantArgType.BOOLEAN -> {
+                val current = value as? Boolean
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(if (current == null) null else listOf(if (current) 0 else 1))
+                    .init(title, R.array.booleans) {
+                        updateValue(it.single() == 0)
+                    }.show(fragmentManager)
+            }
+
+            VariantArgType.TEXT_RINGTONE -> {
+                pendingRingtoneUpdate = { updateValue(it) }
+                val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
+                    putExtra(
+                        RingtoneManager.EXTRA_RINGTONE_TITLE,
+                        (title ?: R.string.play_system_ringtone.text).toString()
+                    )
+                    putExtra(
+                        RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
+                        (value as? String)?.let { Uri.parse(it) }
+                    )
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                }
+                runCatching { ringtonePickerLauncher.launch(intent) }
+                    .onFailure {
+                        pendingRingtoneUpdate = null
+                        toast(R.string.error_select_ringtone)
+                    }
+            }
+
             VariantArgType.TEXT_PACKAGE_NAME -> {
                 val singleSelection = !arg.isCollection
                 val pkgs: Collection<String>? = if (singleSelection) value?.let {
@@ -470,6 +551,29 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                             VariantArgType.INT_INTERVAL -> formatMinSecMills(value as Number)
                                 .ifEmpty { "0" + R.string.millisecond.str }
 
+                            VariantArgType.INT_PERCENT -> "$value%"
+
+                            VariantArgType.BOOLEAN -> if (value as? Boolean == true) {
+                                R.string._true.str
+                            } else {
+                                R.string._false.str
+                            }
+
+                            VariantArgType.INT_AUDIO_STREAM_TYPE -> {
+                                val index = AudioBridge.STREAM_TYPES.indexOf(value as? Int ?: -1)
+                                if (index >= 0) {
+                                    resources.getTextArray(R.array.audio_stream_types)[index]
+                                } else value.toString()
+                            }
+
+                            VariantArgType.INT_AUDIO_ADJUST_DIRECTION -> {
+                                val index = AudioBridge.ADJUST_DIRECTIONS
+                                    .indexOf(value as? Int ?: -1)
+                                if (index >= 0) {
+                                    resources.getTextArray(R.array.audio_adjust_directions)[index]
+                                } else value.toString()
+                            }
+
                             else -> value.toString()
                         }
                     }
@@ -502,7 +606,9 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                 showReferenceSelectorDialog(true, 0, option.arguments[0], applet.references[0])
                 dismiss()
                 return null
-            } else if (singleArg.isValueOnly) {
+            } else if (singleArg.isValueOnly
+                && singleArg.variantValueType != VariantArgType.TEXT_RINGTONE
+            ) {
                 showValueInputDialog(true, 0, option.arguments[0])
                 dismiss()
                 return null

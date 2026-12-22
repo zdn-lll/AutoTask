@@ -84,6 +84,18 @@ object VariantArgType {
     /** Indexes into `R.array.file_write_modes`: 0 append, 1 clear before writing. */
     const val INT_FILE_WRITE_MODE = 17 shl 16 or Applet.ARG_TYPE_INT
 
+    /** Indexes into `R.array.audio_stream_types`, mapped to AudioManager stream constants. */
+    const val INT_AUDIO_STREAM_TYPE = 18 shl 16 or Applet.ARG_TYPE_INT
+
+    /** Indexes into `R.array.audio_adjust_directions`, mapped to AudioManager adjust constants. */
+    const val INT_AUDIO_ADJUST_DIRECTION = 19 shl 16 or Applet.ARG_TYPE_INT
+
+    /** A boolean value supplied as either `true` or `false`. */
+    const val BOOLEAN = 20 shl 16 or Applet.ARG_TYPE_BOOLEAN
+
+    /** A ringtone Uri picked with the system ringtone picker. */
+    const val TEXT_RINGTONE = 9 shl 16 or Applet.ARG_TYPE_TEXT
+
     fun shouldIgnoreVariantTypeWhenMatching(type: Int): Boolean {
         return type == NONE || type and MASK_IGNORE_VARIANT_TYPE_WHEN_MATCHING != 0
     }

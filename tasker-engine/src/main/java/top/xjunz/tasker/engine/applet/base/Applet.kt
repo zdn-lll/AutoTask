@@ -51,6 +51,7 @@ abstract class Applet {
 
         const val ARG_TYPE_REFERENCE = 0
         const val ARG_TYPE_TEXT = 1
+        const val ARG_TYPE_BOOLEAN = 2
 
         const val ARG_TYPE_INT = 3
         const val ARG_TYPE_FLOAT = 4
@@ -67,6 +68,7 @@ abstract class Applet {
             return when (clz) {
                 Int::class.java, Int::class.javaObjectType -> ARG_TYPE_INT
                 String::class.java -> ARG_TYPE_TEXT
+                Boolean::class.java, Boolean::class.javaObjectType -> ARG_TYPE_BOOLEAN
                 Float::class.java, Float::class.javaObjectType -> ARG_TYPE_FLOAT
                 Long::class.java, Long::class.javaObjectType -> ARG_TYPE_LONG
                 else -> illegalArgument("type", clz)
@@ -250,6 +252,7 @@ abstract class Applet {
         }
         return when (rawType) {
             ARG_TYPE_TEXT -> src
+            ARG_TYPE_BOOLEAN -> src.toBooleanStrictOrNull() ?: illegalArgument("boolean value", src)
             ARG_TYPE_FLOAT -> src.toFloat()
             ARG_TYPE_INT -> src.toInt()
             ARG_TYPE_LONG -> src.toLong()

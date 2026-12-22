@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Values map to AudioManager streams in AudioBridge.STREAM_TYPES. -->
+    <string-array name="audio_stream_types">
+        <item>媒体</item>
+        <item>通话</item>
+        <item>铃声</item>
+        <item>通知</item>
+        <item>闹钟</item>
+    </string-array>
+
+    <!-- Values map to AudioManager adjust directions in AudioBridge.ADJUST_DIRECTIONS. -->
+    <string-array name="audio_adjust_directions">
+        <item>调高音量</item>
+        <item>调低音量</item>
+        <item>调高到最大音量</item>
+        <item>静音</item>
+        <item>取消静音</item>
+    </string-array>
+
+    <string-array name="format_audio_adjust_directions">
+        <item>调高%s音量</item>
+        <item>调低%s音量</item>
+        <item>%s音量调高到最大</item>
+        <item>静音%s音量</item>
+        <item>取消静音%s音量</item>
+    </string-array>
+
+    <string-array name="booleans">
+        <item>@string/_true</item>
+        <item>@string/_false</item>
+    </string-array>
+</resources>

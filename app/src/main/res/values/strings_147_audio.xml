@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_operations">媒体操作</string>
+    <string name="adjust_volume">调节音量</string>
+    <string name="adjust_volume_by_percent">调节音量百分比</string>
+    <string name="audio_stream_type">音量类型</string>
+    <string name="audio_adj_directions">调整方式</string>
+    <string name="audio_file_path">音频文件路径</string>
+    <string name="volume_percent">音量百分比</string>
+    <string name="show_volume_adjust_ui">弹出音量调节窗口</string>
+    <string name="play_sound">播放短音频</string>
+    <string name="play_music">播放长音频</string>
+    <string name="play_system_ringtone">播放系统铃声</string>
+    <string name="stop_all_audios">停止播放所有音频</string>
+    <string name="wait_for_play_completion">等待播放完成</string>
+    <string name="ringtone_type">铃声类型</string>
+    <string name="help_play_sound">适合播放 10 秒以内且频繁播放的音频（如音效）</string>
+    <string name="help_play_music">适合播放较长且不频繁播放的音频（如音乐）</string>
+    <string name="format_adjust_volume_to">调节%s音量到%s</string>
+    <string name="ringtone_not_found">此设备上找不到此铃声</string>
+    <string name="error_select_ringtone">找不到铃声选择器</string>
+</resources>
