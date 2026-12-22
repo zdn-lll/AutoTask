@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppOps mode labels; matching values are in AppOpsActionRegistry. -->
+    <string-array name="app_ops_modes">
+        <item>不修改</item>
+        <item>默认</item>
+        <item>允许</item>
+        <item>拒绝</item>
+        <item>忽略</item>
+        <item>仅前台时</item>
+    </string-array>
+</resources>

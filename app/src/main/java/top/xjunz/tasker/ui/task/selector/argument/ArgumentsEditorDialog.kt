@@ -42,6 +42,7 @@ import top.xjunz.tasker.ktx.toast
 import top.xjunz.tasker.ktx.underlined
 import top.xjunz.tasker.task.applet.action.AudioBridge
 import top.xjunz.tasker.task.applet.action.PostNotificationAction
+import top.xjunz.tasker.task.applet.option.registry.AppOpsActionRegistry
 import top.xjunz.tasker.task.applet.criterion.BoundsCriterion
 import top.xjunz.tasker.task.applet.option.AppletOption
 import top.xjunz.tasker.task.applet.option.descriptor.ArgumentDescriptor
@@ -392,6 +393,17 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                     }.show(fragmentManager)
             }
 
+            VariantArgType.TEXT_APP_OPS_MODE -> {
+                val values = AppOpsActionRegistry.APP_OPS_MODE_VALUES
+                val current = value as? String
+                val index = values.indexOfFirst { it == current }
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(if (index >= 0) listOf(index) else null)
+                    .init(title, R.array.app_ops_modes) {
+                        updateValue(values[it.single()])
+                    }.show(fragmentManager)
+            }
+
             VariantArgType.TEXT_RESIDENT_TASK_ID,
             VariantArgType.TEXT_ONESHOT_TASK_ID -> {
                 val tasks = if (arg.variantValueType == VariantArgType.TEXT_RESIDENT_TASK_ID) {
@@ -622,6 +634,14 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                                 TaskStorage.getAllTasks().firstOrNull {
                                     it.metadata.identifier == value
                                 }?.title ?: R.string.unknown_task.text
+                            }
+
+                            VariantArgType.TEXT_APP_OPS_MODE -> {
+                                val index = AppOpsActionRegistry.APP_OPS_MODE_VALUES
+                                    .indexOfFirst { it == value as? String }
+                                if (index >= 0) {
+                                    resources.getTextArray(R.array.app_ops_modes)[index]
+                                } else value.toString()
                             }
 
                             else -> value.toString()

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_ops_actions">权限控制</string>
+    <string name="for_specified_app">为指定应用程序</string>
+    <string name="appops_mode">授权模式</string>
+    <string name="tip_app_ops_mode">授权模式「忽略」相当于模式「允许」，但是应用程序会取得空的数据或者执行空的操作。</string>
+    <string name="op_fine_location">精确定位</string>
+    <string name="op_coarse_location">粗略定位</string>
+    <string name="op_read_storage">读取储存空间</string>
+    <string name="op_write_storage">写入储存空间</string>
+    <string name="op_read_clipboard">读取剪贴板</string>
+    <string name="op_write_clipboard">写入剪贴板</string>
+    <string name="op_read_phone_state">读取电话状态</string>
+    <string name="op_read_contacts">读取联系人</string>
+    <string name="op_query_pkgs">读取应用程序列表</string>
+    <string name="op_settings">修改系统设置</string>
+    <string name="op_camera">照相机</string>
+    <string name="op_record_voice">录音</string>
+    <string name="op_alert_window">悬浮窗</string>
+    <string name="op_play_audio">播放音频</string>
+    <string name="op_body_sensor">身体传感器</string>
+    <string name="op_run_in_back">在后台运行</string>
+</resources>

@@ -58,6 +58,7 @@ open class BootstrapOptionRegistry : AppletOptionRegistry(ID_BOOTSTRAP_REGISTRY)
         const val ID_AUDIO_ACTION_REGISTRY = 0x59
         const val ID_NOTIFICATION_ACTION_REGISTRY = 0x5A
         const val ID_TASK_ACTION_REGISTRY = 0x5B
+        const val ID_APP_OPS_ACTION_REGISTRY = 0x61
 
         const val ID_UI_OBJECT_FLOW_REGISTRY = 0x60
     }
@@ -129,7 +130,8 @@ open class BootstrapOptionRegistry : AppletOptionRegistry(ID_BOOTSTRAP_REGISTRY)
             vibrationActions,
             mediaActions,
             notificationActions,
-            taskActions
+            taskActions,
+            appOpsActions
         )
     }
 
@@ -280,4 +282,8 @@ open class BootstrapOptionRegistry : AppletOptionRegistry(ID_BOOTSTRAP_REGISTRY)
     @AppletOrdinal(0x0045)
     val taskActions =
         flowOptionWithId<PhantomFlow>(ID_TASK_ACTION_REGISTRY, R.string.task_actions)
+
+    @AppletOrdinal(0x0046)
+    val appOpsActions =
+        flowOptionWithId<PhantomFlow>(ID_APP_OPS_ACTION_REGISTRY, R.string.app_ops_actions)
 }

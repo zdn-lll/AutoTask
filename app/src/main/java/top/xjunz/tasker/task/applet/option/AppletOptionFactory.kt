@@ -7,6 +7,7 @@ package top.xjunz.tasker.task.applet.option
 import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.factory.AppletFactory
 import top.xjunz.tasker.task.applet.option.registry.AppletOptionRegistry
+import top.xjunz.tasker.task.applet.option.registry.AppOpsActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.ApplicationActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.AudioActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.ApplicationCriterionRegistry
@@ -97,6 +98,9 @@ object AppletOptionFactory : AppletFactory {
     private val taskActionRegistry =
         TaskActionRegistry(BootstrapOptionRegistry.ID_TASK_ACTION_REGISTRY)
 
+    private val appOpsActionRegistry =
+        AppOpsActionRegistry(BootstrapOptionRegistry.ID_APP_OPS_ACTION_REGISTRY)
+
     val uiObjectFlowRegistry =
         UiObjectFlowRegistry(BootstrapOptionRegistry.ID_UI_OBJECT_FLOW_REGISTRY)
 
@@ -124,6 +128,7 @@ object AppletOptionFactory : AppletFactory {
         audioActionRegistry,
         notificationActionRegistry,
         taskActionRegistry,
+        appOpsActionRegistry,
         /* control */
         uiObjectFlowRegistry,
     )

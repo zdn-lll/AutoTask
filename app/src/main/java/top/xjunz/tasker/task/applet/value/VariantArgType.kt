@@ -99,6 +99,9 @@ object VariantArgType {
     /** Notification collision strategy: override, new, or skip. */
     const val INT_NOTIFICATION_OVERRIDE_STRATEGY = 21 shl 16 or Applet.ARG_TYPE_INT
 
+    /** AppOps mode string, selected from the six entries of R.array.app_ops_modes. */
+    const val TEXT_APP_OPS_MODE = 12 shl 16 or Applet.ARG_TYPE_TEXT
+
     /** Task identifier selected from the list of resident tasks. */
     const val TEXT_RESIDENT_TASK_ID = 13 shl 16 or Applet.ARG_TYPE_TEXT
 
