@@ -9,7 +9,10 @@ import top.xjunz.tasker.R
 import top.xjunz.tasker.ktx.foreColored
 import top.xjunz.tasker.ktx.formatSpans
 import top.xjunz.tasker.ktx.str
+import top.xjunz.tasker.task.applet.action.BluetoothSwitchAction
+import top.xjunz.tasker.task.applet.action.FlashLightSwitchAction
 import top.xjunz.tasker.task.applet.action.Vibrate
+import top.xjunz.tasker.task.applet.action.WifiSwitchAction
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.value.VariantArgType
 
@@ -35,4 +38,19 @@ class VibrationActionRegistry(id: Int) : AppletOptionRegistry(id) {
                 R.string.custom_vibrate_pattern.str
             }
         }
+
+    @AppletOrdinal(0x0002)
+    val switchFlashLight = invertibleAppletOption(R.string.switch_on_flash_light) {
+        FlashLightSwitchAction()
+    }
+
+    @AppletOrdinal(0x0003)
+    val switchBluetooth = invertibleAppletOption(R.string.switch_on_bluetooth) {
+        BluetoothSwitchAction()
+    }
+
+    @AppletOrdinal(0x0004)
+    val switchWifi = invertibleAppletOption(R.string.switch_on_wifi) {
+        WifiSwitchAction()
+    }.shizukuOnly()
 }
