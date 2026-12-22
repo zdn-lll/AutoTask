@@ -6,10 +6,12 @@ package top.xjunz.tasker.task.applet.action
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.action.Action
 import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.runtime.Referent
 import top.xjunz.tasker.engine.runtime.TaskRuntime
+import top.xjunz.tasker.ktx.str
 import java.io.File
 
 /**
@@ -45,21 +47,42 @@ class FileAction(val action: Int) : Action(), Referent {
 
     override suspend fun apply(runtime: TaskRuntime): AppletResult {
         when (action) {
-            ACTION_DELETE -> withContext(Dispatchers.IO) {
-                File(firstFilePath).deleteRecursively()
-            }
-
-            ACTION_COPY -> withContext(Dispatchers.IO) {
-                File(firstFilePath).copyRecursively(File(secondFilePath))
-            }
-
-            ACTION_RENAME -> withContext(Dispatchers.IO) {
-                val destFile = File(secondFilePath)
-                var dest = destFile
-                if (destFile.exists() && destFile.isDirectory) {
-                    dest = File(destFile, File(firstFilePath).name)
+            ACTION_DELETE -> {
+                val file = File(firstFilePath)
+                if (!file.exists()) {
+                    return AppletResult.failed(R.string.failure_file_not_exists.str)
                 }
-                File(firstFilePath).renameTo(dest)
+                return withContext(Dispatchers.IO) {
+                    AppletResult.emptyResult(file.deleteRecursively())
+                }
+            }
+
+            ACTION_COPY -> {
+                val file = File(firstFilePath)
+                if (!file.exists()) {
+                    return AppletResult.failed(R.string.failure_file_not_exists.str)
+                }
+                return withContext(Dispatchers.IO) {
+                    AppletResult.emptyResult(
+                        runCatching { file.copyRecursively(File(secondFilePath)) }
+                            .getOrDefault(false)
+                    )
+                }
+            }
+
+            ACTION_RENAME -> {
+                val file = File(firstFilePath)
+                if (!file.exists()) {
+                    return AppletResult.failed(R.string.failure_file_not_exists.str)
+                }
+                return withContext(Dispatchers.IO) {
+                    val destFile = File(secondFilePath)
+                    var dest = destFile
+                    if (destFile.exists() && destFile.isDirectory) {
+                        dest = File(destFile, file.name)
+                    }
+                    AppletResult.emptyResult(file.renameTo(dest))
+                }
             }
 
             ACTION_WRITE -> {
