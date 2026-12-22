@@ -26,6 +26,7 @@ import top.xjunz.tasker.task.inspector.FloatingInspector
 import top.xjunz.tasker.task.inspector.InspectorMode
 import top.xjunz.tasker.ui.base.BaseDialogFragment
 import top.xjunz.tasker.ui.base.inlineAdapter
+import top.xjunz.tasker.ui.common.TextEditorDialog
 import top.xjunz.tasker.ui.main.EventCenter.doOnEventRoutedWithValue
 import top.xjunz.tasker.ui.model.ActivityInfoWrapper
 import top.xjunz.tasker.ui.model.PackageInfoWrapper
@@ -217,6 +218,27 @@ class ComponentSelectorDialog : BaseDialogFragment<DialogComponentSelectorBindin
         }
         binding.fabInspector.setNoDoubleClickListener {
             FloatingInspectorDialog().setMode(InspectorMode.COMPONENT).show(childFragmentManager)
+        }
+        binding.fabInput.setNoDoubleClickListener {
+            val isPackage = viewModel.mode == MODE_PACKAGE
+            TextEditorDialog().init(
+                viewModel.title,
+                viewModel.currentQuery.value
+            ) { input ->
+                if (isPackage) {
+                    selectPackage(input)
+                } else {
+                    val comp = ComponentName.unflattenFromString(input)
+                    if (comp == null) {
+                        return@init R.string.error_mal_format.text
+                    }
+                    selectActivity(comp)
+                }
+                null
+            }.setHint(
+                if (isPackage) R.string.tip_package_name.formatAsHtml()
+                else R.string.tip_activity_name_format.formatAsHtml()
+            ).show(childFragmentManager)
         }
         binding.ibSearch.setNoDoubleClickListener {
             viewModel.isInSearchMode.toggle()

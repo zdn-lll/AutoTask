@@ -15,4 +15,7 @@
     <string name="format_on_tik_tok">时间变化时 %s</string>
     <string name="format_time_changed_to">时间变化到%s时</string>
     <string name="tip_time_change_granularity">如果触发频率为\"每分钟\"或\"每小时\"，那么此事件仅会在\"整分\"或\"整点\"时触发。</string>
+    <string name="input_manually">手动输入</string>
+    <string name="tip_package_name">请输入应用程序的<b>包名</b>（不是名称）</string>
+    <string name="tip_activity_name_format">格式为：<b>包名/Activity名</b></string>
 </resources>

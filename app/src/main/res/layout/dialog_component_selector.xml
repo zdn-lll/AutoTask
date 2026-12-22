@@ -89,14 +89,30 @@
             style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Tertiary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end|bottom"
+            android:layout_gravity="end|bottom|center"
             android:layout_marginEnd="16dp"
             android:alpha=".89"
             android:stateListAnimator="@animator/sla_extended_fab"
             android:text="@string/enable_floating_inspector"
             app:icon="@drawable/ic_twotone_layers_24"
             app:layout_behavior="com.google.android.material.behavior.HideBottomViewOnScrollBehavior"
+            app:layout_insetEdge="bottom"
             tools:layout_marginBottom="84dp" />
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/fab_input"
+            style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|bottom|center"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="8dp"
+            android:alpha=".89"
+            android:stateListAnimator="@animator/sla_extended_fab"
+            android:text="@string/input_manually"
+            app:icon="@drawable/ic_edit_24dp"
+            app:layout_behavior="com.google.android.material.behavior.HideBottomViewOnScrollBehavior"
+            app:layout_dodgeInsetEdges="bottom" />
 
         <include
             android:id="@+id/shopping_cart"
