@@ -41,6 +41,7 @@ import top.xjunz.tasker.ktx.text
 import top.xjunz.tasker.ktx.toast
 import top.xjunz.tasker.ktx.underlined
 import top.xjunz.tasker.task.applet.action.AudioBridge
+import top.xjunz.tasker.task.applet.action.PostNotificationAction
 import top.xjunz.tasker.task.applet.criterion.BoundsCriterion
 import top.xjunz.tasker.task.applet.option.AppletOption
 import top.xjunz.tasker.task.applet.option.descriptor.ArgumentDescriptor
@@ -381,6 +382,15 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                     }.show(fragmentManager)
             }
 
+            VariantArgType.INT_NOTIFICATION_OVERRIDE_STRATEGY -> {
+                val index = PostNotificationAction.STRATEGIES.indexOf(value as? Int ?: -1)
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(if (index >= 0) listOf(index) else null)
+                    .init(title, R.array.notification_override_strategies) {
+                        updateValue(PostNotificationAction.STRATEGIES[it.single()])
+                    }.show(fragmentManager)
+            }
+
             VariantArgType.TEXT_RINGTONE -> {
                 pendingRingtoneUpdate = { updateValue(it) }
                 val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
@@ -571,6 +581,16 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                                     .indexOf(value as? Int ?: -1)
                                 if (index >= 0) {
                                     resources.getTextArray(R.array.audio_adjust_directions)[index]
+                                } else value.toString()
+                            }
+
+                            VariantArgType.INT_NOTIFICATION_OVERRIDE_STRATEGY -> {
+                                val index = PostNotificationAction.STRATEGIES
+                                    .indexOf(value as? Int ?: -1)
+                                if (index >= 0) {
+                                    resources.getTextArray(
+                                        R.array.notification_override_strategies
+                                    )[index]
                                 } else value.toString()
                             }
 

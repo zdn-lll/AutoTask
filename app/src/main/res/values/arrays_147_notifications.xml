@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Values: 1 = override, 0 = new notification, 2 = do not post again. -->
+    <string-array name="notification_override_strategies">
+        <item>覆盖原有的通知</item>
+        <item>发送新的通知</item>
+        <item>不再发送通知</item>
+    </string-array>
+</resources>

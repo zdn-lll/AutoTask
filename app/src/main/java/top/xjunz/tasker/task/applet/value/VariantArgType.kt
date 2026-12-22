@@ -96,6 +96,9 @@ object VariantArgType {
     /** A ringtone Uri picked with the system ringtone picker. */
     const val TEXT_RINGTONE = 9 shl 16 or Applet.ARG_TYPE_TEXT
 
+    /** Notification collision strategy: override, new, or skip. */
+    const val INT_NOTIFICATION_OVERRIDE_STRATEGY = 21 shl 16 or Applet.ARG_TYPE_INT
+
     fun shouldIgnoreVariantTypeWhenMatching(type: Int): Boolean {
         return type == NONE || type and MASK_IGNORE_VARIANT_TYPE_WHEN_MATCHING != 0
     }

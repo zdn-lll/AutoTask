@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_actions">通知操作</string>
+    <string name="post_notification">弹出状态栏通知</string>
+    <string name="notification_title">通知标题</string>
+    <string name="when_notification_exists">如果该通知已经存在</string>
+    <string name="clear_all_notifications">移除本应用发送的所有状态栏通知</string>
+    <string name="format_notification">标题：%s，内容：%s</string>
+    <string name="notification_channel_name">自动任务通知</string>
+    <string name="tip_notification_permission">应用需要通知权限才能弹出状态栏通知，请授予该权限。</string>
+</resources>
