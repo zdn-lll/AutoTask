@@ -28,6 +28,14 @@ class WaitUntil : If() {
         values[0]?.casted<Int>() ?: defaultValue
     }
 
+    /**
+     * How long to wait between two checks. AutoTask 1.4.x added this as the second argument
+     * ("每次检查的时间间隔"); missing or non-positive values fall back to [POLL_INTERVAL].
+     */
+    private val checkInterval by lazy {
+        (values[1] as? Int)?.takeIf { it > 0 } ?: POLL_INTERVAL.toInt()
+    }
+
     override suspend fun applyFlow(runtime: TaskRuntime): AppletResult {
         val start = SystemClock.uptimeMillis()
         var successful = false
@@ -36,7 +44,7 @@ class WaitUntil : If() {
                 successful = true
                 break
             }
-            delay(POLL_INTERVAL)
+            delay(checkInterval.toLong())
         }
         return AppletResult.emptyResult(successful)
     }

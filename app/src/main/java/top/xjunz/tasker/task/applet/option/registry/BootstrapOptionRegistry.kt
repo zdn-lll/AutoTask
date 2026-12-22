@@ -21,7 +21,9 @@ import top.xjunz.tasker.engine.applet.base.WaitFor
 import top.xjunz.tasker.engine.applet.base.WaitUntil
 import top.xjunz.tasker.engine.applet.base.When
 import top.xjunz.tasker.ktx.foreColored
+import top.xjunz.tasker.ktx.format
 import top.xjunz.tasker.ktx.formatSpans
+import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.flow.ElseStopship
 import top.xjunz.tasker.task.applet.flow.PhantomFlow
@@ -185,9 +187,27 @@ open class BootstrapOptionRegistry : AppletOptionRegistry(ID_BOOTSTRAP_REGISTRY)
     @AppletOrdinal(0x0008)
     val waitUntilFlow = flowOption<WaitUntil>(R.string.wait_until)
         .withValueArgument<Int>(R.string.wait_timeout, VariantArgType.INT_INTERVAL)
+        .withOptionalValueArgument<Int>(
+            R.string.check_interval,
+            VariantArgType.INT_INTERVAL,
+            defaultValue = 100
+        )
         .withHelperText(R.string.tip_wait_timeout)
-        .withSingleValueDescriber<Int> {
-            R.string.format_max_wait_duration.formatSpans(formatMinSecMills(it).foreColored())
+        .withValuesDescriber { _, values ->
+            val timeout = values[0] as? Int
+            val interval = values[1] as? Int
+            val builder = StringBuilder()
+            if (timeout != null) {
+                builder.append(
+                    R.string.format_max_wait_duration.format(formatMinSecMills(timeout))
+                )
+            }
+            if (interval != null) {
+                if (builder.isNotEmpty()) builder.append(" · ")
+                builder.append(R.string.check_interval.str).append(' ').append(interval)
+                    .append(R.string.millisecond.str)
+            }
+            if (builder.isEmpty()) null else builder.toString()
         }
 
     @AppletOrdinal(0x0009)
