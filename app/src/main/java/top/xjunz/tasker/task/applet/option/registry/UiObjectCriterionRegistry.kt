@@ -21,6 +21,12 @@ import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.criterion.BoundsCriterion
 import top.xjunz.tasker.task.applet.criterion.NumberRangeCriterion.Companion.numberRangeCriterion
+import top.xjunz.tasker.task.applet.flow.IncludeInvisibleUiObject
+import top.xjunz.tasker.task.applet.flow.OptimizeSearchPerformance
+import top.xjunz.tasker.task.applet.flow.UiObjectAnyChildMatches
+import top.xjunz.tasker.task.applet.flow.UiObjectChildAtIndexMatches
+import top.xjunz.tasker.task.applet.flow.UiObjectParentMatches
+import top.xjunz.tasker.task.applet.flow.UiObjectRelativeMatches
 import top.xjunz.tasker.task.applet.flow.UiObjectTarget
 import top.xjunz.tasker.task.applet.value.Distance
 import top.xjunz.tasker.task.applet.value.VariantArgType
@@ -106,6 +112,61 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
         }
     }
 
+    private fun indexInParent(node: AccessibilityNodeInfo): Int {
+        val parent = node.parent ?: return -1
+        for (i in 0 until parent.childCount) {
+            if (parent.getChild(i) == node) return i + 1
+        }
+        return -1
+    }
+
+    private fun depthInRoot(node: AccessibilityNodeInfo): Int {
+        val root = node.window?.root ?: return -1
+        var current = node
+        var depth = 0
+        while (current != root) {
+            current = current.parent ?: return -1
+            depth++
+            if (depth > 512) return -1
+        }
+        return depth
+    }
+
+    /**
+     * Builds the 1-based child index path from the window root to [node] by walking up the
+     * parent chain. Walking up is more reliable than walking down: the node returned by
+     * AccessibilityWindowInfo.getRoot() may not expose its children to a UiAutomation client.
+     */
+    private fun indexesInRootOf(node: AccessibilityNodeInfo): IntArray? {
+        val root = node.window?.root ?: return null
+        val rev = ArrayList<Int>()
+        var current: AccessibilityNodeInfo = node
+        while (current != root) {
+            val parent = current.parent ?: return null
+            var idx = -1
+            for (i in 0 until parent.childCount) {
+                if (parent.getChild(i) == current) {
+                    idx = i
+                    break
+                }
+            }
+            if (idx < 0) return null
+            rev.add(idx + 1)
+            current = parent
+        }
+        rev.reverse()
+        return rev.toIntArray()
+    }
+
+    private fun matchesIndexesInRoot(node: AccessibilityNodeInfo, spec: String): Boolean {
+        val indexes = spec.split('-').filter { it.isNotBlank() }
+        if (indexes.isEmpty()) return false
+        val expected = indexes.map { it.trim().toIntOrNull() ?: return false }
+        if (expected.any { it <= 0 }) return false
+        val actual = indexesInRootOf(node) ?: return false
+        return actual.contentEquals(expected.toIntArray())
+    }
+
     private fun Float.toIntOrKeep(): Number {
         if (this % 1 == 0F) {
             return toInt()
@@ -149,6 +210,17 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
                 "%s%s(%s)".format(value, unit, R.string.relative_to.str + scope)
             }
         }
+    }
+
+    // Search options
+    @AppletOrdinal(0x04_00)
+    val optSearchPerformance = appletOption(R.string.opt_search_performance) {
+        OptimizeSearchPerformance()
+    }.withHelperText(R.string.tip_opt_search_performance)
+
+    @AppletOrdinal(0x04_01)
+    val includeInvisible = appletOption(R.string.include_invisible_ui_object) {
+        IncludeInvisibleUiObject()
     }
 
     // Type
@@ -220,6 +292,13 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
     }.withTitleModifier("Content Description")
         .withAnonymousSingleValueArgument<String>()
 
+    @AppletOrdinal(0x01_07)
+    val textPartlyMatches = invertibleAppletOption(R.string.text_partly_matches) {
+        nodeTextCriterion { t, v ->
+            t?.let { Regex(v).containsMatchIn(it) }
+        }
+    }.withAnonymousSingleValueArgument<String>()
+
     // Properties
     @AppletOrdinal(0x02_00)
     val isClickable = invertibleAppletOption(R.string.is_clickable) {
@@ -288,6 +367,13 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
         true
     ).withDefaultRangeDescriber()
 
+    @AppletOrdinal(0x0209)
+    val hasId = invertibleAppletOption(R.string.has_id) {
+        nodePropertyCriterion {
+            !it.viewIdResourceName.isNullOrEmpty()
+        }
+    }
+
     // Position
     @AppletOrdinal(0x0300)
     val left = appletOption(R.string.left_margin) {
@@ -327,14 +413,67 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
     }
         .withValueArgument<Long>(R.string.height, VariantArgType.BITS_BOUNDS)
         .withSingleValueDescriber(distanceDescriber)
-    /*
-        @AppletCategory(0x0400)
-        val depth = NotInvertibleAppletOption(ID_DEPTH, R.string.node_depth) {
-            BaseCriterion<UiObjectContext, Int> { t, v ->
+    // Hierarchy
+    @AppletOrdinal(0x05_00)
+    val indexInParent = appletOption(R.string.ui_object_index_in_parent) {
+        createCriterion<UiObjectTarget, Int> { t, v ->
+            AppletResult.emptyResult(indexInParent(t.source) == v)
+        }
+    }.withValueArgument<Int>(R.string.which_ui_object, VariantArgType.INT_QUANTITY)
 
-            }
-        }*/
+    @AppletOrdinal(0x05_01)
+    val depthInRoot = appletOption(R.string.ui_object_depth_in_root) {
+        createCriterion<UiObjectTarget, Int> { t, v ->
+            AppletResult.emptyResult(depthInRoot(t.source) == v)
+        }
+    }.withValueArgument<Int>(R.string.depth, VariantArgType.INT_QUANTITY)
+
+    @AppletOrdinal(0x05_02)
+    val indexesInRoot = appletOption(R.string.indexes_in_root) {
+        createCriterion<UiObjectTarget, String> { t, v ->
+            AppletResult.emptyResult(matchesIndexesInRoot(t.source, v))
+        }
+    }.withValueArgument<String>(R.string.indexes)
+        .withHelperText(R.string.help_widget_index)
+
+    @AppletOrdinal(0x05_03)
+    val parentMatches = invertibleAppletOption(R.string.ui_object_parent_matches) {
+        UiObjectParentMatches()
+    }.withOptionalValueArgument<Int>(
+        R.string.which_layer_of_parent,
+        VariantArgType.INT_QUANTITY,
+        defaultValue = 1
+    ).withScopeRegistryId(BootstrapOptionRegistry.ID_UI_OBJECT_CRITERION_REGISTRY)
+        .withHelperText(R.string.tip_which_layer_of_parent)
+
+    @AppletOrdinal(0x05_04)
+    val childAtIndexMatches = invertibleAppletOption(R.string.ui_object_child_at_index_matches) {
+        UiObjectChildAtIndexMatches()
+    }.withOptionalValueArgument<Int>(
+        R.string.which_ui_object,
+        VariantArgType.INT_QUANTITY,
+        defaultValue = 1
+    ).withScopeRegistryId(BootstrapOptionRegistry.ID_UI_OBJECT_CRITERION_REGISTRY)
+
+    @AppletOrdinal(0x05_05)
+    val relativeMatches = invertibleAppletOption(R.string.its_relative_widget_matches) {
+        UiObjectRelativeMatches()
+    }.withValueArgument<String>(R.string.relative_position)
+        .withScopeRegistryId(BootstrapOptionRegistry.ID_UI_OBJECT_CRITERION_REGISTRY)
+        .withHelperText(R.string.help_relative_position)
+
+    @AppletOrdinal(0x05_06)
+    val anyChildMatches = invertibleAppletOption(R.string.ui_object_child_matches) {
+        UiObjectAnyChildMatches()
+    }.withScopeRegistryId(BootstrapOptionRegistry.ID_UI_OBJECT_CRITERION_REGISTRY)
 
     override val categoryNames: IntArray =
-        intArrayOf(R.string.type, R.string.text, R.string.property, R.string.position)
+        intArrayOf(
+            R.string.type,
+            R.string.text,
+            R.string.property,
+            R.string.position,
+            R.string.options,
+            R.string.hierarchy
+        )
 }

@@ -38,13 +38,52 @@ open class ContainsUiObject : ScopeFlow<UiObjectTarget>() {
         return super.applyFlow(runtime).isSuccessful
     }
 
+    /**
+     * Uses the accessibility text/id lookup APIs to get candidate nodes, then applies the
+     * full rule set to them. The rule set is disjunctive or inverted, or the lookup value
+     * is not trustworthy, no hint is collected and a full traversal is used instead.
+     */
+    private suspend fun searchByHints(
+        root: AccessibilityNodeInfo,
+        hints: List<UiSearchHint>,
+        includeInvisible: Boolean,
+        runtime: TaskRuntime
+    ): AccessibilityNodeInfo? {
+        val ctx = runtime.target
+        for (hint in hints) {
+            val candidates = runCatching {
+                if (hint.isText) {
+                    root.findAccessibilityNodeInfosByText(hint.value)
+                } else {
+                    root.findAccessibilityNodeInfosByViewId(hint.value)
+                }
+            }.getOrNull().orEmpty()
+            for (candidate in candidates) {
+                if (candidate == root) continue
+                if (!includeInvisible && !candidate.isVisibleToUser) continue
+                ctx.source = candidate
+                if (matchUiObject(candidate, runtime)) {
+                    return candidate
+                }
+            }
+        }
+        return null
+    }
+
     override suspend fun applyFlow(runtime: TaskRuntime): AppletResult {
         val ctx = runtime.target
         val root = getUiObjectSearchRoot(runtime)
         root.ensureRefresh()
-        val node = root.findFirst(false) {
-            ctx.source = it
-            matchUiObject(it, runtime)
+        val includeInvisible = hasEnabledApplet<IncludeInvisibleUiObject>()
+        val optimize = hasEnabledApplet<OptimizeSearchPerformance>()
+        val hints = if (optimize) collectUiSearchHints() else emptyList()
+        val node = if (hints.isNotEmpty()) {
+            searchByHints(root, hints, includeInvisible, runtime)
+        } else {
+            root.findFirst(false, includeInvisible) {
+                ctx.source = it
+                matchUiObject(it, runtime)
+            }
         }
         if (isInverted) {
             return AppletResult.emptyResult(node == null)

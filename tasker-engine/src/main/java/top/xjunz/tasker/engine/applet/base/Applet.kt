@@ -266,7 +266,7 @@ abstract class Applet {
      *
      * @see Flow.applyFlow
      */
-    internal open fun shouldBeSkipped(runtime: TaskRuntime): Boolean {
+    open fun shouldBeSkipped(runtime: TaskRuntime): Boolean {
         return false
     }
 

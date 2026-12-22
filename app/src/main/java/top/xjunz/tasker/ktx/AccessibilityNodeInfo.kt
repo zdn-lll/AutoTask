@@ -59,21 +59,22 @@ private fun AccessibilityNodeInfo.getScrollableParent(): AccessibilityNodeInfo? 
 
 suspend fun AccessibilityNodeInfo.findFirst(
     checkSelf: Boolean,
+    includeInvisible: Boolean = false,
     condition: suspend (AccessibilityNodeInfo) -> Boolean
 ): AccessibilityNodeInfo? {
     if (checkSelf) {
-        if (!isVisibleToUser) return null
+        if (!includeInvisible && !isVisibleToUser) return null
         if (condition(this)) {
             return this
         }
     }
     for (i in 0 until childCount) {
         val child = getChild(i) ?: continue
-        if (!child.isVisibleToUser) continue
+        if (!includeInvisible && !child.isVisibleToUser) continue
         if (condition(child)) {
             return child
         } else if (child.childCount > 0) {
-            val ret = child.findFirst(false, condition)
+            val ret = child.findFirst(false, includeInvisible, condition)
             if (ret != null) return ret
         }
     }

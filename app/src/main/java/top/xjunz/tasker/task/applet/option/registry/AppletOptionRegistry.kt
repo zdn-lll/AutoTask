@@ -91,7 +91,8 @@ abstract class AppletOptionRegistry(val id: Int) {
     }
 
     fun createAppletFromId(id: Int): Applet {
-        return allOptions.first { it.appletId == id }.yield()
+        return allOptions.firstOrNull { it.appletId == id }?.yield()
+            ?: error("Unknown applet id 0x${id.toString(16)} in registry ${javaClass.simpleName} (id=$this)")
     }
 
     fun findAppletOptionById(id: Int): AppletOption? {

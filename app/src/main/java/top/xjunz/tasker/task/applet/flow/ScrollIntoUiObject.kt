@@ -45,7 +45,7 @@ class ScrollIntoUiObject : ScopeFlow<UiObjectTarget>() {
     private suspend fun AccessibilityNodeInfo.exists(runtime: TaskRuntime): AccessibilityNodeInfo? {
         var node: AccessibilityNodeInfo? = null
         ensureRefresh()
-        findFirst(false) {
+        findFirst(false, hasEnabledApplet<IncludeInvisibleUiObject>()) {
             runtime.target.source = it
             if (super.applyFlow(runtime).isSuccessful) {
                 node = it

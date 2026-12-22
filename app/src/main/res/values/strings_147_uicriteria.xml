@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="options">选项</string>
+    <string name="hierarchy">层级关系</string>
+    <string name="has_id">拥有ID</string>
+    <string name="not_has_id">没有ID</string>
+    <string name="text_partly_matches">其文本能部分匹配正则表达式</string>
+    <string name="not_text_partly_matches">其文本不能部分匹配正则表达式</string>
+    <string name="opt_search_performance">允许优化查找速度</string>
+    <string name="tip_opt_search_performance">如果你要根据文字或ID查找控件，并且该控件不在网页中，可指定此规则以较大地提升查找速度。</string>
+    <string name="include_invisible_ui_object">允许查找不可见的控件</string>
+    <string name="ui_object_index_in_parent">是父控件的第几个子控件</string>
+    <string name="ui_object_depth_in_root">在根布局中的深度</string>
+    <string name="indexes_in_root">其索引是</string>
+    <string name="indexes">索引</string>
+    <string name="depth">深度</string>
+    <string name="which_ui_object">第几个子控件</string>
+    <string name="which_layer_of_parent">第几层父控件</string>
+    <string name="tip_which_layer_of_parent">默认第1层，第1层表示它的直接父控件，第2层表示它的父控件的父控件，以此类推。</string>
+    <string name="help_widget_index">索引是控件在根布局树中的节点位置，可以快速定位到该控件而无需查找，但是控件的索引可能会改变。</string>
+    <string name="help_relative_position">通过相对位置可以根据一个控件快速定位到另一个控件而无需查找</string>
+    <string name="relative_position">相对位置</string>
+    <string name="ui_object_parent_matches">其父控件满足</string>
+    <string name="not_ui_object_parent_matches">其父控件不满足</string>
+    <string name="ui_object_child_at_index_matches">其某个子控件满足</string>
+    <string name="not_ui_object_child_at_index_matches">其某个子控件不满足</string>
+    <string name="ui_object_child_matches">其存在子控件满足</string>
+    <string name="not_ui_object_child_matches">其不存在子控件满足</string>
+    <string name="its_relative_widget_matches">其指定相对位置的控件满足</string>
+    <string name="not_its_relative_widget_matches">其指定相对位置的控件不满足</string>
+</resources>
