@@ -138,6 +138,26 @@ class MainViewModel : ViewModel(), ServiceController.ServiceStateListener {
         }
     }
 
+    /**
+     * Quick-switches the operating mode (AutoTask 1.4.7). Stops the running service first, then
+     * switches to the other mode and tries to start the service with the new mode.
+     */
+    fun switchOperatingMode() {
+        val wasRunning = isServiceRunning.isTrue
+        val target = if (OperatingMode.CURRENT == OperatingMode.Accessibility) {
+            OperatingMode.Privilege
+        } else {
+            OperatingMode.Accessibility
+        }
+        if (wasRunning) {
+            serviceController.stopService()
+        }
+        setCurrentOperatingMode(target)
+        if (wasRunning) {
+            serviceController.bindService()
+        }
+    }
+
     fun checkForUpdates() {
         viewModelScope.launch {
             checkingForUpdates.setValueIfObserved(true)

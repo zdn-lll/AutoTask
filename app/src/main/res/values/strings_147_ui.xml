@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="remember_operating_mode">下次默认使用此模式启动</string>
+    <string name="switch_mode">切换模式</string>
+    <string name="format_service_started">服务正在以%s模式运行</string>
+    <string name="format_service_not_started">服务未启动（%s）</string>
 </resources>

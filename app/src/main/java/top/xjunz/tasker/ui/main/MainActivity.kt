@@ -270,6 +270,10 @@ class MainActivity : AppCompatActivity(), DialogStackManager.Callback {
                 binding.btnServiceControl.setText(R.string.start_service)
                 binding.btnServiceControl.setIconResource(R.drawable.ic_baseline_play_arrow_24)
             }
+            updateServiceHeader()
+        }
+        observe(mainViewModel.operatingMode) {
+            updateServiceHeader()
         }
         observeDialog(mainViewModel.serviceBindingError) {
             if (it is TimeoutException) {
@@ -384,6 +388,13 @@ class MainActivity : AppCompatActivity(), DialogStackManager.Callback {
         binding.fabAction.setNoDoubleClickListener {
             TaskCreatorDialog().show(supportFragmentManager)
         }
+        binding.tvSwitchMode.setNoDoubleClickListener {
+            val wasRunning = mainViewModel.isServiceRunning.isTrue
+            mainViewModel.switchOperatingMode()
+            if (!wasRunning) {
+                ServiceStarterDialog().show(supportFragmentManager)
+            }
+        }
         binding.viewPager.adapter = viewPagerAdapter
         binding.bottomBar.setOnItemSelectedListener {
             binding.viewPager.currentItem = binding.bottomBar.menu.indexOf(it)
@@ -409,6 +420,24 @@ class MainActivity : AppCompatActivity(), DialogStackManager.Callback {
                 }
             }
         })
+    }
+
+    /**
+     * Updates the service state header and the quick operating mode switcher (AutoTask 1.4.7).
+     */
+    private fun updateServiceHeader() {
+        val running = mainViewModel.isServiceRunning.isTrue
+        val modeName = mainViewModel.operatingMode.value?.name ?: ""
+        binding.cvHeader.isVisible = true
+        binding.cvHeader.isActivated = running
+        binding.tvHeader.text = when {
+            running -> getString(R.string.format_service_started, modeName)
+            Preferences.rememberOperatingMode ->
+                getString(R.string.format_service_not_started, modeName)
+
+            else -> getString(R.string.service_not_started)
+        }
+        binding.tvSwitchMode.isVisible = running || Preferences.rememberOperatingMode
     }
 
     @SuppressLint("MissingSuperCall")
