@@ -375,6 +375,8 @@ class MainActivity : AppCompatActivity(), DialogStackManager.Callback {
         binding.btnServiceControl.setNoDoubleClickListener {
             if (it.isActivated) {
                 mainViewModel.stopServiceConfirmation.value = true
+            } else if (Preferences.rememberOperatingMode) {
+                serviceController.bindService()
             } else {
                 ServiceStarterDialog().show(supportFragmentManager)
             }

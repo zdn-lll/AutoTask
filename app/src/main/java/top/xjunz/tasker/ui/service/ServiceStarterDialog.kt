@@ -13,6 +13,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import top.xjunz.tasker.BuildConfig
+import top.xjunz.tasker.Preferences
 import top.xjunz.tasker.R
 import top.xjunz.tasker.app
 import top.xjunz.tasker.databinding.DialogServiceStarterBinding
@@ -61,6 +62,10 @@ class ServiceStarterDialog : BaseBottomSheetDialog<DialogServiceStarterBinding>(
                 if (checkedId == R.id.rb_mode_shizuku) OperatingMode.Privilege
                 else OperatingMode.Accessibility
             )
+        }
+        binding.swRemember.isChecked = Preferences.rememberOperatingMode
+        binding.swRemember.setOnCheckedChangeListener { _, isChecked ->
+            Preferences.rememberOperatingMode = isChecked
         }
         binding.btnGrantOverlay.setNoDoubleClickListener {
             toast(R.string.pls_enable_overlay_manually)

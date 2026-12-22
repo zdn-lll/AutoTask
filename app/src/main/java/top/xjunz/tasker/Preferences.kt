@@ -23,6 +23,12 @@ object Preferences {
 
     var operatingMode by global.primitive("operating_mode", OperatingMode.Privilege.VALUE)
 
+    /**
+     * Whether the last [operatingMode] should be reused to start the service directly without
+     * showing the service starter dialog. Added in AutoTask 1.4.7.
+     */
+    var rememberOperatingMode by global.primitive("remember_operating_mode", false)
+
     var showLongClickToSelectTip by global.primitive("tip_long_click_to_select", true)
     var showSwipeToRemoveTip by global.primitive("tip_swipe_to_remove", true)
     var showDragToMoveTip by global.primitive("tip_drag_to_move", true)
