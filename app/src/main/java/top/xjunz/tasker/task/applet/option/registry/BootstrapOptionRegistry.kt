@@ -252,7 +252,7 @@ open class BootstrapOptionRegistry : AppletOptionRegistry(ID_BOOTSTRAP_REGISTRY)
 
     @AppletOrdinal(0x0016)
     val networkCriteria =
-        flowOptionWithId<PhantomFlow>(ID_NETWORK_CRITERION_REGISTRY, R.string.network_status)
+        flowOptionWithId<PhantomFlow>(ID_NETWORK_CRITERION_REGISTRY, R.string.connection_criteria)
 
     @AppletOrdinal(0x0020)
     val globalActions =
