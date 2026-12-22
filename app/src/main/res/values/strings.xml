@@ -353,7 +353,7 @@
     <string name="app_info">应用信息</string>
     <string name="format_task_snapshots">历史运行记录（%d/%d）</string>
     <string name="no_task_snapshots">该任务没有运行记录</string>
-    <string name="format_task_snapshot_info_1"><![CDATA[<b>开始时间</b>: %s<br><b>结束时间</b>: %s<br><b>运行结果</b>: %s]]></string>
+    <string name="format_task_snapshot_info_1"><![CDATA[<b>开始时间</b>: %s<br><b>结束时间</b>: %s<br><b>运行结果</b>: %s<br><b>运行时长</b>: %s]]></string>
     <string name="format_task_snapshot_info_2"><![CDATA[%1$s<br><b>用时</b>: %2$s]]></string>
     <string name="format_task_snapshot_info_3"><![CDATA[<b>开始时间</b>: <br>%s]]></string>
     <string name="succeeded">成功</string>

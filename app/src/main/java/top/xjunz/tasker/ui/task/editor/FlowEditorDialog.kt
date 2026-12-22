@@ -48,6 +48,7 @@ import top.xjunz.tasker.ui.main.EventCenter.doOnEventReceived
 import top.xjunz.tasker.ui.task.selector.AppletSelectorDialog
 import top.xjunz.tasker.ui.task.showcase.TaskCreatorDialog
 import top.xjunz.tasker.util.ClickListenerUtil.setNoDoubleClickListener
+import top.xjunz.tasker.util.formatMinSecMills
 import top.xjunz.tasker.util.formatTime
 
 /**
@@ -445,7 +446,9 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                 if (snapshot.isRunning) "-" else snapshot.endTimestamp.formatTime(),
                 if (snapshot.isRunning) R.string.running.str
                 else if (snapshot.isSuccessful) R.string.succeeded.str
-                else R.string.failed.str
+                else R.string.failed.str,
+                if (snapshot.isRunning) "-"
+                else formatMinSecMills(snapshot.endTimestamp - snapshot.startTimestamp)
             )
             adapter.notifyItemRangeChanged(0, adapter.currentList.size)
         }
