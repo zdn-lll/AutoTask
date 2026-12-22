@@ -55,12 +55,22 @@ class AppletOption(
             { _, values ->
                 if (values.isEmpty()) {
                     null
-                } else {
+                } else if (values.size == 1) {
                     val value = values.values.single()
                     if (value is Boolean) {
                         if (value) R.string._true.text else R.string._false.text
                     } else {
                         value.toString()
+                    }
+                } else {
+                    // Some options have a single required value plus optional values. Keep the
+                    // description renderable instead of crashing when more than one is present.
+                    values.values.joinToString(" · ") { value ->
+                        if (value is Boolean) {
+                            if (value) R.string._true.text else R.string._false.text
+                        } else {
+                            value.toString()
+                        }
                     }
                 }
             }

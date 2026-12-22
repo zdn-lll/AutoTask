@@ -34,6 +34,12 @@ class FileAction(val action: Int) : Action(), Referent {
         if (action == ACTION_COPY || action == ACTION_RENAME) {
             secondFilePath = getArgument(1, runtime) as String
         }
+    }
+
+    override fun onPrepareApply(runtime: TaskRuntime) {
+        super.onPrepareApply(runtime)
+        // Register here rather than in onPreApply: runtime.currentApplet is only set after
+        // onPreApply, so registering earlier would attach this applet's referents to the parent.
         runtime.registerReferent(this)
     }
 

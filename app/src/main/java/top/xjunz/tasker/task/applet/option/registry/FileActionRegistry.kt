@@ -7,8 +7,11 @@ package top.xjunz.tasker.task.applet.option.registry
 import androidx.core.text.buildSpannedString
 import top.xjunz.tasker.R
 import top.xjunz.tasker.ktx.foreColored
+import top.xjunz.tasker.ktx.formatSpans
 import top.xjunz.tasker.ktx.text
 import top.xjunz.tasker.task.applet.action.FileAction
+import top.xjunz.tasker.task.applet.action.FileReadLinesAction
+import top.xjunz.tasker.task.applet.action.IterateDirectoryAction
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.value.VariantArgType
 
@@ -72,9 +75,55 @@ class FileActionRegistry(id: Int) : AppletOptionRegistry(id) {
     ).withValueArgument<String>(
         R.string.text,
         VariantArgType.TEXT_FORMAT
-    ).withHelperText(R.string.tip_write_to_file)
+    ).withValuesDescriber { _, values ->
+        buildSpannedString {
+            val path = values[0] as? String
+            if (path != null) {
+                append(path.foreColored())
+            }
+            val text = values[2] as? String
+            if (text != null) {
+                if (path != null) append(": ")
+                append(text)
+            }
+        }
+    }.withHelperText(R.string.tip_write_to_file)
         .hasCompositeTitle()
         .shizukuOnly()
+
+    @AppletOrdinal(0x0005)
+    val iterateDirectory = appletOption(R.string.iterate_directory) {
+        IterateDirectoryAction()
+    }.withUnaryArgument<String>(
+        R.string.directory_path,
+        variantValueType = VariantArgType.TEXT_FILE_PATH
+    ).withOptionalValueArgument<Int>(
+        R.string.max_iteration_depth,
+        VariantArgType.INT_QUANTITY
+    ).withResult<IterateDirectoryAction>(R.string.loop)
+        .withResult<String>(R.string.current_file_path)
+        .withValuesDescriber { applet, values ->
+            val path = values[0] as? String
+            if (path == null) {
+                null
+            } else {
+                R.string.format_iterate.formatSpans(path.foreColored().clickToEdit(applet))
+            }
+        }.withHelperText(R.string.tip_max_iteration_depth)
+        .shizukuOnly()
+
+    @AppletOrdinal(0x0006)
+    val fileReadLines = appletOption(R.string.file_read_lines) {
+        FileReadLinesAction()
+    }.withUnaryArgument<String>(
+        R.string.file_path,
+        R.string.file,
+        variantValueType = VariantArgType.TEXT_FILE_PATH
+    ).withResult<FileReadLinesAction>(R.string.loop)
+        .withResult<String>(R.string.current_line)
+        .withSingleValueAppletDescriber<String> { applet, path ->
+            path?.foreColored()?.clickToEdit(applet)
+        }.shizukuOnly()
 
     @AppletOrdinal(0x0003)
     val moveFile = appletOption(R.string.format_move_file) {
