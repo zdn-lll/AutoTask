@@ -4,6 +4,7 @@
 
 package top.xjunz.tasker.task.inspector.overlay
 
+import android.graphics.Rect
 import android.view.WindowManager
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
@@ -26,7 +27,11 @@ class TrashBinOverlay(inspector: FloatingInspector) :
 
     fun layout() {
         rootView.doOnPreDraw {
-            layoutParams.y = vm.windowHeight / 2 - it.height / 2
+            // Use the visible display frame (which excludes the navigation bar) so that the
+            // bottom entry does not overlap the navigation bar (fixed in AutoTask 1.4.7).
+            val frame = Rect()
+            rootView.getWindowVisibleDisplayFrame(frame)
+            layoutParams.y = frame.height() / 2 - it.height / 2
             updateViewLayout()
         }
     }
