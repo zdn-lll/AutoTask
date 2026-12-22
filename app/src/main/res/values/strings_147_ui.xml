@@ -41,4 +41,7 @@
     <string name="tip_break_loop">如果有多层循环嵌套，可以引用某个循环来终止它。缺省的话则默认终止最近的循环。</string>
     <string name="help_break">相当于编程语言中的 break 语句</string>
     <string name="repetitive">既有成功也有失败（被多次执行）</string>
+    <string name="not_is_keyguard_locked">设备已解锁</string>
+    <string name="not_is_screen_on">设备已熄屏</string>
+    <string name="not_format_contains_matches_regex">%s不包含文本满足正则表达式</string>
 </resources>
