@@ -28,6 +28,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import top.xjunz.shared.trace.logcat
 import top.xjunz.shared.utils.illegalArgument
 import top.xjunz.tasker.Preferences
 import top.xjunz.tasker.R
@@ -52,6 +53,7 @@ import top.xjunz.tasker.service.serviceController
 import top.xjunz.tasker.task.storage.TaskStorage
 import top.xjunz.tasker.task.storage.TaskStorage.X_TASK_FILE_ARCHIVE_SUFFIX
 import top.xjunz.tasker.task.storage.TaskStorage.fileOnStorage
+import top.xjunz.tasker.task.storage.TaskStorage.findFileOnStorage
 import top.xjunz.tasker.task.storage.TaskStorage.getFileName
 import top.xjunz.tasker.ui.base.BaseFragment
 import top.xjunz.tasker.ui.base.inlineAdapter
@@ -79,7 +81,14 @@ class AboutFragment : BaseFragment<FragmentAboutBinding>(), ScrollTarget,
                     contentResolver.openOutputStream(uri)?.use {
                         ZipOutputStream(it).use { zip ->
                             TaskStorage.getAllTasks().forEach { task ->
-                                zip.compress(task.fileOnStorage, task.getFileName(false))
+                                // 1.4.7 nb.r.g: look up the enabled file name first, then the
+                                // disabled one; skip the task instead of throwing if neither exists.
+                                val file = task.findFileOnStorage()
+                                if (file == null) {
+                                    logcat("Task ${task.title} has no file on storage?!")
+                                    return@forEach
+                                }
+                                zip.compress(file, task.getFileName(false))
                             }
                         }
                     }

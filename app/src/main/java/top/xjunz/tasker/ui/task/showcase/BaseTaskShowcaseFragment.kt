@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.google.android.material.transition.platform.MaterialFadeThrough
 import com.google.android.material.transition.platform.MaterialSharedAxis
+import top.xjunz.shared.trace.logcatStackTrace
 import top.xjunz.tasker.BuildConfig
 import top.xjunz.tasker.R
 import top.xjunz.tasker.app
@@ -30,6 +31,7 @@ import top.xjunz.tasker.task.runtime.LocalTaskManager
 import top.xjunz.tasker.task.runtime.LocalTaskManager.isEnabled
 import top.xjunz.tasker.task.storage.TaskStorage.X_TASK_FILE_SUFFIX
 import top.xjunz.tasker.task.storage.TaskStorage.fileOnStorage
+import top.xjunz.tasker.task.storage.TaskStorage.findFileOnStorage
 import top.xjunz.tasker.ui.base.BaseFragment
 import top.xjunz.tasker.ui.main.ColorScheme
 import top.xjunz.tasker.ui.main.MainViewModel
@@ -38,6 +40,7 @@ import top.xjunz.tasker.util.ClickListenerUtil.setNoDoubleClickListener
 import top.xjunz.tasker.util.formatTime
 import java.io.File
 import java.util.*
+import kotlin.io.NoSuchFileException
 
 /**
  * @author xjunz 2022/12/16
@@ -87,13 +90,21 @@ abstract class BaseTaskShowcaseFragment : BaseFragment<FragmentTaskShowcaseBindi
             }
             binding.ibShare.setNoDoubleClickListener {
                 val task = taskList[adapterPosition]
-                val origin = task.fileOnStorage
-                val target = File(
-                    app.getSharedFileCacheDir(),
-                    task.title.replace('/', '\\') + X_TASK_FILE_SUFFIX
-                )
-                origin.copyRecursively(target, true)
-                mvm.requestShareFile.value = target
+                try {
+                    // 1.4.7 yb.n.D0: try the enabled file name first, then the disabled one,
+                    // and report the failure instead of crashing.
+                    val origin = task.findFileOnStorage()
+                        ?: throw NoSuchFileException(task.fileOnStorage)
+                    val target = File(
+                        app.getSharedFileCacheDir(),
+                        task.title.replace('/', '\\') + X_TASK_FILE_SUFFIX
+                    )
+                    origin.copyRecursively(target, true)
+                    mvm.requestShareFile.value = target
+                } catch (t: Throwable) {
+                    t.logcatStackTrace()
+                    toast(R.string.format_error_occurred.format(t.message))
+                }
             }
         }
     }

@@ -76,6 +76,18 @@ object TaskStorage {
             return getTaskFileOnStorage(metadata, isEnabled)
         }
 
+    /**
+     * 1.4.7 nb.r.r / nb.r.g: the task file may be stored under either the enabled or the disabled
+     * file name (e.g. a oneshot task is never "enabled" as a resident task, or a file imported
+     * with the other flag). Look up both names instead of assuming one.
+     */
+    fun XTask.findFileOnStorage(): File? {
+        val enabledFile = getTaskFileOnStorage(metadata, true)
+        if (enabledFile.exists()) return enabledFile
+        val disabledFile = getTaskFileOnStorage(metadata, false)
+        return if (disabledFile.exists()) disabledFile else null
+    }
+
     fun removeTask(task: XTask) {
         check(all.contains(task))
         val file = task.fileOnStorage
