@@ -9,13 +9,20 @@ import android.graphics.Point
 import android.os.Build
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityEvent
-import androidx.test.uiautomator.Configurator
 import java.util.concurrent.TimeoutException
 
 /**
  * @author xjunz 2023/02/23
  */
 abstract class CoroutineInteractionController(val bridge: CoroutineUiAutomatorBridge) {
+
+    private companion object {
+        /**
+         * 1.4.7: the scroll gesture acknowledgment timeout. The framework's default (1000ms) makes
+         * every scroll wait a full second on containers which never emit a scrolled event.
+         */
+        const val SCROLL_ACKNOWLEDGMENT_TIMEOUT = 200L
+    }
 
     abstract suspend fun clickNoSync(x: Int, y: Int): Boolean
 
@@ -88,7 +95,7 @@ abstract class CoroutineInteractionController(val bridge: CoroutineUiAutomatorBr
         val events = ArrayList<AccessibilityEvent>()
         runAndWaitForEvents(
             EventCollectingPredicate(AccessibilityEvent.TYPE_VIEW_SCROLLED, events),
-            Configurator.getInstance().scrollAcknowledgmentTimeout
+            SCROLL_ACKNOWLEDGMENT_TIMEOUT
         ) {
             swipe(downX, downY, upX, upY, steps, false)
         }
@@ -96,9 +103,12 @@ abstract class CoroutineInteractionController(val bridge: CoroutineUiAutomatorBr
             it.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED
         }
         if (event == null) {
-            // end of scroll since no new scroll events received
+            // 1.4.7: no scrolled event does not mean failure. Some containers never emit
+            // TYPE_VIEW_SCROLLED (or emit it after the acknowledgment timeout), yet the gesture
+            // was dispatched and the list did scroll. Reporting failure here made the scroll
+            // applets look failed even though they actually worked.
             recycleAccessibilityEvents(events)
-            return false
+            return true
         }
 
         // AdapterViews have indices we can use to check for the beginning.
