@@ -5,6 +5,7 @@
 package top.xjunz.tasker.task.inspector.overlay
 
 import android.annotation.SuppressLint
+import android.graphics.Rect
 import android.view.WindowManager
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
@@ -13,7 +14,11 @@ import top.xjunz.tasker.databinding.ItemNodeInfoBinding
 import top.xjunz.tasker.databinding.OverlayNodeInfoBinding
 import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.ktx.*
+import top.xjunz.tasker.task.applet.flow.OptimizeSearchPerformance
+import top.xjunz.tasker.task.applet.option.AppletOption
 import top.xjunz.tasker.task.applet.option.AppletOptionFactory
+import top.xjunz.tasker.task.applet.util.UiObjectLocator
+import top.xjunz.tasker.task.applet.value.Distance
 import top.xjunz.tasker.task.inspector.FloatingInspector
 import top.xjunz.tasker.ui.base.inlineAdapter
 import top.xjunz.tasker.ui.main.EventCenter
@@ -60,8 +65,36 @@ class NodeInfoOverlay(inspector: FloatingInspector) :
         }
     }
 
+    /**
+     * 1.4.0: collects more candidate criteria for the highlighted node (1.4.7
+     * `NodeInfoOverlay.collectApplets`): UI object criteria, root indexes, hierarchy info and
+     * position (bounds).
+     */
+    private fun collectApplets() {
+        collectProperties()
+        collectIndexes()
+        collectHierarchyInfo()
+        collectMatrixInfo()
+    }
+
     private fun collectProperties() {
         val node = vm.highlightNode.require().source
+        // 1.4.0: suggest the "optimize search performance" rule unless the node lives in a
+        // web view or its id ends with "/arg".
+        val viewId = node.viewIdResourceName
+        val notArg = viewId == null || viewId.substringAfterLast('/') != "arg"
+        var inWebView = false
+        var ancestor = node.parent
+        while (ancestor != null) {
+            if (ancestor.className?.contains("Web") == true) {
+                inWebView = true
+                break
+            }
+            ancestor = ancestor.parent
+        }
+        if (!inWebView && notArg) {
+            allApplets.add(uiObjectRegistry.optSearchPerformance.yield())
+        }
         if (node.className != null)
             allApplets.add(uiObjectRegistry.isType.yieldWithFirstValue(node.className))
 
@@ -109,6 +142,62 @@ class NodeInfoOverlay(inspector: FloatingInspector) :
         uncheckedApplets.add(allApplets.last())
     }
 
+    /**
+     * 1.4.7 `collectIndexes`: adds the root index path criterion (`1-2-3`). It is inserted at
+     * the front (after the optimize-search option when present).
+     */
+    private fun collectIndexes() {
+        val node = vm.highlightNode.require().source
+        val path = UiObjectLocator.pathOf(node) ?: return
+        val applet = uiObjectRegistry.indexesInRoot.yieldWithFirstValue(path.joinToString("-"))
+        val index = if (allApplets.firstOrNull() is OptimizeSearchPerformance) 1 else 0
+        allApplets.add(index, applet)
+    }
+
+    /**
+     * 1.4.7 `collectHierarchyInfo`: adds the 1-based index in parent and the depth in root.
+     */
+    private fun collectHierarchyInfo() {
+        val node = vm.highlightNode.require().source
+        val indexInParent = UiObjectLocator.indexInParentOf(node)
+        if (indexInParent > 0) {
+            val applet = uiObjectRegistry.indexInParent.yieldWithFirstValue(indexInParent)
+            allApplets.add(applet)
+            uncheckedApplets.add(applet)
+        }
+        val depth = UiObjectLocator.depthInRoot(node)
+        if (depth >= 0) {
+            val applet = uiObjectRegistry.depthInRoot.yieldWithFirstValue(depth)
+            allApplets.add(applet)
+            uncheckedApplets.add(applet)
+        }
+    }
+
+    /**
+     * 1.4.7 `collectMatrixInfo`: adds the bounds (width, height, left, right, top, bottom)
+     * criteria filled with the current geometry.
+     */
+    private fun collectMatrixInfo() {
+        val node = vm.highlightNode.require().source
+        val rect = Rect()
+        node.getBoundsInScreen(rect)
+        addBounds(uiObjectRegistry.width, Distance.SCOPE_NONE, rect.width())
+        addBounds(uiObjectRegistry.height, Distance.SCOPE_NONE, rect.height())
+        addBounds(uiObjectRegistry.left, Distance.SCOPE_SCREEN, rect.left)
+        addBounds(uiObjectRegistry.right, Distance.SCOPE_SCREEN, rect.right)
+        addBounds(uiObjectRegistry.top, Distance.SCOPE_SCREEN, rect.top)
+        addBounds(uiObjectRegistry.bottom, Distance.SCOPE_SCREEN, rect.bottom)
+    }
+
+    private fun addBounds(option: AppletOption, scope: Int, value: Int) {
+        val px = value.toFloat()
+        val applet = option.yieldWithFirstValue(
+            Distance(scope, Distance.UNIT_PX, px, px).compose()
+        )
+        allApplets.add(applet)
+        uncheckedApplets.add(applet)
+    }
+
     @SuppressLint("NotifyDataSetChanged")
     override fun onOverlayInflated() {
         super.onOverlayInflated()
@@ -135,7 +224,7 @@ class NodeInfoOverlay(inspector: FloatingInspector) :
             } else {
                 binding.tvTitle.text =
                     R.string.format_current.format(vm.currentMode.require().label)
-                collectProperties()
+                collectApplets()
                 animateShow()
                 if (binding.rvInfo.adapter == null) {
                     binding.rvInfo.adapter = adapter
