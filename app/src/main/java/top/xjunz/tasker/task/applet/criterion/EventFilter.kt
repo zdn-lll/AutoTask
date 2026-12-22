@@ -141,7 +141,9 @@ class EventFilter(private val eventType: Int) : Applet() {
             Event.EVENT_ON_KEYGUARD_LOCKED,
             Event.EVENT_ON_KEYGUARD_DISMISSED,
             Event.EVENT_ON_POWER_CONNECTED,
-            Event.EVENT_ON_POWER_DISCONNECTED -> AppletResult.EMPTY_SUCCESS
+            Event.EVENT_ON_POWER_DISCONNECTED,
+            Event.EVENT_ON_NETWORK_AVAILABLE,
+            Event.EVENT_ON_NETWORK_UNAVAILABLE -> AppletResult.EMPTY_SUCCESS
 
             Event.EVENT_ON_BATTERY_CAPACITY_CHANGED -> {
                 val capacity = hit.getExtra<Int>(DeviceEventDispatcher.EXTRA_BATTERY_CAPACITY)
