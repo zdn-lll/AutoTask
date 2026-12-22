@@ -56,8 +56,33 @@ class FileAction(val action: Int) : Action(), Referent {
                 File(firstFilePath).renameTo(dest)
             }
 
-            ACTION_WRITE -> withContext(Dispatchers.IO) {
-
+            ACTION_WRITE -> {
+                val mode = values[1] as? Int ?: 0
+                val format = values[2] as? String ?: return AppletResult.EMPTY_SUCCESS
+                if (format.isEmpty()) {
+                    return AppletResult.EMPTY_SUCCESS
+                }
+                val refs = references.keys.sorted().map {
+                    runtime.getReferenceArgument(this, it)
+                }.toTypedArray()
+                val text = if (refs.isEmpty()) format else format.format(*refs)
+                return withContext(Dispatchers.IO) {
+                    runCatching {
+                        val file = File(firstFilePath)
+                        if (file.exists() && file.isDirectory) {
+                            return@runCatching false
+                        }
+                        if (!file.exists() && !file.createNewFile()) {
+                            return@runCatching false
+                        }
+                        if (mode == 0) {
+                            file.appendText("$text\n")
+                        } else {
+                            file.writeText("$text\n")
+                        }
+                        true
+                    }.getOrDefault(false).let { AppletResult.emptyResult(it) }
+                }
             }
         }
         return AppletResult.EMPTY_SUCCESS

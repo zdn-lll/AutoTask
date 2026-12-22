@@ -315,6 +315,13 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                         updateValue(it.single())
                     }.show(fragmentManager)
 
+            VariantArgType.INT_FILE_WRITE_MODE ->
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(value?.let { listOf(it as Int) })
+                    .init(title, R.array.file_write_modes) {
+                        updateValue(it.single())
+                    }.show(fragmentManager)
+
             VariantArgType.TEXT_PACKAGE_NAME -> {
                 val singleSelection = !arg.isCollection
                 val pkgs: Collection<String>? = if (singleSelection) value?.let {

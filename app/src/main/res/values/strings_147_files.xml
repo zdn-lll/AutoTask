@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="format_write_to_file">向%s写入文本</string>
+    <string name="write_mode">写入模式</string>
+    <string name="tip_write_to_file">目标文件不存在时会自动创建；若目标是已存在的目录则执行失败。每次写入后会在末尾追加换行。</string>
+</resources>

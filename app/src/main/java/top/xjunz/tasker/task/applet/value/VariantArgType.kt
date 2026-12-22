@@ -81,6 +81,9 @@ object VariantArgType {
     /** Indexes into `R.array.time_change_granularity`: second/minute/hour. */
     const val INT_TIME_GRANULARITY = 16 shl 16 or Applet.ARG_TYPE_INT
 
+    /** Indexes into `R.array.file_write_modes`: 0 append, 1 clear before writing. */
+    const val INT_FILE_WRITE_MODE = 17 shl 16 or Applet.ARG_TYPE_INT
+
     fun shouldIgnoreVariantTypeWhenMatching(type: Int): Boolean {
         return type == NONE || type and MASK_IGNORE_VARIANT_TYPE_WHEN_MATCHING != 0
     }

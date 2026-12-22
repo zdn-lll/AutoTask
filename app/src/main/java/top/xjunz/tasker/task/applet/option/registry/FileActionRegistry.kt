@@ -59,6 +59,23 @@ class FileActionRegistry(id: Int) : AppletOptionRegistry(id) {
         .hasCompositeTitle()
         .shizukuOnly()
 
+    @AppletOrdinal(0x0004)
+    val writeToFile = appletOption(R.string.format_write_to_file) {
+        FileAction(FileAction.ACTION_WRITE)
+    }.withUnaryArgument<String>(
+        R.string.destination_file_path,
+        R.string.file,
+        VariantArgType.TEXT_FILE_PATH
+    ).withOptionalValueArgument<Int>(
+        R.string.write_mode,
+        VariantArgType.INT_FILE_WRITE_MODE
+    ).withValueArgument<String>(
+        R.string.text,
+        VariantArgType.TEXT_FORMAT
+    ).withHelperText(R.string.tip_write_to_file)
+        .hasCompositeTitle()
+        .shizukuOnly()
+
     @AppletOrdinal(0x0003)
     val moveFile = appletOption(R.string.format_move_file) {
         FileAction(FileAction.ACTION_RENAME)
