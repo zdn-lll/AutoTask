@@ -7,11 +7,16 @@ package top.xjunz.tasker.task.applet.action
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
+import kotlinx.coroutines.suspendCancellableCoroutine
 import top.xjunz.tasker.bridge.ContextBridge
+import top.xjunz.tasker.bridge.PackageManagerBridge
 import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 import top.xjunz.tasker.service.currentService
+import top.xjunz.tasker.task.applet.flow.ref.ComponentInfoWrapper
+import top.xjunz.tasker.task.applet.option.registry.AppOpsActionRegistry
+import kotlin.coroutines.resume
 
 /**
  * Formats the first argument of an applet, replacing the variable references with their current
@@ -50,5 +55,45 @@ class RealToastAction : Applet() {
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
         return AppletResult.succeeded(text)
+    }
+}
+
+/**
+ * Pops up the permission board of the specified app.
+ *
+ * The board lets the user choose the AppOps mode for each tracked permission. When the user
+ * confirms, the chosen (non-"do not modify") modes are applied to the app.
+ */
+class ShowPermissionBoardOverlayAction : Applet() {
+
+    override suspend fun apply(runtime: TaskRuntime): AppletResult {
+        val arg = getArgument(0, runtime)
+        val packageName = when (arg) {
+            is String -> arg
+            is ComponentInfoWrapper -> arg.packageName
+            else -> return AppletResult.EMPTY_FAILURE
+        }
+        val label = runCatching {
+            PackageManagerBridge.loadLabelOfPackage(packageName)
+        }.getOrNull() ?: packageName
+        val bridge = currentService.overlayToastBridge
+        val modes = suspendCancellableCoroutine<Array<String?>?> { cont ->
+            bridge.showPermissionBoard(label.toString()) { result ->
+                if (cont.isActive) cont.resume(result)
+            }
+            cont.invokeOnCancellation { bridge.dismissPermissionBoard() }
+        }
+        if (modes != null) {
+            modes.forEachIndexed { index, mode ->
+                if (mode != null) {
+                    AppOpsAction.setMode(
+                        packageName,
+                        AppOpsActionRegistry.APP_OPS_CODES[index],
+                        mode
+                    )
+                }
+            }
+        }
+        return AppletResult.EMPTY_SUCCESS
     }
 }

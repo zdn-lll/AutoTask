@@ -9,4 +9,24 @@
         <item>忽略</item>
         <item>仅前台时</item>
     </string-array>
+
+    <!-- Permission board rows; the order matches AppOpsActionRegistry.APP_OPS_CODES. -->
+    <string-array name="app_ops">
+        <item>@string/op_fine_location</item>
+        <item>@string/op_coarse_location</item>
+        <item>@string/op_read_storage</item>
+        <item>@string/op_write_storage</item>
+        <item>@string/op_read_clipboard</item>
+        <item>@string/op_write_clipboard</item>
+        <item>@string/op_read_phone_state</item>
+        <item>@string/op_read_contacts</item>
+        <item>@string/op_query_pkgs</item>
+        <item>@string/op_settings</item>
+        <item>@string/op_camera</item>
+        <item>@string/op_record_voice</item>
+        <item>@string/op_alert_window</item>
+        <item>@string/op_play_audio</item>
+        <item>@string/op_body_sensor</item>
+        <item>@string/op_run_in_back</item>
+    </string-array>
 </resources>

@@ -13,8 +13,10 @@ import top.xjunz.tasker.ktx.formatSpans
 import top.xjunz.tasker.service.currentService
 import top.xjunz.tasker.task.applet.action.OverlayToastAction
 import top.xjunz.tasker.task.applet.action.RealToastAction
+import top.xjunz.tasker.task.applet.action.ShowPermissionBoardOverlayAction
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.flow.WaitForUserByBubble
+import top.xjunz.tasker.task.applet.flow.ref.ComponentInfoWrapper
 import top.xjunz.tasker.task.applet.value.VariantArgType
 
 /**
@@ -44,6 +46,14 @@ class OverlayActionRegistry(id: Int) : AppletOptionRegistry(id) {
     }.withValueArgument<String>(R.string.msg_to_toast, VariantArgType.TEXT_FORMAT)
         .withResult<String>(R.string.displayed_text)
         .withSingleValueAppletDescriber<String> { applet, t -> toastDescriber(applet, t) }
+
+    @AppletOrdinal(0x0003)
+    val showPermissionBoardOverlay = appletOption(R.string.format_show_permission_board) {
+        ShowPermissionBoardOverlayAction()
+    }.withBinaryArgument<ComponentInfoWrapper, String>(
+        R.string.specified_app,
+        variantValueType = VariantArgType.TEXT_PACKAGE_NAME
+    ).hasCompositeTitle()
 
     @AppletOrdinal(0x0004)
     val drawNodeBounds = appletOption(R.string.format_draw_node_bounds) {

@@ -23,6 +23,13 @@ class AppOpsActionRegistry(id: Int) : AppletOptionRegistry(id) {
         val APP_OPS_MODE_VALUES: Array<String?> = arrayOf(
             null, "default", "allow", "deny", "ignore", "foreground"
         )
+
+        /**
+         * The AppOps codes of the permission board rows, in the same order as R.array.app_ops.
+         */
+        val APP_OPS_CODES: IntArray = intArrayOf(
+            1, 0, 59, 60, 29, 30, 51, 4, 91, 23, 26, 27, 24, 28, 56, 63
+        )
     }
 
     private fun appOpsOption(title: Int, opCode: Int) = appletOption(title) {

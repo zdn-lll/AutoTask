@@ -18,24 +18,29 @@ import android.view.LayoutInflater
 import android.view.WindowInsets.Side
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.os.postDelayed
 import androidx.core.transition.doOnEnd
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
+import androidx.core.content.edit
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.google.android.material.transition.platform.MaterialSharedAxis
 import top.xjunz.shared.ktx.casted
 import top.xjunz.shared.trace.logcatStackTrace
 import top.xjunz.tasker.R
+import top.xjunz.tasker.app
 import top.xjunz.tasker.databinding.OverlayBubbleBridgeBinding
+import top.xjunz.tasker.databinding.OverlayPermissionBoardBinding
 import top.xjunz.tasker.databinding.OverlayToastBinding
 import top.xjunz.tasker.isAppProcess
 import top.xjunz.tasker.isPrivilegedProcess
 import top.xjunz.tasker.ktx.italic
 import top.xjunz.tasker.service.A11yAutomatorService
 import top.xjunz.tasker.task.applet.flow.BubbleResultCode
+import top.xjunz.tasker.task.applet.option.registry.AppOpsActionRegistry
 import top.xjunz.tasker.ui.widget.DrawBoundsFrameLayout
 import top.xjunz.tasker.ui.widget.FloatingDraggableLayout
 import java.util.*
@@ -50,6 +55,7 @@ class OverlayToastBridge(looper: Looper) {
         private const val QUEUE_MAX_MESSAGE_COUNT = 40
         private const val TOAST_DURATION_MILLS = 1500
         private const val CLEAR_BOUNDS_DELAY = 5_000L
+        private const val PREF_PERMISSION_BOARD = "permission_board_modes"
     }
 
     private val handler: Handler by lazy {
@@ -283,8 +289,149 @@ class OverlayToastBridge(looper: Looper) {
         callback(code)
     }
 
+    // ---- Permission board ----
+
+    private var boardBinding: OverlayPermissionBoardBinding? = null
+
+    private var boardCallback: ((Array<String?>?) -> Unit)? = null
+
+    private var boardModes = IntArray(0)
+
+    /**
+     * Shows a floating permission board which lets the user choose the AppOps mode for each
+     * tracked permission. [onResult] receives the mode values (see
+     * [top.xjunz.tasker.task.applet.option.registry.AppOpsActionRegistry.APP_OPS_MODE_VALUES]) or
+     * null when the board was cancelled or closed.
+     */
+    fun showPermissionBoard(title: CharSequence, onResult: (Array<String?>?) -> Unit) {
+        handler.post { showPermissionBoardOnMain(title, onResult) }
+    }
+
+    private fun showPermissionBoardOnMain(
+        title: CharSequence, onResult: (Array<String?>?) -> Unit
+    ) {
+        if (boardCallback != null) {
+            onResult(null)
+            return
+        }
+        try {
+            val binding = OverlayPermissionBoardBinding.inflate(LayoutInflater.from(context))
+            binding.tvBoardTitle.text = title
+            val labels = context.resources.getStringArray(R.array.app_ops)
+            val modeLabels = context.resources.getStringArray(R.array.app_ops_modes)
+            val modes = loadBoardModes(labels.size)
+            boardModes = modes
+            val textColor = binding.tvBoardTitle.currentTextColor
+            val density = context.resources.displayMetrics.density
+            val rowPadding = (10 * density + .5f).toInt()
+            val rowLp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            val nameLp = LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+            )
+            labels.forEachIndexed { index, label ->
+                val row = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    layoutParams = rowLp
+                    setPadding(0, rowPadding, 0, rowPadding)
+                }
+                val name = TextView(context).apply {
+                    text = label
+                    setTextColor(textColor)
+                    textSize = 14f
+                    layoutParams = nameLp
+                }
+                val mode = TextView(context).apply {
+                    text = modeLabels.getOrElse(modes[index]) { modeLabels[0] }
+                    setTextColor(textColor)
+                    textSize = 14f
+                }
+                row.addView(name)
+                row.addView(mode)
+                row.setOnClickListener {
+                    modes[index] = (modes[index] + 1) % modeLabels.size
+                    mode.text = modeLabels[modes[index]]
+                }
+                binding.llBoard.addView(row)
+            }
+            val lp = newBubbleLayoutParams().apply {
+                gravity = Gravity.CENTER
+                x = 0
+                y = 0
+            }
+            binding.draggableRoot.setOnDragListener { state, offsetX, offsetY ->
+                if (state == FloatingDraggableLayout.STATE_DRAGGING) {
+                    updateBoardLayout(offsetX, offsetY)
+                }
+            }
+            binding.btnBoardOk.setOnClickListener { finishPermissionBoard(true) }
+            binding.btnBoardCancel.setOnClickListener { finishPermissionBoard(false) }
+            windowManager.addView(binding.root, lp)
+            boardBinding = binding
+            boardLayoutParams = lp
+            boardCallback = onResult
+        } catch (t: Throwable) {
+            t.logcatStackTrace()
+            onResult(null)
+        }
+    }
+
+    private var boardLayoutParams: WindowManager.LayoutParams? = null
+
+    private fun updateBoardLayout(offsetX: Float, offsetY: Float) {
+        val lp = boardLayoutParams ?: return
+        val binding = boardBinding ?: return
+        lp.x = (lp.x + offsetX).toInt()
+        lp.y = (lp.y + offsetY).toInt()
+        runCatching { windowManager.updateViewLayout(binding.root, lp) }
+    }
+
+    private fun finishPermissionBoard(ok: Boolean) {
+        val callback = boardCallback ?: return
+        boardCallback = null
+        val binding = boardBinding
+        boardBinding = null
+        boardLayoutParams = null
+        if (binding != null) {
+            runCatching { windowManager.removeView(binding.root) }
+        }
+        if (ok) {
+            saveBoardModes(boardModes)
+            val modes = Array<String?>(boardModes.size) { index ->
+                AppOpsActionRegistry.APP_OPS_MODE_VALUES.getOrNull(boardModes[index])
+            }
+            callback(modes)
+        } else {
+            callback(null)
+        }
+    }
+
+    fun dismissPermissionBoard() {
+        handler.post { finishPermissionBoard(false) }
+    }
+
+    private fun loadBoardModes(size: Int): IntArray {
+        val result = IntArray(size)
+        val raw = app.sharedPrefsOf("global").getString(PREF_PERMISSION_BOARD, null) ?: return result
+        raw.split(',').forEachIndexed { index, value ->
+            if (index < size) {
+                result[index] = value.toIntOrNull()?.coerceIn(0, 5) ?: 0
+            }
+        }
+        return result
+    }
+
+    private fun saveBoardModes(modes: IntArray) {
+        app.sharedPrefsOf("global").edit {
+            putString(PREF_PERMISSION_BOARD, modes.joinToString(","))
+        }
+    }
+
     fun destroy() {
         finishBubblePrompt(BubbleResultCode.FAILED)
+        finishPermissionBoard(false)
         if (container.isAttachedToWindow) {
             windowManager.removeView(container)
             queue.clear()
