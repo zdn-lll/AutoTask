@@ -20,6 +20,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.os.postDelayed
 import androidx.core.transition.doOnEnd
 import androidx.core.view.WindowInsetsCompat
@@ -56,6 +57,10 @@ class OverlayToastBridge(looper: Looper) {
         private const val TOAST_DURATION_MILLS = 1500
         private const val CLEAR_BOUNDS_DELAY = 5_000L
         private const val PREF_PERMISSION_BOARD = "permission_board_modes"
+        private const val PREF_REMEMBER_PERMISSION_CONFIG = "remember_permission_config"
+
+        /** Index of the "ignore" mode in [AppOpsActionRegistry.APP_OPS_MODE_VALUES]. */
+        private const val APP_OP_MODE_IGNORE = 4
     }
 
     private val handler: Handler by lazy {
@@ -342,6 +347,7 @@ class OverlayToastBridge(looper: Looper) {
             val nameLp = LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
             )
+            val modeViews = ArrayList<TextView>(labels.size)
             labels.forEachIndexed { index, label ->
                 val row = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -366,6 +372,7 @@ class OverlayToastBridge(looper: Looper) {
                     modes[index] = (modes[index] + 1) % modeLabels.size
                     mode.text = modeLabels[modes[index]]
                 }
+                modeViews.add(mode)
                 binding.llBoard.addView(row)
             }
             val lp = newBubbleLayoutParams().apply {
@@ -380,6 +387,37 @@ class OverlayToastBridge(looper: Looper) {
             }
             binding.btnBoardOk.setOnClickListener { finishPermissionBoard(true) }
             binding.btnBoardCancel.setOnClickListener { finishPermissionBoard(false) }
+            // 1.4.6: the board supports a "more" menu (reset / ignore all / remember this config).
+            binding.btnBoardMore.setOnClickListener { anchor ->
+                val popup = PopupMenu(context, anchor)
+                popup.menuInflater.inflate(R.menu.menu_permission_board, popup.menu)
+                popup.menu.findItem(R.id.item_remember_config)?.isChecked =
+                    shouldRememberPermissionConfig()
+                popup.setOnMenuItemClickListener { item ->
+                    when (item.itemId) {
+                        R.id.item_reset -> {
+                            boardModes = IntArray(boardModes.size)
+                            refreshBoardModeTexts(modeViews, modeLabels)
+                            true
+                        }
+
+                        R.id.item_ignore_all -> {
+                            boardModes = IntArray(boardModes.size) { APP_OP_MODE_IGNORE }
+                            refreshBoardModeTexts(modeViews, modeLabels)
+                            true
+                        }
+
+                        R.id.item_remember_config -> {
+                            setShouldRememberPermissionConfig(!shouldRememberPermissionConfig())
+                            item.isChecked = shouldRememberPermissionConfig()
+                            true
+                        }
+
+                        else -> false
+                    }
+                }
+                popup.show()
+            }
             windowManager.addView(binding.root, lp)
             boardBinding = binding
             boardLayoutParams = lp
@@ -410,7 +448,13 @@ class OverlayToastBridge(looper: Looper) {
             runCatching { windowManager.removeView(binding.root) }
         }
         if (ok) {
-            saveBoardModes(boardModes)
+            if (shouldRememberPermissionConfig()) {
+                if (boardModes.all { it == 0 }) {
+                    app.sharedPrefsOf("global").edit { remove(PREF_PERMISSION_BOARD) }
+                } else {
+                    saveBoardModes(boardModes)
+                }
+            }
             val modes = Array<String?>(boardModes.size) { index ->
                 AppOpsActionRegistry.APP_OPS_MODE_VALUES.getOrNull(boardModes[index])
             }
@@ -438,6 +482,24 @@ class OverlayToastBridge(looper: Looper) {
     private fun saveBoardModes(modes: IntArray) {
         app.sharedPrefsOf("global").edit {
             putString(PREF_PERMISSION_BOARD, modes.joinToString(","))
+        }
+    }
+
+    private fun shouldRememberPermissionConfig(): Boolean {
+        return app.sharedPrefsOf("global")
+            .getBoolean(PREF_REMEMBER_PERMISSION_CONFIG, true)
+    }
+
+    private fun setShouldRememberPermissionConfig(remember: Boolean) {
+        app.sharedPrefsOf("global").edit {
+            putBoolean(PREF_REMEMBER_PERMISSION_CONFIG, remember)
+        }
+    }
+
+    private fun refreshBoardModeTexts(modeViews: List<TextView>, modeLabels: Array<String>) {
+        modeViews.forEachIndexed { index, view ->
+            val mode = boardModes.getOrElse(index) { 0 }
+            view.text = modeLabels.getOrElse(mode) { modeLabels[0] }
         }
     }
 

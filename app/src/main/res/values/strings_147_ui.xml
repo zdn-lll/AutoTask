@@ -20,6 +20,8 @@
     <string name="format_failure_null_reference">【%s】的内容为空。</string>
     <string name="failure_null_target">该规则无法单独运行，请运行它的父规则。</string>
     <string name="format_failure_reference_not_registered">【%1$s】不存在，可能是因为： \n• 提供【%1$s】的规则未被执行或执行失败 \n• 用户新增了规则，但是却没有引用该规则</string>
+    <string name="ignore_all">忽略全部</string>
+    <string name="remember_the_config">记住这次配置</string>
     <string name="which_group_value">要提取的捕获组序号</string>
     <string name="try_move_to_front">尝试移动到前台</string>
     <string name="help_move_to_front">尝试移动到前台：如果要启动的应用程序存在于最近的任务之中，不再全新启动该应用程序而是将已有的该应用程序切换到前台。<b>仅在Shizuku模式下生效。</b></string>

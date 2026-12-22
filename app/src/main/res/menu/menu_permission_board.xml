@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/item_reset"
+        android:title="@string/reset" />
+    <item
+        android:id="@+id/item_ignore_all"
+        android:title="@string/ignore_all" />
+    <item
+        android:id="@+id/item_remember_config"
+        android:checkable="true"
+        android:checked="true"
+        android:title="@string/remember_the_config" />
+</menu>
