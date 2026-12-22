@@ -33,6 +33,7 @@ import top.xjunz.tasker.engine.applet.util.buildHierarchy
 import top.xjunz.tasker.engine.applet.util.findChildByHierarchy
 import top.xjunz.tasker.engine.applet.util.isContainer
 import top.xjunz.tasker.engine.applet.util.whichReference
+import top.xjunz.tasker.engine.task.TaskSnapshot
 import top.xjunz.tasker.engine.task.XTask
 import top.xjunz.tasker.ktx.*
 import top.xjunz.tasker.task.applet.*
@@ -556,7 +557,12 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
         vm.isInTrackMode = true
         if (!gvm.allSnapshots.isNull()) return@doWhenCreated
         lifecycleScope.launch(Dispatchers.Default) {
-            gvm.allSnapshots.postValue(LocalTaskManager.getAllSnapshots(vm.task))
+            // 1.3.2: order the run history by how far the run went, descending.
+            gvm.allSnapshots.postValue(
+                LocalTaskManager.getAllSnapshots(vm.task)
+                    .sortedWith(TaskSnapshot.BY_FURTHEST_RUN)
+                    .toTypedArray()
+            )
             gvm.currentSnapshotIndex.postValue(0)
         }
     }

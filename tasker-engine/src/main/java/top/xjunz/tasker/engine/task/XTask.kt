@@ -150,6 +150,8 @@ class XTask : ValueRegistry() {
                 debugLogcat(indent(runtime.tracker.depth) + victim.relationToString() + victim)
             }
             snapshot.current = runtime.tracker.getCurrentHierarchy()
+            // 1.4.7 ba.l.p: keep the hierarchy of the last started applet for sorting run history
+            snapshot.lastStartedHierarchy = snapshot.current
         }
 
         override fun onAppletTerminated(victim: Applet, runtime: TaskRuntime) {

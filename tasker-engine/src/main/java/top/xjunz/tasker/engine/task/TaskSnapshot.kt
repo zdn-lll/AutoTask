@@ -13,6 +13,7 @@ import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.applet.base.Flow
 import top.xjunz.tasker.engine.applet.base.RootFlow
 import top.xjunz.tasker.engine.runtime.AppletIndexer
+import java.util.Comparator
 
 /**
  * @author xjunz 2023/01/24
@@ -35,6 +36,13 @@ class TaskSnapshot(
     var failures: MutableSet<Failure> = mutableSetOf()
 
     var current: Long = -1
+
+    /**
+     * 1.4.7 `ba.l.p`: the hierarchy the tracker was at when the last applet started. Unlike
+     * [current], it is not cleared when that applet terminates, so the run history can be
+     * sorted by how far the run went.
+     */
+    var lastStartedHierarchy: Long = -1L
 
     var currentApplet: Applet? = null
 
@@ -84,6 +92,7 @@ class TaskSnapshot(
             Failure::class.java
         )!!.toMutableSet()
         current = parcel.readLong()
+        lastStartedHierarchy = parcel.readLong()
     }
 
     override fun writeToParcel(parcel: Parcel, flags: Int) {
@@ -96,6 +105,7 @@ class TaskSnapshot(
         parcel.writeLongArray(successes.toLongArray())
         parcel.writeParcelableArray(failures.toTypedArray(), 0)
         parcel.writeLong(current)
+        parcel.writeLong(lastStartedHierarchy)
     }
 
     override fun describeContents(): Int {
@@ -129,6 +139,31 @@ class TaskSnapshot(
     }
 
     companion object CREATOR : Parcelable.Creator<TaskSnapshot> {
+
+        /**
+         * 1.4.7 `ba/j`: orders snapshots by how far the run went, descending — more successful
+         * applets first, then by the last started applet's hierarchy, then by start time.
+         */
+        val BY_FURTHEST_RUN: Comparator<TaskSnapshot> = Comparator { a, b ->
+            var result = a.successes.size.compareTo(b.successes.size)
+            if (result == 0) {
+                val pathA = AppletIndexer.parse(a.lastStartedHierarchy)
+                val pathB = AppletIndexer.parse(b.lastStartedHierarchy)
+                val min = minOf(pathA.lastIndex, pathB.lastIndex)
+                if (min >= 0) {
+                    var i = 0
+                    while (true) {
+                        result = pathA[i].compareTo(pathB[i])
+                        if (result != 0 || i == min) break
+                        i++
+                    }
+                }
+            }
+            if (result == 0) {
+                result = a.startTimestamp.compareTo(b.startTimestamp)
+            }
+            -result
+        }
         override fun createFromParcel(parcel: Parcel): TaskSnapshot {
             return TaskSnapshot(parcel)
         }
