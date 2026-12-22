@@ -13,6 +13,7 @@ import top.xjunz.tasker.engine.applet.action.RepeatForever
 import top.xjunz.tasker.engine.applet.action.Suspension
 import top.xjunz.tasker.engine.applet.action.emptyArgOptimisticAction
 import top.xjunz.tasker.engine.applet.base.If
+import top.xjunz.tasker.engine.applet.base.Loop
 import top.xjunz.tasker.engine.applet.base.WaitFor
 import top.xjunz.tasker.engine.applet.base.WaitUntil
 import top.xjunz.tasker.engine.applet.util.RandomDelay
@@ -155,7 +156,8 @@ class ControlActionRegistry(id: Int) : AppletOptionRegistry(id) {
     @AppletOrdinal(0x00_06)
     val breakAction = appletOption(R.string.break_current_loop) {
         Break()
-    }
+    }.withOptionalRefArgument<Loop>(R.string.repeat, R.string.current_loop)
+        .withHelperText(R.string.tip_break_loop)
 
     @AppletOrdinal(0x00_07)
     val continueAction = appletOption(R.string.continue_current_loop) {

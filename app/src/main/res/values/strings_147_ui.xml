@@ -35,4 +35,9 @@
     <string name="none">无</string>
     <string name="shizuku_only">仅限<b>Shizuku</b>模式</string>
     <string name="format_min_api_level">最低要求Android API版本：%d</string>
+    <string name="repeat">循环执行</string>
+    <string name="current_loop">当前循环</string>
+    <string name="format_break_loop">结束%s</string>
+    <string name="tip_break_loop">如果有多层循环嵌套，可以引用某个循环来终止它。缺省的话则默认终止最近的循环。</string>
+    <string name="help_break">相当于编程语言中的 break 语句</string>
 </resources>
