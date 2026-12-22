@@ -77,13 +77,15 @@ open class ContainsUiObject : ScopeFlow<UiObjectTarget>() {
         val includeInvisible = hasEnabledApplet<IncludeInvisibleUiObject>()
         val optimize = hasEnabledApplet<OptimizeSearchPerformance>()
         val hints = if (optimize) collectUiSearchHints() else emptyList()
-        val node = if (hints.isNotEmpty()) {
+        // 1.4.4: 查找控件增加 Fallback（退路）机制 —— 优化查找（按文本/控件 id 查询）没有命中时，
+        // 不能直接判定找不到，仍要退回整棵控件树的遍历，否则查询 API 自身漏报会让规则误判。
+        val node = (if (hints.isNotEmpty()) {
             searchByHints(root, hints, includeInvisible, runtime)
         } else {
-            root.findFirst(false, includeInvisible) {
-                ctx.source = it
-                matchUiObject(it, runtime)
-            }
+            null
+        }) ?: root.findFirst(false, includeInvisible) {
+            ctx.source = it
+            matchUiObject(it, runtime)
         }
         if (isInverted) {
             return AppletResult.emptyResult(node == null)
