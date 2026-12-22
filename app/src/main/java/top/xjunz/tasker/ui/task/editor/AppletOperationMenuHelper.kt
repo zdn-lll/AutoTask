@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.FragmentManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import top.xjunz.tasker.Preferences
 import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.base.Applet
@@ -19,11 +20,14 @@ import top.xjunz.tasker.engine.applet.util.isDescendantOf
 import top.xjunz.tasker.ktx.configHeaderTitle
 import top.xjunz.tasker.ktx.configInputType
 import top.xjunz.tasker.ktx.format
+import top.xjunz.tasker.ktx.formatAsHtml
 import top.xjunz.tasker.ktx.indexOf
 import top.xjunz.tasker.ktx.show
+import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.ktx.text
 import top.xjunz.tasker.ktx.toast
 import top.xjunz.tasker.task.applet.option.AppletOptionFactory
+import top.xjunz.tasker.task.applet.value.VariantArgType
 import top.xjunz.tasker.ui.common.PreferenceHelpDialog
 import top.xjunz.tasker.ui.common.TextEditorDialog
 import top.xjunz.tasker.ui.demo.DragToMoveDemo
@@ -193,6 +197,54 @@ class AppletOperationMenuHelper(
         return true
     }
 
+    private fun showRuleInfo(anchor: View?, applet: Applet) {
+        val context = anchor?.context ?: return
+        val option = factory.requireOption(applet)
+        val sb = StringBuilder()
+        sb.append(R.string.rule_name.str).append('：').append(option.rawTitle ?: option.name ?: "")
+        option.helpText?.let {
+            sb.append('\n').append(R.string.rationale.str).append('：').append(it)
+        }
+        if (applet is Flow) {
+            sb.append('\n').append(R.string.format_immediate_child_rule_count.format(applet.size))
+        }
+        if (option.arguments.isNotEmpty()) {
+            sb.append('\n').append(R.string.rule_arguments.str).append('：')
+            option.arguments.forEach { arg ->
+                sb.append("\n  · ").append(arg.name).append("（").append(arg.valueType.simpleName)
+                sb.append("，").append(
+                    when {
+                        arg.isReferenceOnly -> R.string.reference_only.str
+                        arg.isValueOnly -> R.string.not_reference.str
+                        else -> R.string.can_be_reference.str
+                    }
+                )
+                sb.append("，").append(
+                    if (arg.isOptional) R.string.optional.str else R.string.not_optional.str
+                )
+                if (arg.variantValueType == VariantArgType.TEXT_FORMAT) {
+                    sb.append("，").append(R.string.is_var_ref_text.str)
+                }
+                sb.append('）')
+            }
+        }
+        if (option.results.isNotEmpty()) {
+            sb.append('\n').append(R.string.rule_results.str).append('：')
+            option.results.forEach { sb.append("\n  · ").append(it.name) }
+        }
+        if (option.isShizukuOnly) {
+            sb.append('\n').append(R.string.shizuku_only.formatAsHtml())
+        }
+        if (option.minApiLevel != -1) {
+            sb.append('\n').append(R.string.format_min_api_level.format(option.minApiLevel))
+        }
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.rule_info)
+            .setMessage(sb)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     fun triggerMenuItem(
         anchor: View?,
         applet: Applet,
@@ -246,6 +298,8 @@ class AppletOperationMenuHelper(
                 }
                 dialog.show(fm)
             }
+
+            R.id.item_rule_info -> showRuleInfo(anchor, applet)
 
             R.id.item_split -> viewModel.splitContainerFlow(applet as Flow)
             R.id.item_edit -> optionOnClickListener.onClick(applet) {

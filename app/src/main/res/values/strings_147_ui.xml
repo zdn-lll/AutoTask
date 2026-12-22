@@ -20,4 +20,19 @@
     <string name="tip_activity_name_format">格式为：<b>包名/Activity名</b></string>
     <string name="copy_to_clipboard">复制到剪贴板</string>
     <string name="select_all">全选</string>
+    <string name="rule_info">规则详情</string>
+    <string name="rule_name">规则名称</string>
+    <string name="rationale">说明</string>
+    <string name="rule_arguments">输入</string>
+    <string name="rule_results">输出</string>
+    <string name="format_immediate_child_rule_count">包含%s条直接子规则</string>
+    <string name="optional">可缺省</string>
+    <string name="not_optional">不可缺省</string>
+    <string name="reference_only">仅限引用自其他规则</string>
+    <string name="can_be_reference">可以引用自其他规则</string>
+    <string name="not_reference">不可引用自其他规则</string>
+    <string name="is_var_ref_text">允许组合文本</string>
+    <string name="none">无</string>
+    <string name="shizuku_only">仅限<b>Shizuku</b>模式</string>
+    <string name="format_min_api_level">最低要求Android API版本：%d</string>
 </resources>
