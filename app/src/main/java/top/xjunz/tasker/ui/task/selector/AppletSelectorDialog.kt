@@ -7,6 +7,8 @@ package top.xjunz.tasker.ui.task.selector
 import android.annotation.SuppressLint
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.transition.ChangeBounds
 import android.transition.TransitionSet
 import android.view.View
@@ -189,6 +191,20 @@ class AppletSelectorDialog : BaseDialogFragment<DialogAppletSelectorBinding>() {
         binding.ibDismiss.setOnClickListener {
             dismiss()
         }
+        binding.etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+
+            override fun afterTextChanged(s: Editable?) {
+                viewModel.updateSearchQuery(s?.toString() ?: "")
+                viewModel.animateItems = false
+                if (binding.rvRight.adapter != null) {
+                    rightAdapter.notifyDataSetChanged()
+                    binding.rvRight.scrollToPosition(0)
+                }
+            }
+        })
         binding.shoppingCart.circularRevealContainer.doOnPreDraw {
             binding.rvRight.updatePadding()
         }

@@ -94,13 +94,48 @@ class AppletSelectorViewModel(states: SavedStateHandle) : FlowViewModel(states) 
         }
     }
 
+    var searchQuery: String = ""
+
+    private var allOptions: List<AppletOption> = emptyList()
+
     fun selectFlowRegistry(index: Int) {
         if (selectedFlowRegistry eq index) return
-        options.clear()
-        options.addAll(
-            factory.requireRegistryById(registryOptions[index].appletId).categorizedOptions
-        )
+        allOptions = factory.requireRegistryById(registryOptions[index].appletId).categorizedOptions
+        fillFilteredOptions()
         (selectedFlowRegistry as MutableLiveData).value = index
+    }
+
+    /**
+     * Fills [options] with [allOptions], applying the current search query (case-insensitive
+     * substring match on the option title, AutoTask 1.4.6/1.4.7). Category headers are kept
+     * only when at least one of their options matches.
+     */
+    private fun fillFilteredOptions() {
+        options.clear()
+        val query = searchQuery.trim()
+        if (query.isEmpty()) {
+            options.addAll(allOptions)
+            return
+        }
+        var pendingHeader: AppletOption? = null
+        for (option in allOptions) {
+            if (!option.isValid) {
+                pendingHeader = option
+                continue
+            }
+            val title = option.loadUnspannedTitle(null)?.toString() ?: continue
+            if (title.contains(query, ignoreCase = true)) {
+                pendingHeader?.let { options.add(it) }
+                pendingHeader = null
+                options.add(option)
+            }
+        }
+    }
+
+    fun updateSearchQuery(query: String) {
+        if (searchQuery == query) return
+        searchQuery = query
+        fillFilteredOptions()
     }
 
     private fun appendApplet(applet: Applet): Boolean {
