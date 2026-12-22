@@ -39,34 +39,41 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="123" />
 
-        <com.google.android.material.divider.MaterialDivider
+        <!-- 1.4.7: dividers are plain Views tinted with @color/color_applet_divider -->
+        <View
             android:id="@+id/divider_top"
             android:layout_width="1dp"
             android:layout_height="0dp"
             android:layout_marginBottom="2dp"
-            app:dividerColor="?colorPrimaryContainer"
+            android:background="@android:color/white"
+            android:backgroundTint="@color/color_applet_divider"
+            android:duplicateParentState="true"
             app:layout_constraintBottom_toTopOf="@id/tv_number"
             app:layout_constraintEnd_toEndOf="@id/tv_number"
             app:layout_constraintStart_toStartOf="@id/tv_number"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <com.google.android.material.divider.MaterialDivider
+        <View
             android:id="@+id/divider_vertical"
             android:layout_width="1dp"
             android:layout_height="0dp"
             android:layout_marginTop="2dp"
-            app:dividerColor="?colorPrimaryContainer"
+            android:background="@android:color/white"
+            android:backgroundTint="@color/color_applet_divider"
+            android:duplicateParentState="true"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="@+id/bullet"
             app:layout_constraintStart_toStartOf="@+id/bullet"
             app:layout_constraintTop_toBottomOf="@+id/bullet" />
 
-        <com.google.android.material.divider.MaterialDivider
+        <View
             android:id="@+id/divider_bott"
             android:layout_width="1dp"
             android:layout_height="0dp"
             android:layout_marginTop="2dp"
-            app:dividerColor="?colorPrimaryContainer"
+            android:background="@android:color/white"
+            android:backgroundTint="@color/color_applet_divider"
+            android:duplicateParentState="true"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="@id/tv_number"
             app:layout_constraintStart_toStartOf="@id/tv_number"
@@ -79,17 +86,44 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_marginTop="4dp"
-            android:layout_marginEnd="8dp"
             android:drawablePadding="4dp"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toTopOf="@+id/container_referents"
-            app:layout_constraintEnd_toStartOf="@+id/ib_action"
+            app:layout_constraintEnd_toStartOf="@+id/tv_badge"
             app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@+id/bullet"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_goneMarginBottom="4dp"
+            app:layout_goneMarginEnd="8dp"
             tools:text="Hello"
             tools:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
+
+        <!-- 1.4.7: reference badge (kept GONE unless a badge is assigned) -->
+        <TextView
+            android:id="@+id/tv_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_badge"
+            android:backgroundTint="@color/color_bg_reference_badge"
+            android:drawablePadding="2dp"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="@color/color_on_reference_badge"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_baseline_link_badge"
+            app:drawableTint="@color/color_on_reference_badge"
+            app:layout_constraintBottom_toBottomOf="@+id/tv_title"
+            app:layout_constraintEnd_toStartOf="@+id/ib_action"
+            app:layout_constraintStart_toEndOf="@+id/tv_title"
+            app:layout_constraintTop_toTopOf="@+id/tv_title"
+            app:layout_constraintWidth_max="150dp"
+            tools:text="引用" />
 
         <TextView
             android:id="@+id/tv_desc"
