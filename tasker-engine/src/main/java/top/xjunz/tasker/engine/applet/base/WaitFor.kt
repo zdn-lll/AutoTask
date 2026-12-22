@@ -11,6 +11,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import top.xjunz.shared.ktx.casted
+import top.xjunz.tasker.engine.runtime.EventWaiter
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 import java.lang.ref.WeakReference
 
@@ -19,7 +20,7 @@ import java.lang.ref.WeakReference
  *
  * @author xjunz 2023/02/11
  */
-class WaitFor : If() {
+class WaitFor : If(), EventWaiter {
 
     override val requiredIndex: Int = -1
 
@@ -31,7 +32,7 @@ class WaitFor : If() {
         values[0]?.casted<Int>() ?: defaultValue
     }
 
-    fun remind() {
+    override fun remind() {
         waitingJob?.get()?.cancel()
     }
 

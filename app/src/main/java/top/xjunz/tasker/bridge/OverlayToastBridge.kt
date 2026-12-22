@@ -4,6 +4,7 @@
 
 package top.xjunz.tasker.bridge
 
+import android.animation.ObjectAnimator
 import android.graphics.PixelFormat
 import android.os.Binder
 import android.os.Build
@@ -26,13 +27,17 @@ import androidx.core.view.isVisible
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.google.android.material.transition.platform.MaterialSharedAxis
 import top.xjunz.shared.ktx.casted
+import top.xjunz.shared.trace.logcatStackTrace
 import top.xjunz.tasker.R
+import top.xjunz.tasker.databinding.OverlayBubbleBridgeBinding
 import top.xjunz.tasker.databinding.OverlayToastBinding
 import top.xjunz.tasker.isAppProcess
 import top.xjunz.tasker.isPrivilegedProcess
 import top.xjunz.tasker.ktx.italic
 import top.xjunz.tasker.service.A11yAutomatorService
+import top.xjunz.tasker.task.applet.flow.BubbleResultCode
 import top.xjunz.tasker.ui.widget.DrawBoundsFrameLayout
+import top.xjunz.tasker.ui.widget.FloatingDraggableLayout
 import java.util.*
 import java.util.concurrent.ConcurrentLinkedQueue
 
@@ -179,7 +184,107 @@ class OverlayToastBridge(looper: Looper) {
         clearBoundsTask.run()
     }
 
+    // ---- Bubble prompt ----
+
+    private var bubbleBinding: OverlayBubbleBridgeBinding? = null
+
+    private var bubbleLayoutParams: WindowManager.LayoutParams? = null
+
+    private var bubbleCallback: ((Int) -> Unit)? = null
+
+    private var bubbleAnimator: ObjectAnimator? = null
+
+    private val bubbleTimeoutTask = Runnable {
+        finishBubblePrompt(BubbleResultCode.TIMED_OUT)
+    }
+
+    private fun newBubbleLayoutParams(): WindowManager.LayoutParams {
+        val density = context.resources.displayMetrics.density
+        return WindowManager.LayoutParams().apply {
+            type = if (isAppProcess) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+            else (WindowManager.LayoutParams::class.java.getField("TYPE_SECURE_SYSTEM_OVERLAY")[null] as Int).toInt()
+            flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            format = PixelFormat.TRANSLUCENT
+            width = WindowManager.LayoutParams.WRAP_CONTENT
+            height = WindowManager.LayoutParams.WRAP_CONTENT
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            y = (88 * density + .5f).toInt()
+        }
+    }
+
+    /**
+     * Pops up a confirmation bubble with the given [title] and [durationMillis].
+     *
+     * The [onResult] callback is invoked on the handler's thread with one of
+     * [BubbleResultCode]. Only one bubble may be shown at a time; showing another one while it is
+     * still displayed completes immediately with [BubbleResultCode.BUSY].
+     */
+    fun showBubblePrompt(title: CharSequence, durationMillis: Int, onResult: (Int) -> Unit) {
+        handler.post { showBubblePromptOnMain(title, durationMillis, onResult) }
+    }
+
+    private fun showBubblePromptOnMain(
+        title: CharSequence, durationMillis: Int, onResult: (Int) -> Unit
+    ) {
+        if (bubbleCallback != null) {
+            onResult(BubbleResultCode.BUSY)
+            return
+        }
+        try {
+            val binding = OverlayBubbleBridgeBinding.inflate(LayoutInflater.from(context))
+            binding.tvBubbleTitle.text = title
+            val lp = newBubbleLayoutParams()
+            binding.bubbleContainer.setOnDragListener { state, offsetX, offsetY ->
+                if (state == FloatingDraggableLayout.STATE_DRAGGING) {
+                    lp.x = (lp.x + offsetX).toInt()
+                    lp.y = (lp.y + offsetY).toInt()
+                    runCatching { windowManager.updateViewLayout(binding.root, lp) }
+                }
+            }
+            binding.btnBubbleOk.setOnClickListener { finishBubblePrompt(BubbleResultCode.CONFIRMED) }
+            binding.btnBubbleCancel.setOnClickListener { finishBubblePrompt(BubbleResultCode.CANCELLED) }
+            windowManager.addView(binding.root, lp)
+            bubbleBinding = binding
+            bubbleLayoutParams = lp
+            bubbleCallback = onResult
+            binding.btnBubbleOk.isIndeterminate = false
+            binding.btnBubbleOk.max = 100
+            binding.btnBubbleOk.progress = 100
+            val animator = ObjectAnimator.ofInt(binding.btnBubbleOk, "progress", 100, 0)
+            animator.duration = durationMillis.toLong().coerceAtLeast(1L)
+            animator.start()
+            bubbleAnimator = animator
+            handler.postDelayed(bubbleTimeoutTask, durationMillis.toLong())
+        } catch (t: Throwable) {
+            t.logcatStackTrace()
+            onResult(BubbleResultCode.FAILED)
+        }
+    }
+
+    /**
+     * Dismisses the displayed bubble and reports [code] to its result callback.
+     */
+    fun dismissBubblePrompt(code: Int) {
+        handler.post { finishBubblePrompt(code) }
+    }
+
+    private fun finishBubblePrompt(code: Int) {
+        val callback = bubbleCallback ?: return
+        bubbleCallback = null
+        handler.removeCallbacks(bubbleTimeoutTask)
+        bubbleAnimator?.cancel()
+        bubbleAnimator = null
+        val binding = bubbleBinding
+        bubbleBinding = null
+        bubbleLayoutParams = null
+        if (binding != null) {
+            runCatching { windowManager.removeView(binding.root) }
+        }
+        callback(code)
+    }
+
     fun destroy() {
+        finishBubblePrompt(BubbleResultCode.FAILED)
         if (container.isAttachedToWindow) {
             windowManager.removeView(container)
             queue.clear()

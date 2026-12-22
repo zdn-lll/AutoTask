@@ -61,6 +61,10 @@ open class BootstrapOptionRegistry : AppletOptionRegistry(ID_BOOTSTRAP_REGISTRY)
         const val ID_APP_OPS_ACTION_REGISTRY = 0x61
 
         const val ID_UI_OBJECT_FLOW_REGISTRY = 0x60
+
+        const val ID_BUBBLE_REGISTRY = 0x62
+
+        const val ID_OVERLAY_ACTION_REGISTRY = 0x63
     }
 
     private inline fun <reified F : Flow> flowOptionWithId(
@@ -120,6 +124,7 @@ open class BootstrapOptionRegistry : AppletOptionRegistry(ID_BOOTSTRAP_REGISTRY)
     private val actionFlowOptions: Array<AppletOption> by lazy {
         arrayOf(
             controlActions,
+            overlayActions,
             globalActions,
             uiObjectActions,
             gestureActions,
@@ -286,4 +291,16 @@ open class BootstrapOptionRegistry : AppletOptionRegistry(ID_BOOTSTRAP_REGISTRY)
     @AppletOrdinal(0x0046)
     val appOpsActions =
         flowOptionWithId<PhantomFlow>(ID_APP_OPS_ACTION_REGISTRY, R.string.app_ops_actions)
+
+    /**
+     * Registry option of the bubble configuration registry. It is not offered as an action
+     * group directly; it is only used as the scope registry of the bubble prompt.
+     */
+    @AppletOrdinal(0x0047)
+    val bubbleOptions =
+        flowOptionWithId<PhantomFlow>(ID_BUBBLE_REGISTRY, R.string.bubble_options)
+
+    @AppletOrdinal(0x0048)
+    val overlayActions =
+        flowOptionWithId<PhantomFlow>(ID_OVERLAY_ACTION_REGISTRY, R.string.overlay_actions)
 }

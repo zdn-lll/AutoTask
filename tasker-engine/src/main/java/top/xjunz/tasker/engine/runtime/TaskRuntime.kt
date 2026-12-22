@@ -113,11 +113,11 @@ class TaskRuntime private constructor() {
     var ifSuccessful: Boolean? = null
 
     /**
-     * The current waiting [WaitFor], whose [WaitFor.remind] will be called when new events arrive.
+     * The current event waiter, whose [EventWaiter.remind] will be called when new events arrive.
      *
      * @see onNewEvents
      */
-    var waitingFor: WaitFor? = null
+    var waitingFor: EventWaiter? = null
 
     lateinit var currentApplet: Applet
 

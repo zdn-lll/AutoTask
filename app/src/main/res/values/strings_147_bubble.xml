@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubble_options">气泡配置</string>
+    <string name="overlay_actions">后台弹窗</string>
+    <string name="bubble_text">气泡显示的文字</string>
+    <string name="display_duration">显示时长（秒）</string>
+    <string name="timeout_as_success">超时视为确认</string>
+    <string name="tip_timeout_as_success">如果气泡显示期间内未点击「确认」或「取消」，那么自动关闭时视为点击「确认」</string>
+    <string name="auto_dismiss_when">当事件发生时自动关闭</string>
+    <string name="do_on_bubble_confirmed">气泡被确认后执行</string>
+    <string name="do_on_bubble_cancelled">气泡被取消时执行</string>
+    <string name="wait_for_user_by_bubble">弹出气泡等待用户确认</string>
+    <string name="make_prompt">弹出文本提示</string>
+    <string name="make_real_toast">弹出吐司通知</string>
+    <string name="from_autotask">由自动任务提供</string>
+    <string name="failure_overlay_permission">此规则需要您授予悬浮窗权限</string>
+    <string name="format_show_permission_board">弹出%s的权限控制面板</string>
+</resources>

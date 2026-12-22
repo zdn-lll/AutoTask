@@ -12,6 +12,7 @@ import top.xjunz.tasker.task.applet.option.registry.ApplicationActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.AudioActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.ApplicationCriterionRegistry
 import top.xjunz.tasker.task.applet.option.registry.BootstrapOptionRegistry
+import top.xjunz.tasker.task.applet.option.registry.BubbleRegistry
 import top.xjunz.tasker.task.applet.option.registry.ControlActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.EventCriterionRegistry
 import top.xjunz.tasker.task.applet.option.registry.FileActionRegistry
@@ -20,6 +21,7 @@ import top.xjunz.tasker.task.applet.option.registry.GlobalActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.GlobalCriterionRegistry
 import top.xjunz.tasker.task.applet.option.registry.NetworkCriterionRegistry
 import top.xjunz.tasker.task.applet.option.registry.NotificationActionRegistry
+import top.xjunz.tasker.task.applet.option.registry.OverlayActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.ShellCmdActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.TaskActionRegistry
 import top.xjunz.tasker.task.applet.option.registry.TextActionRegistry
@@ -104,6 +106,12 @@ object AppletOptionFactory : AppletFactory {
     val uiObjectFlowRegistry =
         UiObjectFlowRegistry(BootstrapOptionRegistry.ID_UI_OBJECT_FLOW_REGISTRY)
 
+    val bubbleRegistry =
+        BubbleRegistry(BootstrapOptionRegistry.ID_BUBBLE_REGISTRY)
+
+    private val overlayActionRegistry =
+        OverlayActionRegistry(BootstrapOptionRegistry.ID_OVERLAY_ACTION_REGISTRY)
+
     private val allRegistries = arrayOf(
         /* meta */
         flowRegistry,
@@ -131,6 +139,8 @@ object AppletOptionFactory : AppletFactory {
         appOpsActionRegistry,
         /* control */
         uiObjectFlowRegistry,
+        bubbleRegistry,
+        overlayActionRegistry,
     )
 
     fun requireOption(applet: Applet): AppletOption {
