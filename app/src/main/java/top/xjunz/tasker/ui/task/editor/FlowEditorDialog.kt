@@ -16,6 +16,7 @@ import android.view.ViewGroup.MarginLayoutParams
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.*
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.behavior.HideBottomViewOnScrollBehavior
@@ -48,10 +49,12 @@ import top.xjunz.tasker.task.runtime.LocalTaskManager
 import top.xjunz.tasker.service.currentService
 import top.xjunz.tasker.service.serviceController
 import top.xjunz.tasker.task.inspector.InspectorMode
+import top.xjunz.tasker.task.inspector.overlay.TaskAssistantOverlay
 import top.xjunz.tasker.ui.base.BaseDialogFragment
 import top.xjunz.tasker.ui.common.PreferenceHelpDialog
 import top.xjunz.tasker.ui.common.TextEditorDialog
 import top.xjunz.tasker.ui.main.ColorScheme
+import top.xjunz.tasker.ui.main.EventCenter
 import top.xjunz.tasker.ui.main.EventCenter.doOnEventReceived
 import top.xjunz.tasker.ui.task.selector.AppletSelectorDialog
 import top.xjunz.tasker.ui.task.showcase.TaskCreatorDialog
@@ -540,6 +543,24 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
             observe(mainViewModel.isServiceRunning) { updateTestHeader() }
             observe(mainViewModel.isServiceBinding) { updateTestHeader() }
             observe(mainViewModel.operatingMode) { updateTestHeader() }
+            // 1.4.7 vb/p0：悬浮助手（即时运行）的开始/结束事件驱动测试页 FAB 状态。
+            // 测试页切到后台（悬浮助手盖在桌面上）时 Lifecycle 不活跃，故用 observeForever。
+            val eventObserver = Observer<Pair<String, Any>?> {
+                if (it == null || it.second != vm.task.checksum) return@Observer
+                when (it.first) {
+                    TaskAssistantOverlay.EVENT_INSTANT_RUN_STARTED -> {
+                        vm.isTestRunning = true
+                        updateTestFab()
+                    }
+
+                    TaskAssistantOverlay.EVENT_INSTANT_RUN_END -> {
+                        vm.isTestRunning = false
+                        updateTestFab()
+                    }
+                }
+            }
+            EventCenter.observeForever(eventObserver)
+            vm.addCloseable { EventCenter.removeObserver(eventObserver) }
         }
         if (vm.isSelectingReferent) return
         doOnEventReceived<Pair<String, Applet>>(AppletOption.EVENT_NAVIGATE_REFERENCE) {

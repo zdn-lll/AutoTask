@@ -34,6 +34,12 @@ import top.xjunz.tasker.util.ClickListenerUtil.setNoDoubleClickListener
 class TaskAssistantOverlay(inspector: FloatingInspector) :
     FloatingInspectorOverlay<OverlayTaskAssistantBinding>(inspector) {
 
+    companion object {
+        // 1.4.7 TaskAssistantOverlay.EVENT_INSTANT_RUN_STARTED / EVENT_INSTANT_RUN_END
+        const val EVENT_INSTANT_RUN_STARTED = "xjunz.intent.action.INSTANT_RUN_STARTED"
+        const val EVENT_INSTANT_RUN_END = "xjunz.intent.action.INSTANT_RUN_END"
+    }
+
     private val tasks = mutableListOf<XTask>()
 
     private fun initTasks() {
@@ -78,12 +84,19 @@ class TaskAssistantOverlay(inspector: FloatingInspector) :
         object : ITaskCompletionCallback.Stub() {
             override fun onTaskCompleted(isSuccessful: Boolean) {
                 val runningTask = vm.currentRunningOneshotTask
+                // 1.4.7 lb/l0.g：即时运行结束后发事件（回调在后台线程，需 postValue）
+                val isInstantRun = vm.currentMode.value == InspectorMode.INSTANT_RUN_ASSISTANT
                 vm.currentRunningOneshotTask = null
                 vm.makeToast(
                     R.string.format_task_finished.format(
                         if (isSuccessful) R.string.succeeded.str else R.string.failed.str
                     ), true
                 )
+                if (isInstantRun) {
+                    EventCenter.sendEvent(
+                        EVENT_INSTANT_RUN_END, runningTask?.checksum ?: -1L, true
+                    )
+                }
                 binding.root.post {
                     adapter.notifyItemChanged(tasks.indexOf(runningTask))
                 }
@@ -137,6 +150,10 @@ class TaskAssistantOverlay(inspector: FloatingInspector) :
                     // If not present in task manager, add it first
                     LocalTaskManager.addOneshotTaskIfAbsent(it)
                     vm.currentRunningOneshotTask = it
+                    if (vm.currentMode.value == InspectorMode.INSTANT_RUN_ASSISTANT) {
+                        // 1.4.7 lb/j0.run：即时运行开始，通知规则测试页
+                        EventCenter.sendEvent(EVENT_INSTANT_RUN_STARTED, it.checksum)
+                    }
                     currentService.scheduleOneshotTask(it, taskCompletionCallback)
                     adapter.notifyItemChanged(tasks.indexOf(it))
                 }

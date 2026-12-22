@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import top.xjunz.shared.ktx.casted
 import top.xjunz.tasker.app
 import top.xjunz.tasker.ktx.observeTransient
@@ -83,8 +84,21 @@ object EventCenter {
     /**
      * Send an event to observers.
      */
-    fun sendEvent(eventName: String, value: Any) {
-        EVENT.setValueIfObserved(eventName to value)
+    fun sendEvent(eventName: String, value: Any, post: Boolean = false) {
+        EVENT.setValueIfObserved(eventName to value, post)
+    }
+
+    /**
+     * Observe events without binding to a lifecycle — the observer stays active even when the
+     * host is in background. Remember to remove the observer when it is no longer needed.
+     * The value is nullable: [EVENT] is reset to null once an event has been consumed.
+     */
+    fun observeForever(observer: Observer<Pair<String, Any>?>) {
+        EVENT.observeForever(observer)
+    }
+
+    fun removeObserver(observer: Observer<Pair<String, Any>?>) {
+        EVENT.removeObserver(observer)
     }
 
     private fun routeTo(url: String) {
