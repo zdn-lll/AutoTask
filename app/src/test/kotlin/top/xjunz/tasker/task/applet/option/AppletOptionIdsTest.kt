@@ -54,6 +54,24 @@ class AppletOptionIdsTest {
     }
 
     @Test
+    fun renamed14xOptionIdsMapToCurrentOptions() {
+        val control = BootstrapOptionRegistry.ID_CONTROL_ACTION_REGISTRY
+        val waitUntil = AppletOptionFactory.createAppletById(
+            control shl 16 or ("waitUntil".hashCode() and 0xFFFF), true
+        )
+        assertEquals("waitUntilAction", waitUntil.name)
+        val waitFor = AppletOptionFactory.createAppletById(
+            control shl 16 or ("waitFor".hashCode() and 0xFFFF), true
+        )
+        assertEquals("waitForFlow", waitFor.name)
+        val top = AppletOptionFactory.createAppletById(
+            BootstrapOptionRegistry.ID_UI_OBJECT_CRITERION_REGISTRY shl 16 or
+                    ("f8014top".hashCode() and 0xFFFF), true
+        )
+        assertEquals("top", top.name)
+    }
+
+    @Test
     fun uiObjectRegistryOptionIds() {
         val registry = BootstrapOptionRegistry.ID_UI_OBJECT_ACTION_REGISTRY
         assertOption(registry, 11168, "getParent")
