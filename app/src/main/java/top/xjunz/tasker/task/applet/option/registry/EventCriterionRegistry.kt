@@ -8,6 +8,7 @@ package top.xjunz.tasker.task.applet.option.registry
 import android.content.ComponentName
 import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.runtime.Event
+import top.xjunz.tasker.ktx.array
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.criterion.BluetoothEventFilter
 import top.xjunz.tasker.task.applet.criterion.EventFilter
@@ -153,6 +154,15 @@ class EventCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
                 R.string.change_direction,
                 VariantArgType.INT_BATTERY_CHANGE_DIRECTION
             )
+            .withValuesDescriber { _, values ->
+                val parts = mutableListOf<String>()
+                (values[0] as? Int)?.let { parts.add("$it%") }
+                (values[1] as? Int)?.let { index ->
+                    parts.add(R.array.battery_capacity_change_directions.array.getOrNull(index)?.toString()
+                        ?: index.toString())
+                }
+                if (parts.isEmpty()) null else parts.joinToString(" · ")
+            }
             .withResult<String>(R.string.current_capacity)
 
     @AppletOrdinal(0x0019)
@@ -161,7 +171,13 @@ class EventCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
             .withOptionalValueArgument<Int>(
                 R.string.battery_power_type,
                 VariantArgType.INT_BATTERY_POWER_TYPE
-            )
+            ).withValuesDescriber { _, values ->
+                val index = values[0] as? Int
+                if (index == null) null else {
+                    R.array.battery_power_types.array.getOrNull(index)?.toString()
+                        ?: index.toString()
+                }
+            }
 
     @AppletOrdinal(0x001A)
     val powerDisconnected =
@@ -176,6 +192,15 @@ class EventCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
                 VariantArgType.TEXT_PACKAGE_NAME
             )
             .withOptionalValueArgument<Int>(R.string.package_add_type, VariantArgType.INT_PACKAGE_ADD_TYPE)
+            .withValuesDescriber { _, values ->
+                val parts = mutableListOf<String>()
+                (values[0] as? String)?.let { parts.add(it) }
+                (values[1] as? Int)?.let { index ->
+                    parts.add(R.array.package_add_types.array.getOrNull(index)?.toString()
+                        ?: index.toString())
+                }
+                if (parts.isEmpty()) null else parts.joinToString(" · ")
+            }
             .withResult<ComponentInfoWrapper>(R.string.added_app)
             .withResult<String>(R.string.package_name)
             .withResult<String>(R.string.app_label)
