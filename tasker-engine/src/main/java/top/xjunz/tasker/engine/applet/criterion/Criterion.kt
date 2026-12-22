@@ -64,7 +64,21 @@ abstract class Criterion<T, V> : Applet() {
         throw NotImplementedError("Default value is not defined while value is null!")
     }
 
+    /**
+     * Invoked when the match value is not specified (null).
+     *
+     * 1.4.7 `w9.d.e`: when the match value is null the criterion returns `J()`, which by
+     * default reports a missing value. A criterion may override this to return a localized
+     * failure result instead; returning null falls back to [getDefaultMatchValue].
+     */
+    open fun onMatchValueNull(runtime: TaskRuntime): AppletResult? {
+        return null
+    }
+
     final override suspend fun apply(runtime: TaskRuntime): AppletResult {
+        if (values.values.firstOrNull() == null) {
+            onMatchValueNull(runtime)?.let { return it }
+        }
         val value = getMatchValue(runtime)
         val target = getMatchTarget(runtime)
         val raw = matchTarget(target, value)

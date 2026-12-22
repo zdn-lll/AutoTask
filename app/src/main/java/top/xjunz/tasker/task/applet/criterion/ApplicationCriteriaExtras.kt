@@ -6,12 +6,15 @@ package top.xjunz.tasker.task.applet.criterion
 
 import android.app.ActivityManager
 import android.content.ComponentName
+import top.xjunz.tasker.R
 import top.xjunz.tasker.bridge.ActivityManagerBridge
 import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.base.AppletResult
+import top.xjunz.tasker.engine.applet.criterion.Criterion
 import top.xjunz.tasker.engine.runtime.ComponentInfo
 import top.xjunz.tasker.engine.runtime.TaskRuntime
+import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.service.currentService
 import top.xjunz.tasker.service.uiAutomation
 import top.xjunz.tasker.task.applet.flow.ref.ComponentInfoWrapper
@@ -105,6 +108,22 @@ class DurationCriterion(private val byActivity: Boolean) : Applet() {
         if (lower != null) matched = matched && duration >= lower
         if (upper != null) matched = matched && duration <= upper
         return AppletResult.emptyResult(if (isInverted) !matched else matched)
+    }
+}
+
+/**
+ * Matches whether the target application is in the specified package list (1.4.7 `na/j`).
+ * When the package list is not specified, 1.4.7 returns the localized failure
+ * `failure_app_list_not_defined` ("未指定应用程序名单").
+ */
+class AppCollectionCriterion : Criterion<ComponentInfoWrapper, List<String>>() {
+
+    override fun matchTarget(target: ComponentInfoWrapper, value: List<String>): AppletResult {
+        return AppletResult.resultOf(target.packageName) { value.contains(it) }
+    }
+
+    override fun onMatchValueNull(runtime: TaskRuntime): AppletResult {
+        return AppletResult.failed(R.string.failure_app_list_not_defined.str)
     }
 }
 

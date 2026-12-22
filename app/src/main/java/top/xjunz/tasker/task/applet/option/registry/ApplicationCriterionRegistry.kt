@@ -20,6 +20,7 @@ import top.xjunz.tasker.ktx.foreColored
 import top.xjunz.tasker.ktx.formatSpans
 import top.xjunz.tasker.service.uiAutomatorBridge
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
+import top.xjunz.tasker.task.applet.criterion.AppCollectionCriterion
 import top.xjunz.tasker.task.applet.criterion.DurationCriterion
 import top.xjunz.tasker.task.applet.criterion.RunningStateCriterion
 import top.xjunz.tasker.task.applet.criterion.SpecificActivityCriterion
@@ -65,9 +66,7 @@ class ApplicationCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
 
     @AppletOrdinal(0x00_01)
     val appCollection = invertibleApplicationOption(R.string.in_app_collection) {
-        collectionCriterion<ComponentInfoWrapper, String> {
-            it.packageName
-        }
+        AppCollectionCriterion()
     }.withValueArgument<String>(R.string.app_collection, VariantArgType.TEXT_PACKAGE_NAME, true)
         .withSingleValueDescriber<Collection<String>> { value ->
             if (value.size == 1) {
