@@ -207,17 +207,21 @@ class FlowItemViewBinder(private val vm: FlowEditorViewModel) {
             }
             if (vm.isInTrackMode && gvm.currentSnapshot != null) {
                 val snapshot = gvm.currentSnapshot!!
-                if (snapshot.succeededApplets.contains(applet)) {
+                val succeeded = snapshot.succeededApplets.contains(applet)
+                val failure = snapshot.failedApplets[applet]
+                if (succeeded && failure != null) {
+                    // 1.4.0: also show applets that both succeeded and failed (executed repeatedly)
+                    tvTitle.setDrawableStart(R.drawable.round_playlist_add_check_circle_24)
+                } else if (succeeded) {
                     tvTitle.setDrawableStart(R.drawable.ic_check_circle_24px)
-                } else if (snapshot.failedApplets.containsKey(applet)) {
+                } else if (failure != null) {
                     tvTitle.setDrawableStart(R.drawable.ic_cancel_24px)
-                    val failure = snapshot.failedApplets[applet]
-                    if (failure?.actual != null) {
+                    if (failure.actual != null) {
                         tvComment.isVisible = true
                         tvComment.isEnabled = true
                         tvComment.text = R.string.format_failure_value.format(failure.actual)
                             .quoted(ColorScheme.colorTertiaryContainer)
-                    } else if (failure?.exception != null) {
+                    } else if (failure.exception != null) {
                         tvComment.isVisible = true
                         tvComment.isEnabled = true
                         tvComment.text = R.string.format_failure_exception.format(failure.exception)

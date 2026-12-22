@@ -95,6 +95,20 @@
                 app:layout_constraintHorizontal_bias="0.5"
                 app:layout_constraintStart_toEndOf="@+id/tv_legend_skipped"
                 app:layout_constraintTop_toTopOf="@+id/tv_legend_skipped" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tv_legend_repetitive"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:drawableStart="@drawable/round_playlist_add_check_circle_24"
+                android:drawablePadding="8dp"
+                android:text="@string/repetitive"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toStartOf="@+id/tv_legend_skipped"
+                app:layout_constraintTop_toBottomOf="@+id/tv_legend_skipped" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <LinearLayout

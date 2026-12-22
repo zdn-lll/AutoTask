@@ -66,12 +66,10 @@ open class Flow(private val elements: MutableList<Applet> = ArrayList()) : Apple
                 }
             }
             runtime.isSuccessful = result.isSuccessful
-            // For repetitive applets, they may be executed multiple times and we cannot
-            // tell which result is the more important one, so just ignore the result.
-            if (!isRepetitive || result.isSuccessful) {
-                runtime.registerResult(applet, result)
-                runtime.observer?.onAppletTerminated(applet, runtime)
-            }
+            // 1.4.0: record the result of applets executed repeatedly as well, so the run
+            // history can show whether they only succeeded, only failed, or both.
+            runtime.registerResult(applet, result)
+            runtime.observer?.onAppletTerminated(applet, runtime)
             applet.onPostApply(runtime)
             result.recycle()
         }
