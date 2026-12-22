@@ -101,7 +101,7 @@ class FileActionRegistry(id: Int) : AppletOptionRegistry(id) {
         R.string.max_iteration_depth,
         VariantArgType.INT_QUANTITY
     ).withResult<IterateDirectoryAction>(R.string.loop)
-        .withResult<String>(R.string.current_file_path)
+        .withResult<String>(R.string.current_file_path, VariantArgType.TEXT_FILE_PATH)
         .withValuesDescriber { applet, values ->
             val path = values[0] as? String
             if (path == null) {
