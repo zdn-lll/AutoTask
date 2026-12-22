@@ -11,6 +11,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import top.xjunz.tasker.R
 import top.xjunz.tasker.ktx.show
 import top.xjunz.tasker.ktx.str
+import top.xjunz.tasker.ui.common.OfficialAccountDialog
 import top.xjunz.tasker.ui.common.PreferenceHelpDialog
 import top.xjunz.tasker.ui.demo.DragToMoveDemo
 import top.xjunz.tasker.ui.demo.LongClickToSelectDemo
@@ -26,13 +27,15 @@ import top.xjunz.tasker.ui.demo.SwipeToRemoveDemo
 object RuleTutorialDialog {
 
     fun show(context: Context, fm: FragmentManager) {
+        // 1.4.7 vb/r1.d：Rule, Execution, Condition, Select, Remove, Move, More
         val titles = arrayOf(
             R.string.tutorial_title_rule,
-            R.string.tutorial_title_condition,
             R.string.tutorial_title_execution,
+            R.string.tutorial_title_condition,
+            R.string.tutorial_title_select,
             R.string.tutorial_title_remove,
             R.string.tutorial_title_move,
-            R.string.tutorial_title_select,
+            R.string.tutorial_title_more,
         )
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.tutorial)
@@ -40,27 +43,30 @@ object RuleTutorialDialog {
                 when (which) {
                     0 -> showText(context, R.string.tutorial_title_rule, R.string.rationale_rule)
                     1 -> showText(
-                        context, R.string.tutorial_title_condition, R.string.rationale_condition
-                    )
-
-                    2 -> showText(
                         context, R.string.tutorial_title_execution, R.string.rationale_execution
                     )
 
+                    2 -> showText(
+                        context, R.string.tutorial_title_condition, R.string.rationale_condition
+                    )
+
                     3 -> PreferenceHelpDialog()
+                        .init(R.string.tutorial_title_select, R.string.tip_long_click_to_select) {}
+                        .setDemonstration { LongClickToSelectDemo(it) }
+                        .show(fm)
+
+                    4 -> PreferenceHelpDialog()
                         .init(R.string.tutorial_title_remove, R.string.tip_swipe_to_remove) {}
                         .setDemonstration { SwipeToRemoveDemo(it) }
                         .show(fm)
 
-                    4 -> PreferenceHelpDialog()
+                    5 -> PreferenceHelpDialog()
                         .init(R.string.tutorial_title_move, R.string.tip_drag_to_move) {}
                         .setDemonstration { DragToMoveDemo(it) }
                         .show(fm)
 
-                    else -> PreferenceHelpDialog()
-                        .init(R.string.tutorial_title_select, R.string.tip_long_click_to_select) {}
-                        .setDemonstration { LongClickToSelectDemo(it) }
-                        .show(fm)
+                    // 1.4.7 vb/m1：获取更多教程和资源 → 公众号二维码弹窗 rb/i1
+                    else -> OfficialAccountDialog().show(fm)
                 }
             }
             .show()
