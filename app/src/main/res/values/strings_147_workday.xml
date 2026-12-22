@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="statutory_workday">当前日期是法定工作日</string>
+    <string name="not_statutory_workday">当前日期不是法定工作日</string>
+</resources>

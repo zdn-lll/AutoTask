@@ -8,13 +8,16 @@ import androidx.annotation.StringRes
 import top.xjunz.shared.utils.illegalArgument
 import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.base.Applet
+import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.engine.applet.criterion.collectionCriterion
 import top.xjunz.tasker.engine.applet.criterion.equalCriterion
+import top.xjunz.tasker.engine.applet.criterion.propertyCriterion
 import top.xjunz.tasker.ktx.array
 import top.xjunz.tasker.ktx.format
 import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.criterion.NumberRangeCriterion.Companion.numberRangeCriterion
+import top.xjunz.tasker.task.applet.util.WorkdayDataStore
 import top.xjunz.tasker.task.applet.util.IntValueUtil
 import top.xjunz.tasker.task.applet.value.VariantArgType
 import top.xjunz.tasker.util.formatTime
@@ -187,4 +190,11 @@ class TimeCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
         .withSingleValueDescriber<Collection<Int?>> {
             makeTimeRangeDesc(it, R.string.format_second)
         }
+
+    @AppletOrdinal(0x000A)
+    val isStatutoryWorkday = invertibleAppletOption(R.string.statutory_workday) {
+        propertyCriterion<Calendar> { calendar ->
+            WorkdayDataStore.isStatutoryWorkday(ContextBridge.getContext(), calendar)
+        }
+    }
 }
