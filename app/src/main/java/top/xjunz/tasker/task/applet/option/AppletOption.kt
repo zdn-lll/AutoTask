@@ -208,6 +208,8 @@ class AppletOption(
 
     var expectSingleValue = false
 
+    private var validator: ((Applet) -> Pair<Int, Int>?)? = null
+
     private val invertedTitleResource: Int by lazy {
         @SuppressLint("DiscouragedApi")
         when (invertedTitleRes) {
@@ -363,6 +365,19 @@ class AppletOption(
         return this
     }
 
+    /**
+     * Attach a validator which is invoked when the user completes editing the arguments.
+     *
+     * @return null if the arguments are valid, or a pair of the invalid argument index (to shake
+     * its editor) and the string resource of the error message.
+     */
+    fun withValidator(block: (Applet) -> Pair<Int, Int>?): AppletOption {
+        validator = block
+        return this
+    }
+
+    fun validate(applet: Applet): Pair<Int, Int>? = validator?.invoke(applet)
+
     private fun composeTitle(applet: Applet?, isInverted: Boolean): CharSequence {
         val res = if (isInverted) invertedTitleResource else titleResource
         if (applet == null) {
@@ -434,6 +449,8 @@ class AppletOption(
         variantValueType: Int = VariantArgType.NONE,
         isRef: Boolean? = null,
         isCollection: Boolean = false,
+        defaultValue: Any? = null,
+        isOptional: Boolean = false,
     ): AppletOption {
         return withArgument(
             name,
@@ -442,7 +459,9 @@ class AppletOption(
             null,
             variantValueType,
             isRef,
-            isCollection
+            isCollection,
+            defaultValue,
+            isOptional
         )
     }
 
@@ -453,7 +472,9 @@ class AppletOption(
         refType: Class<*>?,
         variantValueType: Int,
         isRef: Boolean?,
-        isCollection: Boolean
+        isCollection: Boolean,
+        defaultValue: Any? = null,
+        isOptional: Boolean = false
     ): AppletOption {
         if (arguments == Collections.EMPTY_LIST) arguments = mutableListOf()
         (arguments as MutableList<ArgumentDescriptor>).add(
@@ -464,7 +485,9 @@ class AppletOption(
                 refType,
                 variantValueType,
                 isRef,
-                isCollection
+                isCollection,
+                defaultValue,
+                isOptional
             )
         )
         return this
@@ -473,14 +496,78 @@ class AppletOption(
     inline fun <reified V> withValueArgument(
         @StringRes name: Int,
         variantValueType: Int = VariantArgType.NONE,
-        isCollection: Boolean = false
+        isCollection: Boolean = false,
+        defaultValue: Any? = null
     ): AppletOption {
         return withUnaryArgument<V>(
             name,
             substitution = -1,
             variantValueType,
             isRef = false,
-            isCollection
+            isCollection,
+            defaultValue
+        )
+    }
+
+    /**
+     * Adds an optional value argument. A missing optional argument stays absent from
+     * [Applet.values]; the owning applet must interpret absence itself.
+     */
+    inline fun <reified V> withOptionalValueArgument(
+        @StringRes name: Int,
+        variantValueType: Int = VariantArgType.NONE,
+        isCollection: Boolean = false,
+        defaultValue: Any? = null
+    ): AppletOption {
+        return withUnaryArgument<V>(
+            name,
+            substitution = -1,
+            variantValueType,
+            isRef = false,
+            isCollection,
+            defaultValue,
+            isOptional = true
+        )
+    }
+
+    /**
+     * Adds an optional reference-only argument.
+     */
+    inline fun <reified Ref> withOptionalRefArgument(
+        @StringRes name: Int,
+        @StringRes substitution: Int = -1,
+        variantValueType: Int = VariantArgType.NONE,
+        isCollection: Boolean = false
+    ): AppletOption {
+        return withUnaryArgument<Ref>(
+            name,
+            substitution,
+            variantValueType,
+            isRef = true,
+            isCollection,
+            isOptional = true
+        )
+    }
+
+    /**
+     * Adds an optional argument which may be supplied either by value or by reference.
+     */
+    inline fun <reified Ref, reified V> withOptionalBinaryArgument(
+        @StringRes name: Int,
+        @StringRes substitution: Int = -1,
+        variantValueType: Int = VariantArgType.NONE,
+        isCollection: Boolean = false,
+    ): AppletOption {
+        return withArgument(
+            name,
+            substitution,
+            V::class.java,
+            Ref::class.java,
+            variantValueType,
+            null,
+            isCollection,
+            null,
+            true
         )
     }
 

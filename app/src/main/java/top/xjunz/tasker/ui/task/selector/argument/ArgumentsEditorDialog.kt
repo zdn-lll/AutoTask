@@ -59,6 +59,7 @@ import top.xjunz.tasker.ui.task.editor.VibrationPatternEditorDialog
 import top.xjunz.tasker.ui.task.inspector.FloatingInspectorDialog
 import top.xjunz.tasker.ui.task.showcase.TaskCreatorDialog
 import top.xjunz.tasker.util.ClickListenerUtil.setNoDoubleClickListener
+import top.xjunz.tasker.util.formatMinSecMills
 import java.util.Collections
 
 /**
@@ -82,6 +83,7 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
 
         fun checkForUnspecifiedArgument(): Int {
             option.arguments.forEachIndexed { which, arg ->
+                if (arg.isOptional) return@forEachIndexed
                 val isValueSet = applet.values[which] != null
                 if (arg.isValueOnly && !isValueSet) {
                     return which
@@ -154,7 +156,8 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
 
             VariantArgType.INT_INTERVAL -> {
                 TimeIntervalEditorDialog().init(
-                    arg.name, (value ?: applet.defaultValue) as Int
+                    arg.name,
+                    (value ?: arg.defaultValue ?: applet.defaultValue) as? Int ?: 0
                 ) {
                     updateValue(it)
                 }.show(fragmentManager)
@@ -283,6 +286,34 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                     .setDirection((applet as BoundsCriterion<*>).direction)
                     .show(fragmentManager)
 
+
+            VariantArgType.INT_BATTERY_CHANGE_DIRECTION ->
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(value?.let { listOf(it as Int) })
+                    .init(title, R.array.battery_capacity_change_directions) {
+                        updateValue(it.single())
+                    }.show(fragmentManager)
+
+            VariantArgType.INT_BATTERY_POWER_TYPE ->
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(value?.let { listOf(it as Int) })
+                    .init(title, R.array.battery_power_types) {
+                        updateValue(it.single())
+                    }.show(fragmentManager)
+
+            VariantArgType.INT_PACKAGE_ADD_TYPE ->
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(value?.let { listOf(it as Int) })
+                    .init(title, R.array.package_add_types) {
+                        updateValue(it.single())
+                    }.show(fragmentManager)
+
+            VariantArgType.INT_TIME_GRANULARITY ->
+                EnumSelectorDialog().setSingleSelectionMode()
+                    .setInitialSelections(value?.let { listOf(it as Int) })
+                    .init(title, R.array.time_change_granularity) {
+                        updateValue(it.single())
+                    }.show(fragmentManager)
 
             VariantArgType.TEXT_PACKAGE_NAME -> {
                 val singleSelection = !arg.isCollection
@@ -425,7 +456,16 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
                 // Not reference only and the value is available
                 // TODO: More elegant way to show description of multi-arg applets
                 binding.etValue.setText(
-                    if (applet.argumentTypes.size == 1) option.describe(applet) else value.toString()
+                    if (applet.argumentTypes.size == 1) {
+                        option.describe(applet)
+                    } else {
+                        when (arg.variantValueType) {
+                            VariantArgType.INT_INTERVAL -> formatMinSecMills(value as Number)
+                                .ifEmpty { "0" + R.string.millisecond.str }
+
+                            else -> value.toString()
+                        }
+                    }
                 )
                 binding.etValue.setDrawableStart(R.drawable.ic_text_fields_24px)
             } else {
@@ -477,6 +517,12 @@ class ArgumentsEditorDialog : BaseDialogFragment<DialogArgumentsEditorBinding>()
         binding.btnComplete.setNoDoubleClickListener {
             val illegal = vm.checkForUnspecifiedArgument()
             if (illegal == -1) {
+                val invalid = option.validate(applet)
+                if (invalid != null) {
+                    binding.rvArgument.findViewHolderForAdapterPosition(invalid.first)?.itemView?.shake()
+                    toast(invalid.second)
+                    return@setNoDoubleClickListener
+                }
                 vm.doOnCompletion()
                 pvm.clearStaticErrorIfNeeded(vm.applet, StaticError.PROMPT_RESET_REFERENCE)
                 gvm.referenceEditor.getReferenceChangedApplets().forEach {

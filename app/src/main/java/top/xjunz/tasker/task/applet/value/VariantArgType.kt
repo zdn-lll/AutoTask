@@ -67,6 +67,20 @@ object VariantArgType {
 
     const val TEXT_VIBRATION_PATTERN = 7 shl 16 or Applet.ARG_TYPE_TEXT
 
+    const val TEXT_WIFI_SSID = 8 shl 16 or Applet.ARG_TYPE_TEXT
+
+    /** Indexes into `R.array.battery_capacity_change_directions`: 0 increase, 1 decrease. */
+    const val INT_BATTERY_CHANGE_DIRECTION = 13 shl 16 or Applet.ARG_TYPE_INT
+
+    /** Indexes into `R.array.battery_power_types`: AC/USB/wireless/dock. */
+    const val INT_BATTERY_POWER_TYPE = 14 shl 16 or Applet.ARG_TYPE_INT
+
+    /** Indexes into `R.array.package_add_types`: 0 new install, 1 replacement. */
+    const val INT_PACKAGE_ADD_TYPE = 15 shl 16 or Applet.ARG_TYPE_INT
+
+    /** Indexes into `R.array.time_change_granularity`: second/minute/hour. */
+    const val INT_TIME_GRANULARITY = 16 shl 16 or Applet.ARG_TYPE_INT
+
     fun shouldIgnoreVariantTypeWhenMatching(type: Int): Boolean {
         return type == NONE || type and MASK_IGNORE_VARIANT_TYPE_WHEN_MATCHING != 0
     }

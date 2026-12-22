@@ -7,15 +7,18 @@ package top.xjunz.tasker.task.applet.option.registry
 import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.action.Break
 import top.xjunz.tasker.engine.applet.action.Continue
+import top.xjunz.tasker.engine.applet.action.RandomSuspension
 import top.xjunz.tasker.engine.applet.action.Repeat
 import top.xjunz.tasker.engine.applet.action.Suspension
 import top.xjunz.tasker.engine.applet.action.emptyArgOptimisticAction
 import top.xjunz.tasker.engine.applet.base.If
 import top.xjunz.tasker.engine.applet.base.WaitFor
 import top.xjunz.tasker.engine.applet.base.WaitUntil
+import top.xjunz.tasker.engine.applet.util.RandomDelay
 import top.xjunz.tasker.ktx.foreColored
 import top.xjunz.tasker.ktx.formatSpans
 import top.xjunz.tasker.ktx.str
+import top.xjunz.tasker.ktx.text
 import top.xjunz.tasker.task.applet.action.PauseFor
 import top.xjunz.tasker.task.applet.action.PauseUntilTomorrow
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
@@ -62,6 +65,54 @@ class ControlActionRegistry(id: Int) : AppletOptionRegistry(id) {
         }.descAsTitle()
 
     @AppletOrdinal(0x00_04)
+    val randomSuspension = appletOption(R.string.random_delay) {
+        RandomSuspension()
+    }.withValueArgument<Int>(
+        R.string.random_delay_min,
+        VariantArgType.INT_INTERVAL,
+        defaultValue = RandomDelay.DEFAULT_MIN_MILLIS
+    )
+        .withValueArgument<Int>(
+            R.string.random_delay_max,
+            VariantArgType.INT_INTERVAL,
+            defaultValue = RandomDelay.DEFAULT_MAX_MILLIS
+        )
+        .withValueArgument<Int>(
+            R.string.random_delay_precision,
+            VariantArgType.INT_INTERVAL,
+            defaultValue = RandomDelay.DEFAULT_PRECISION_MILLIS
+        )
+        .withHelperText(R.string.tip_random_delay)
+        .withValidator { applet ->
+            val min = applet.values[0] as? Int
+            val max = applet.values[1] as? Int
+            val precision = applet.values[2] as? Int
+            when {
+                min != null && max != null && max < min ->
+                    1 to R.string.error_random_delay_range
+
+                precision != null && precision <= 0 ->
+                    2 to R.string.error_random_delay_precision
+
+                else -> null
+            }
+        }
+        .withValuesDescriber { applet, values ->
+            val min = values[0] as? Int
+            val max = values[1] as? Int
+            val precision = values[2] as? Int
+            if (min == null || max == null || precision == null) {
+                R.string.random_delay.text
+            } else {
+                R.string.format_random_delay.formatSpans(
+                    formatMinSecMills(min).foreColored().clickToEdit(applet),
+                    formatMinSecMills(max).foreColored().clickToEdit(applet),
+                    formatMinSecMills(precision).foreColored().clickToEdit(applet)
+                )
+            }
+        }.descAsTitle()
+
+    @AppletOrdinal(0x00_05)
     val repeatFlow = appletOption(R.string.loop) {
         Repeat()
     }.descAsTitle()
@@ -73,12 +124,12 @@ class ControlActionRegistry(id: Int) : AppletOptionRegistry(id) {
             R.string.format_repeat.formatSpans(t.toString().foreColored().clickToEdit(applet))
         }
 
-    @AppletOrdinal(0x00_05)
+    @AppletOrdinal(0x00_06)
     val breakAction = appletOption(R.string.break_current_loop) {
         Break()
     }
 
-    @AppletOrdinal(0x00_06)
+    @AppletOrdinal(0x00_07)
     val continueAction = appletOption(R.string.continue_current_loop) {
         Continue()
     }.withTitleModifier(R.string.tip_continue_loop)

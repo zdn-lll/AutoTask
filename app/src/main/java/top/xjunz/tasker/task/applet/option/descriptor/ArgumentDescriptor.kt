@@ -20,7 +20,16 @@ class ArgumentDescriptor(
     val referenceType: Class<*>?,
     variantValueType: Int,
     private val isReference: Boolean?,
-    isCollection: Boolean
+    isCollection: Boolean,
+    /**
+     * The default value offered by the argument editor when the argument is not specified.
+     */
+    val defaultValue: Any? = null,
+    /**
+     * Whether this argument may be left unspecified. Optional arguments are skipped by the
+     * argument editor's completeness check; applets must tolerate a missing argument.
+     */
+    val isOptional: Boolean = false
 ) : ValueDescriptor(nameRes, valueType, variantValueType, isCollection) {
 
     val substitution: CharSequence get() = if (substitutionRes == -1) name else substitutionRes.text
