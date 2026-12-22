@@ -63,6 +63,9 @@ class FloatingInspectorDialog : BaseBottomSheetDialog<DialogFloatingInspectorBin
         /** 1.4.7: instant-run assistant 要运行的临时任务 */
         var instantRunTask: XTask? = null
 
+        /** 1.3.0: 悬浮助手会话标识（发起方对话框持有同一对象） */
+        var sessionToken: Any? = null
+
         var doOnSucceeded: Runnable? = null
 
         fun enableA11yServiceRemoteExecCmd() {
@@ -113,7 +116,9 @@ class FloatingInspectorDialog : BaseBottomSheetDialog<DialogFloatingInspectorBin
         } else {
             toast(R.string.tip_floating_inspector_enabled)
         }
-        a11yAutomatorService.showFloatingInspector(viewModel.mode, viewModel.instantRunTask)
+        a11yAutomatorService.showFloatingInspector(
+            viewModel.mode, viewModel.instantRunTask, viewModel.sessionToken
+        )
         if (viewModel.mode == InspectorMode.COMPONENT) {
             a11yAutomatorService.startListeningComponentChanges()
         }
@@ -144,6 +149,13 @@ class FloatingInspectorDialog : BaseBottomSheetDialog<DialogFloatingInspectorBin
 
     fun setMode(mode: InspectorMode) = doWhenCreated {
         viewModel.mode = mode
+    }
+
+    /**
+     * 1.3.0：悬浮助手会话标识（与发起方对话框共享同一个 token 对象）。
+     */
+    fun setSessionToken(token: Any?) = doWhenCreated {
+        viewModel.sessionToken = token
     }
 
     /**

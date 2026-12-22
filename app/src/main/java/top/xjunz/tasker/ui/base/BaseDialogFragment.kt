@@ -24,6 +24,7 @@ import top.xjunz.tasker.ktx.createMaterialShapeDrawable
 import top.xjunz.tasker.ktx.dpFloat
 import top.xjunz.tasker.ktx.shake
 import top.xjunz.tasker.ktx.toast
+import top.xjunz.tasker.service.A11yAutomatorService
 import top.xjunz.tasker.ui.main.MainViewModel
 import top.xjunz.tasker.util.ReflectionUtil.superClassFirstParameterizedType
 
@@ -116,6 +117,25 @@ open class BaseDialogFragment<T : ViewBinding> : AppCompatDialogFragment(),
         mixin.doOnDismissOrCancel()
         super.onCancel(dialog)
         onBackPressed()
+    }
+
+    private var assistantSessionToken: Any? = null
+
+    /**
+     * 1.3.0：发起一次悬浮助手会话。返回的 token 由本对话框持有，
+     * 对话框关闭时若悬浮助手仍属于该会话（token 一致）则自动关闭悬浮助手。
+     */
+    protected fun newAssistantSessionToken(): Any {
+        val token = Any()
+        assistantSessionToken = token
+        return token
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        val token = assistantSessionToken ?: return
+        assistantSessionToken = null
+        A11yAutomatorService.get()?.endInspectorSession(token)
     }
 
     protected fun toastAndShake(any: Any?) {

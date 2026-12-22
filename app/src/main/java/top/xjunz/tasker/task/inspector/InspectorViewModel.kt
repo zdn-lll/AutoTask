@@ -74,6 +74,12 @@ class InspectorViewModel {
      */
     val instantRunTask = MutableLiveData<XTask>()
 
+    /**
+     * 1.3.0：悬浮助手会话（session）标识 —— 由发起悬浮助手的对话框生成并持有，
+     * 会话结束时（该对话框关闭）用它比对是否仍是自己的会话，是则自动关闭悬浮助手。
+     */
+    var sessionToken: Any? = null
+
     var windowWidth: Int = -1
 
     var windowHeight: Int = -1

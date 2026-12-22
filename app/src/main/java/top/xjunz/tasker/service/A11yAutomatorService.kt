@@ -189,7 +189,7 @@ class A11yAutomatorService : AccessibilityService(), AutomatorService, IUiAutoma
         prepareWorkerMode(Preferences.enableWakeLock)
     }
 
-    fun showFloatingInspector(mode: InspectorMode, task: XTask? = null) {
+    fun showFloatingInspector(mode: InspectorMode, task: XTask? = null, sessionToken: Any? = null) {
         if (isInspectorShown) {
             if (inspector.mode != mode) {
                 // Collapse first to dodge complex conditions
@@ -208,7 +208,21 @@ class A11yAutomatorService : AccessibilityService(), AutomatorService, IUiAutoma
             inspector = FloatingInspector(this, inspectorViewModel)
             inspector.show()
         }
+        // 1.3.0：记录本次会话标识（1.4.7 kb/c 的会话 UUID）
+        inspectorViewModel.sessionToken = sessionToken
         performGlobalAction(GLOBAL_ACTION_HOME)
+    }
+
+    /**
+     * 1.3.0：悬浮助手会在会话结束时被关闭。
+     * 只有当前悬浮助手仍属于该会话（sessionToken 一致）时才关闭，避免误关别人打开的悬浮助手。
+     * 对齐 1.4.7 `A11yAutomatorService.t0()`（`kb/c.a()` 移除悬浮窗 + 清理回调 + 按状态 disableSelf）。
+     */
+    fun endInspectorSession(token: Any?) {
+        if (token == null || !isInspectorShown) return
+        if (inspectorViewModel.sessionToken !== token) return
+        inspectorViewModel.sessionToken = null
+        destroyFloatingInspector()
     }
 
     override fun suppressResidentTaskScheduler(suppress: Boolean) {

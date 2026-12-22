@@ -217,7 +217,7 @@ class AppletSelectorDialog : BaseDialogFragment<DialogAppletSelectorBinding>() {
             dismiss()
         }
         binding.cvHeader.setNoDoubleClickListener { v ->
-            FloatingInspectorDialog().setMode(v.tag.casted()).show(parentFragmentManager)
+            FloatingInspectorDialog().setMode(v.tag.casted()).setSessionToken(newAssistantSessionToken()).show(parentFragmentManager)
         }
         binding.shoppingCart.rvBottom.adapter = bottomAdapter
         observeLiveData()
@@ -247,6 +247,7 @@ class AppletSelectorDialog : BaseDialogFragment<DialogAppletSelectorBinding>() {
 
             TaskCreatorDialog.QUICK_TASK_CREATOR_AUTO_CLICK -> {
                 FloatingInspectorDialog().setMode(InspectorMode.UI_OBJECT)
+                    .setSessionToken(newAssistantSessionToken())
                     .show(childFragmentManager)
                 toast(R.string.tip_select_ui_object_from_screen)
             }

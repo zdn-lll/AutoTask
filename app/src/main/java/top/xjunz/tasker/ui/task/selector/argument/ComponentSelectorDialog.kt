@@ -217,7 +217,7 @@ class ComponentSelectorDialog : BaseDialogFragment<DialogComponentSelectorBindin
             }
         }
         binding.fabInspector.setNoDoubleClickListener {
-            FloatingInspectorDialog().setMode(InspectorMode.COMPONENT).show(childFragmentManager)
+            FloatingInspectorDialog().setMode(InspectorMode.COMPONENT).setSessionToken(newAssistantSessionToken()).show(childFragmentManager)
         }
         binding.fabInput.setNoDoubleClickListener {
             val isPackage = viewModel.mode == MODE_PACKAGE

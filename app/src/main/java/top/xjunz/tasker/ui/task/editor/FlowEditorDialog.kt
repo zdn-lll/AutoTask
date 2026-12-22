@@ -201,6 +201,7 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                 LocalTaskManager.addOneshotTaskIfAbsent(task)
                 FloatingInspectorDialog().setMode(InspectorMode.INSTANT_RUN_ASSISTANT)
                     .setInstantRunTask(task)
+                    .setSessionToken(newAssistantSessionToken())
                     .show(childFragmentManager)
                 true
             }

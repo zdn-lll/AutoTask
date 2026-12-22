@@ -140,7 +140,7 @@ class XYEditorDialog : BaseDialogFragment<DialogCoordinateEditorBinding>() {
             }
         }
         binding.cvContainer.setNoDoubleClickListener {
-            FloatingInspectorDialog().setMode(InspectorMode.COORDS).show(childFragmentManager)
+            FloatingInspectorDialog().setMode(InspectorMode.COORDS).setSessionToken(newAssistantSessionToken()).show(childFragmentManager)
         }
     }
 }

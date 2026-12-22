@@ -206,7 +206,7 @@ class TextEditorDialog : BaseDialogFragment<DialogTextEditorBinding>() {
             binding.tvTip.text =
                 R.string.format_enable_floating_inspector.formatAsHtml(pickMode.label)
             binding.cvContainer.setNoDoubleClickListener {
-                FloatingInspectorDialog().setMode(pickMode).show(childFragmentManager)
+                FloatingInspectorDialog().setMode(pickMode).setSessionToken(newAssistantSessionToken()).show(childFragmentManager)
             }
         }
         doOnEventRoutedWithValue<ComponentInfoWrapper>(FloatingInspector.EVENT_COMPONENT_SELECTED) {
