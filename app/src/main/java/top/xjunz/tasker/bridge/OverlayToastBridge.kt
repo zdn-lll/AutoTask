@@ -111,7 +111,14 @@ class OverlayToastBridge(looper: Looper) {
             .setInterpolator(FastOutSlowInInterpolator())
         transition.doOnEnd(onEnd)
         if (!::textView.isInitialized) {
-            windowManager.addView(container, baseLayoutParams)
+            // 1.4.3: an addView failure (e.g. the a11y overlay is not permitted) used to crash
+            // the whole process; 1.4.7 r9.l.g() catches it and only logs it.
+            try {
+                windowManager.addView(container, baseLayoutParams)
+            } catch (t: Throwable) {
+                t.logcatStackTrace()
+                return
+            }
             container.doOnPreDraw {
                 TransitionManager.beginDelayedTransition(container, transition)
                 textView.isVisible = true
@@ -172,7 +179,12 @@ class OverlayToastBridge(looper: Looper) {
     fun drawAccessibilityBounds(node: AccessibilityNodeInfo) {
         if (!::textView.isInitialized) {
             handler.post {
-                windowManager.addView(container, baseLayoutParams)
+                try {
+                    windowManager.addView(container, baseLayoutParams)
+                } catch (t: Throwable) {
+                    t.logcatStackTrace()
+                    return@post
+                }
                 postDrawAccessibilityBounds(node)
             }
         } else {
