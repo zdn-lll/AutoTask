@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ 1.4.7: the referent chips are inflated lazily via a ViewStub in item_flow_item.
+  -->
+<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:clipChildren="false">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/cg_refs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        app:singleLine="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_referent_1"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            app:checkedIconTint="?colorPrimary"
+            app:chipIcon="@drawable/ic_baseline_link_24"
+            tools:text="@tools:sample/lorem" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_referent_2"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            app:checkedIconTint="?colorPrimary"
+            app:chipIcon="@drawable/ic_baseline_link_24"
+            tools:text="包名" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_referent_3"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            app:checkedIconTint="?colorPrimary"
+            app:chipIcon="@drawable/ic_baseline_link_24"
+            tools:text="包名" />
+    </com.google.android.material.chip.ChipGroup>
+
+</HorizontalScrollView>

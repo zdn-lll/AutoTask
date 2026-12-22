@@ -5,6 +5,8 @@
 package top.xjunz.tasker.ui.task.editor
 
 import android.annotation.SuppressLint
+import android.view.View
+import android.view.ViewGroup
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -153,16 +155,19 @@ class FlowItemViewBinder(private val vm: FlowEditorViewModel) {
                 val refs = if (!ahead) emptyList() else option.matchReferents(vm.referentDescriptor)
                 if (applet.isContainer && depth == 3) {
                     root.isEnabled = ahead && vm.hasCandidateReferents(applet as Flow)
-                    containerReferents.isVisible = false
+                    findReferentContainer()?.isVisible = false
                 } else {
                     root.isEnabled = refs.isNotEmpty()
-                    containerReferents.isVisible = refs.isNotEmpty()
+                    if (refs.isNotEmpty()) {
+                        // 1.4.7: the chips live in a ViewStub and are inflated on demand.
+                        obtainReferentContainer()?.isVisible = true
+                    } else {
+                        findReferentContainer()?.isVisible = false
+                    }
                 }
                 tvTitle.isEnabled = root.isEnabled
                 if (refs.isNotEmpty()) {
-                    chipReferent1.isVisible = false
-                    chipReferent2.isVisible = false
-                    chipReferent3.isVisible = false
+                    resetReferentChips()
                     refs.forEachIndexed { index, ref ->
                         val which = option.results.indexOf(ref)
                         val referent = applet.referents[which]
@@ -170,7 +175,7 @@ class FlowItemViewBinder(private val vm: FlowEditorViewModel) {
                     }
                 }
             } else {
-                containerReferents.isVisible = false
+                findReferentContainer()?.isVisible = false
             }
 
             if (!applet.isEnabledInHierarchy) title = title?.strikeThrough()
@@ -248,13 +253,36 @@ class FlowItemViewBinder(private val vm: FlowEditorViewModel) {
         return p?.isRepetitive == true
     }
 
+    /**
+     * 1.4.7: the referent chips are inflated lazily via a ViewStub. Returns the inflated
+     * container (a ViewGroup) if it has already been inflated, or null otherwise.
+     */
+    private fun ItemFlowItemBinding.findReferentContainer(): ViewGroup? {
+        return root.findViewById<View>(R.id.container_referents) as? ViewGroup
+    }
+
+    private fun ItemFlowItemBinding.obtainReferentContainer(): ViewGroup? {
+        findReferentContainer()?.let { return it }
+        val stub = containerReferents.viewStub ?: return null
+        runCatching { stub.inflate() }
+        return findReferentContainer()
+    }
+
+    private fun ItemFlowItemBinding.resetReferentChips() {
+        val container = findReferentContainer() ?: return
+        container.findViewById<View>(R.id.chip_referent_1)?.isVisible = false
+        container.findViewById<View>(R.id.chip_referent_2)?.isVisible = false
+        container.findViewById<View>(R.id.chip_referent_3)?.isVisible = false
+    }
+
     private fun ItemFlowItemBinding.getReferenceChip(index: Int): Chip {
-        return when (index) {
-            0 -> chipReferent1
-            1 -> chipReferent2
-            2 -> chipReferent3
+        val id = when (index) {
+            0 -> R.id.chip_referent_1
+            1 -> R.id.chip_referent_2
+            2 -> R.id.chip_referent_3
             else -> illegalArgument("chip index", index)
         }
+        return root.findViewById<Chip>(id) ?: illegalArgument("chip index", index)
     }
 
     private fun toggleSelectReference(applet: Applet, index: Int) {

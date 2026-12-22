@@ -174,58 +174,17 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:icon="@drawable/ic_baseline_switch_24" />
 
-        <HorizontalScrollView
+        <!-- 1.4.7: inflate the referent chips lazily (ViewStub) -->
+        <ViewStub
             android:id="@+id/container_referents"
+            android:layout="@layout/stub_referent_chips"
+            android:inflatedId="@+id/container_referents"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:clipChildren="false"
-            android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@+id/tv_desc"
             app:layout_constraintEnd_toStartOf="@+id/ib_action"
             app:layout_constraintStart_toStartOf="@+id/tv_title"
-            app:layout_constraintTop_toBottomOf="@+id/tv_title"
-            tools:visibility="visible">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/cg_refs"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                app:singleLine="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_referent_1"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    app:checkedIconTint="?colorPrimary"
-                    app:chipIcon="@drawable/ic_baseline_link_24"
-                    tools:text="@tools:sample/lorem" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_referent_2"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    app:checkedIconTint="?colorPrimary"
-                    app:chipIcon="@drawable/ic_baseline_link_24"
-                    tools:text="包名" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_referent_3"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    app:checkedIconTint="?colorPrimary"
-                    app:chipIcon="@drawable/ic_baseline_link_24"
-                    tools:text="包名" />
-            </com.google.android.material.chip.ChipGroup>
-
-        </HorizontalScrollView>
+            app:layout_constraintTop_toBottomOf="@+id/tv_title" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
