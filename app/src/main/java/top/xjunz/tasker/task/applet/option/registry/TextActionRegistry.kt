@@ -9,7 +9,6 @@ import top.xjunz.tasker.bridge.ClipboardManagerBridge
 import top.xjunz.tasker.engine.applet.action.createProcessor
 import top.xjunz.tasker.engine.applet.action.optimisticVarRefAction
 import top.xjunz.tasker.engine.applet.action.simpleSingleNonNullArgAction
-import top.xjunz.tasker.ktx.firstGroupValue
 import top.xjunz.tasker.ktx.foreColored
 import top.xjunz.tasker.ktx.formatSpans
 import top.xjunz.tasker.service.currentService
@@ -40,10 +39,21 @@ class TextActionRegistry(id: Int) : AppletOptionRegistry(id) {
         createProcessor { args, _ ->
             val src = args[0] as? String
             val regex = args[1] as? String
-            if (regex == null) null else src?.firstGroupValue(regex)
+            if (regex == null || src == null) {
+                null
+            } else {
+                // Group 0 or absent means the whole match (AutoTask 1.4.4).
+                val group = args.getOrNull(2) as? Int ?: 0
+                Regex(regex).find(src)?.groupValues?.getOrNull(group)
+            }
         }
     }.withRefArgument<String>(R.string.text)
         .withValueArgument<String>(R.string.regex)
+        .withOptionalValueArgument<Int>(
+            R.string.which_group_value,
+            VariantArgType.INT_QUANTITY,
+            defaultValue = 0
+        )
         .withResult<String>(R.string.extracted_text)
         .withHelperText(R.string.help_extract_text)
         .hasCompositeTitle()

@@ -5,4 +5,5 @@
     <string name="format_service_started">服务正在以%s模式运行</string>
     <string name="format_service_not_started">服务未启动（%s）</string>
     <string name="connection_criteria">连接状态</string>
+    <string name="which_group_value">要提取的捕获组序号</string>
 </resources>

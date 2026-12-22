@@ -224,7 +224,7 @@
     <string name="prompt_merge_applets">确定要合并所选规则吗？</string>
     <string name="format_perform_long_click">长按%s</string>
     <string name="format_perform_click">点击%s</string>
-    <string name="help_extract_text">使用包含捕获组的正则表达式来提取文字，只有第一个捕获组的文字会被提取。</string>
+    <string name="help_extract_text">使用正则表达式来提取文字，可包含捕获组。如果指定捕获组为0或者缺省，则代表提取满足这个正则表达式的字符串本身。</string>
     <string name="execute_rule_set">执行规则组</string>
     <string name="confirm_reference">确认引用</string>
     <string name="do_not_show_next_time">我已知晓，下次不再提示</string>
