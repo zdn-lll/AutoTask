@@ -76,6 +76,7 @@
     <string name="ready_to_auto_start">准备启动服务</string>
     <string name="wait_for_a11y_service">等待辅助功能服务启动…</string>
     <string name="start_manually">手动启动</string>
+    <string name="remote_service_crashed">服务意外终止…</string>
     <string name="tutorial">教程</string>
     <string name="tutorial_title_rule">什么是规则？</string>
     <string name="tutorial_title_condition">什么是条件？</string>

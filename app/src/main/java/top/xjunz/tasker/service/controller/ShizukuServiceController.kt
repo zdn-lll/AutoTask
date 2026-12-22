@@ -15,6 +15,7 @@ import kotlinx.coroutines.delay
 import rikka.shizuku.Shizuku
 import top.xjunz.shared.utils.runtimeException
 import top.xjunz.tasker.premium.PremiumMixin
+import top.xjunz.tasker.service.RemoteServiceStatusNotifier
 import top.xjunz.tasker.service.isPremium
 import top.xjunz.tasker.util.ShizukuUtil
 import java.util.concurrent.CancellationException
@@ -39,12 +40,18 @@ abstract class ShizukuServiceController<S : Any> : ServiceController<S>() {
 
     private var bindingJob: Job? = null
 
+    private var isStopping = false
+
     protected var serviceInterface: IInterface? = null
 
     private val deathRecipient: IBinder.DeathRecipient by lazy {
         IBinder.DeathRecipient {
             Log.w(tag, "The remote service is dead!")
             serviceInterface?.asBinder()?.unlinkToDeath(deathRecipient, 0)
+            if (!isStopping) {
+                // 1.3.3: Shizuku 模式下后台服务意外终止 → 状态栏通知
+                RemoteServiceStatusNotifier.notifyCrashed("The remote service is dead!")
+            }
             listener?.onServiceDisconnected()
         }
     }
@@ -58,6 +65,7 @@ abstract class ShizukuServiceController<S : Any> : ServiceController<S>() {
                     runtimeException("Got an invalid binder!")
                 } else {
                     ibinder.linkToDeath(deathRecipient, 0)
+                    isStopping = false
                     asInterface(ibinder).also {
                         serviceInterface = it
                         onServiceConnected(it)
@@ -101,6 +109,7 @@ abstract class ShizukuServiceController<S : Any> : ServiceController<S>() {
     }
 
     override fun stopService() {
+        isStopping = true
         Shizuku.unbindUserService(
             userServiceStandaloneProcessArgs, userServiceConnection, true
         )
@@ -116,6 +125,7 @@ abstract class ShizukuServiceController<S : Any> : ServiceController<S>() {
     }
 
     override fun unbindService() {
+        isStopping = true
         removeStateListener()
         serviceInterface?.asBinder()?.unlinkToDeath(deathRecipient, 0)
         Shizuku.unbindUserService(userServiceStandaloneProcessArgs, userServiceConnection, false)
