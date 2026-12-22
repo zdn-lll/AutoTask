@@ -4,6 +4,7 @@
     <string name="switch_mode">切换模式</string>
     <string name="format_service_started">服务正在以%s模式运行</string>
     <string name="format_service_not_started">服务未启动（%s）</string>
+    <string name="format_service_connecting">正在启动服务（%s）</string>
     <string name="connection_criteria">连接状态</string>
     <string name="search_rules">搜索规则（支持拼音缩写）</string>
     <string name="copy">复制</string>

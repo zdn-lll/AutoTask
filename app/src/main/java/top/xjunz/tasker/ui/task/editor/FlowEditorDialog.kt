@@ -55,6 +55,7 @@ import top.xjunz.tasker.ui.main.EventCenter.doOnEventReceived
 import top.xjunz.tasker.ui.task.selector.AppletSelectorDialog
 import top.xjunz.tasker.ui.task.showcase.TaskCreatorDialog
 import top.xjunz.tasker.ui.task.inspector.FloatingInspectorDialog
+import top.xjunz.tasker.ui.service.ServiceStarterDialog
 import top.xjunz.tasker.util.ClickListenerUtil.setNoDoubleClickListener
 import top.xjunz.tasker.util.formatMinSecMills
 import top.xjunz.tasker.util.formatTime
@@ -199,6 +200,21 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                     .show(childFragmentManager)
                 true
             }
+            // 1.4.7: 测试页显示服务状态与「切换模式」
+            showHeader()
+            binding.tvHeaderTitle.isVisible = false
+            binding.tvHeaderDesc.setTextColor(ColorScheme.textColorPrimary)
+            binding.ibHeaderAction.setText(R.string.switch_mode)
+            binding.ibHeaderAction.setIcon(null)
+            binding.ibHeaderAction.setNoDoubleClickListener {
+                // 同主页面 tvSwitchMode（1.4.7 ea/p.l）
+                val wasRunning = mainViewModel.isServiceRunning.isTrue
+                mainViewModel.switchOperatingMode()
+                if (!wasRunning) {
+                    ServiceStarterDialog().show(childFragmentManager)
+                }
+            }
+            updateTestHeader()
             updateTestFab()
         }
         if (vm.flow is RootFlow) {
@@ -495,6 +511,11 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                 vm.onAppletChanged.value = it
             }
         }
+        if (vm.isInTestMode) {
+            observe(mainViewModel.isServiceRunning) { updateTestHeader() }
+            observe(mainViewModel.isServiceBinding) { updateTestHeader() }
+            observe(mainViewModel.operatingMode) { updateTestHeader() }
+        }
         if (vm.isSelectingReferent) return
         doOnEventReceived<Pair<String, Applet>>(AppletOption.EVENT_NAVIGATE_REFERENCE) {
             val applet = it.second
@@ -597,6 +618,22 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
      */
     fun setTestMode() = doWhenCreated {
         vm.isInTestMode = true
+    }
+
+    /**
+     * 1.4.7 `vb/p0.A`: 测试页头部显示服务状态（运行中 / 正在启动 / 未启动）。
+     */
+    private fun updateTestHeader() {
+        val modeName = mainViewModel.operatingMode.value?.name ?: ""
+        binding.tvHeaderDesc.text = when {
+            mainViewModel.isServiceRunning.isTrue ->
+                R.string.format_service_started.str.format(modeName)
+
+            mainViewModel.isServiceBinding.isTrue ->
+                R.string.format_service_connecting.str.format(modeName)
+
+            else -> R.string.format_service_not_started.str.format(modeName)
+        }
     }
 
     private fun updateTestFab() {
