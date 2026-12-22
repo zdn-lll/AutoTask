@@ -71,12 +71,17 @@ abstract class TaskManager<TaskIdentifier, TaskCarrier> {
     }
 
     open fun updateTask(previousChecksum: Long, updated: TaskCarrier) {
+        val newTask = asTask(updated)
+        // 1.4.6: 修改已启用的常驻任务后，应立即停掉旧运行时并清空旧快照（1.4.7 ba.c.g）。
+        // 任务被原地编辑后 checksum 已经变成新值，按旧 checksum 查不到，因此再按对象身份兜底。
         val task = tasks.find {
             it.checksum == previousChecksum
+        } ?: tasks.find {
+            it === newTask
         }
         if (task != null) {
             task.halt(true)
-            Collections.replaceAll(tasks, task, asTask(updated))
+            Collections.replaceAll(tasks, task, newTask)
             task.snapshots.clear()
         }
     }
