@@ -68,6 +68,13 @@ object ActivityManagerBridge {
     }
 
     /**
+     * Returns the top activity of the first recent task, if the caller can observe it.
+     */
+    fun getTopActivity(): ComponentName? {
+        return getRunningTasks(1).firstOrNull()?.topActivity
+    }
+
+    /**
      * Brings an existing task to the front. This uses a hidden framework method and is therefore
      * only expected to succeed in the privileged (Shizuku) process.
      */

@@ -6,6 +6,7 @@ package top.xjunz.tasker.task.applet.criterion
 
 import android.app.ActivityManager
 import android.content.ComponentName
+import top.xjunz.tasker.bridge.ActivityManagerBridge
 import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.base.AppletResult
@@ -31,9 +32,14 @@ class TopComponentCriterion(private val matchActivity: Boolean) : Applet() {
 
     override suspend fun apply(runtime: TaskRuntime): AppletResult {
         val expected = values[0] as? Collection<*> ?: return AppletResult.EMPTY_FAILURE
-        val current = runCatching { currentService.getCurrentComponentInfo() }.getOrNull()
-            ?: return AppletResult.emptyResult(isInverted)
-        val target = if (matchActivity) current.activityName else current.packageName
+        val topActivity = ActivityManagerBridge.getTopActivity()
+        val target = if (topActivity != null) {
+            if (matchActivity) topActivity.className else topActivity.packageName
+        } else {
+            val current = runCatching { currentService.getCurrentComponentInfo() }.getOrNull()
+            if (current == null) return AppletResult.emptyResult(isInverted)
+            if (matchActivity) current.activityName else current.packageName
+        }
         val matched = target != null && expected.contains(target)
         return AppletResult.emptyResult(if (isInverted) !matched else matched)
     }
