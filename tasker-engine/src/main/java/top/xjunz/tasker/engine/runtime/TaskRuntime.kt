@@ -183,14 +183,13 @@ class TaskRuntime private constructor() {
         }
     }
 
+    /**
+     * Returns the value of the reference argument at [which], or null if this applet has no such
+     * reference. Criteria whose target is not from arguments (e.g. whether the device is
+     * charging) rely on this being nullable.
+     */
     fun getReferenceArgument(applet: Applet, which: Int): Any? {
-        check(applet.references.containsKey(which)) {
-            "Argument $which is not referring to anything!"
-        }
-        val name = applet.references[which]
-        checkNotNull(name) {
-            "Argument $which is referring a null referent name!"
-        }
+        val name = applet.references[which] ?: return null
         return getReferentByName(name)
     }
 
