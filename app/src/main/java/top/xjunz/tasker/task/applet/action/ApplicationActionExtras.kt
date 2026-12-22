@@ -7,6 +7,7 @@ package top.xjunz.tasker.task.applet.action
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import top.xjunz.tasker.R
 import top.xjunz.tasker.bridge.ActivityManagerBridge
 import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.bridge.PackageManagerBridge
@@ -14,6 +15,7 @@ import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.runtime.ComponentInfo
 import top.xjunz.tasker.engine.runtime.TaskRuntime
+import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.task.applet.flow.ref.ComponentInfoWrapper
 
 private fun packageNameOf(arg: Any?): String? {
@@ -84,7 +86,8 @@ class SwitchToPreviousAppAction : Applet() {
     override suspend fun apply(runtime: TaskRuntime): AppletResult {
         val times = (values[0] as? Int ?: 1).coerceAtLeast(1)
         val tasks = ActivityManagerBridge.getRunningTasks(times + 1)
-        val task = tasks.getOrNull(times) ?: return AppletResult.EMPTY_FAILURE
+        val task = tasks.getOrNull(times)
+            ?: return AppletResult.failed(R.string.failure_app_not_found.str)
         if (ActivityManagerBridge.moveTaskToFront(taskIdOf(task))) {
             return AppletResult.EMPTY_SUCCESS
         }
