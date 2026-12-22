@@ -16,4 +16,11 @@ object ClipboardManagerBridge {
         ContextBridge.getContext().getSystemService(ClipboardManager::class.java)
             .setPrimaryClip(ClipData.newPlainText(null, text))
     }
+
+    fun getPrimaryClipText(): String? {
+        val clip = ContextBridge.getContext()
+            .getSystemService(ClipboardManager::class.java).primaryClip
+        if (clip == null || clip.itemCount == 0) return null
+        return clip.getItemAt(0).text?.toString()
+    }
 }

@@ -66,4 +66,14 @@ class TextCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
         .withValueArgument<String>(R.string.regex)
         .hasCompositeTitle()
 
+    @AppletOrdinal(0x0005)
+    val containsMatches = invertibleAppletOption(R.string.format_contains_matches_regex) {
+        textCriterion { s, s2 ->
+            Regex(s2).containsMatchIn(s)
+        }
+    }.withRefArgument<String>(R.string.text, R.string.empty)
+        .withValueArgument<String>(R.string.regex)
+        .withHelperText(R.string.tip_partly_matches)
+        .hasCompositeTitle()
+
 }

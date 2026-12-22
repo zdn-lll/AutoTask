@@ -4,8 +4,11 @@
 
 package top.xjunz.tasker.task.applet.option.registry
 
+import android.app.KeyguardManager
+import android.os.PowerManager
 import top.xjunz.tasker.R
 import top.xjunz.tasker.bridge.BatteryManagerBridge
+import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.bridge.DisplayManagerBridge
 import top.xjunz.tasker.engine.applet.criterion.booleanCriterion
 import top.xjunz.tasker.ktx.format
@@ -51,6 +54,22 @@ class GlobalCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
             "$first%"
         } else {
             R.string.format_percent_range.format(first, last)
+        }
+    }
+
+    @AppletOrdinal(0x0012)
+    val isKeyguardLocked = invertibleAppletOption(R.string.is_keyguard_locked) {
+        booleanCriterion {
+            ContextBridge.getContext().getSystemService(KeyguardManager::class.java)
+                .isKeyguardLocked
+        }
+    }
+
+    @AppletOrdinal(0x0013)
+    val isInteractive = invertibleAppletOption(R.string.is_screen_on) {
+        booleanCriterion {
+            ContextBridge.getContext().getSystemService(PowerManager::class.java)
+                .isInteractive
         }
     }
 

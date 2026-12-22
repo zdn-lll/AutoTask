@@ -71,4 +71,11 @@ class TextActionRegistry(id: Int) : AppletOptionRegistry(id) {
             }.toTypedArray()
             t?.formatSpans(*bolds)
         }
+
+    @AppletOrdinal(0x0004)
+    val getTextFromClipboard = appletOption(R.string.get_text_from_clipboard) {
+        createProcessor<String> { _, _ ->
+            ClipboardManagerBridge.getPrimaryClipText()
+        }
+    }.withResult<String>(R.string.clipboard_text)
 }
