@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 import top.xjunz.shared.trace.logcatStackTrace
 import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.base.Flow
+import top.xjunz.tasker.engine.dto.AppletChecksum.calculateChecksum
+import top.xjunz.tasker.engine.dto.toDTO
 import top.xjunz.tasker.engine.task.XTask
 import top.xjunz.tasker.ktx.format
 import top.xjunz.tasker.ktx.invokeOnError
@@ -82,6 +84,10 @@ class TaskShowcaseViewModel : ViewModel() {
             val succeeded = mutableListOf<XTask>()
             // 1.4.4: 允许导入规则、标题和描述都相同的任务（不再按 contains 去重）。
             tasks.forEach {
+                // Recalculate the checksum against the serialized DTO, because a DTO round-trip
+                // (e.g. a ControlFlow's default relation) can change the bytes; otherwise the
+                // persisted file fails verifyChecksum() on the next launch.
+                it.metadata.checksum = it.toDTO().calculateChecksum()
                 TaskStorage.persistTask(it)
                 TaskStorage.addTask(it)
                 onNewTaskAdded.value = it
