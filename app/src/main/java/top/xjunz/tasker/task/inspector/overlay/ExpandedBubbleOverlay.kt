@@ -49,7 +49,7 @@ class ExpandedBubbleOverlay(inspector: FloatingInspector) :
                     InspectorMode.COMPONENT -> vm.onComponentSelected.value = true
                     InspectorMode.COORDS -> vm.onCoordinateSelected.value = true
                     InspectorMode.GESTURE_RECORDER -> vm.showGestures.value = true
-                    InspectorMode.TASK_ASSISTANT -> {
+                    InspectorMode.TASK_ASSISTANT, InspectorMode.INSTANT_RUN_ASSISTANT -> {
                         /* no-op */
                     }
                 }
@@ -132,7 +132,8 @@ class ExpandedBubbleOverlay(inspector: FloatingInspector) :
                     }
                     InspectorMode.COORDS -> ibGamePad.isVisible = true
                     InspectorMode.GESTURE_RECORDER -> ibRecordAction.isVisible = true
-                    InspectorMode.TASK_ASSISTANT -> cvToolbar.isVisible = false
+                    InspectorMode.TASK_ASSISTANT, InspectorMode.INSTANT_RUN_ASSISTANT ->
+                        cvToolbar.isVisible = false
                 }
             }
             ibRecordAction.setNoDoubleClickListener {

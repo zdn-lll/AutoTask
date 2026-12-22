@@ -69,6 +69,11 @@ class InspectorViewModel {
 
     val requestLaunchOneshotTask = MutableLiveData<XTask>()
 
+    /**
+     * 1.4.7: 测试规则页长按「运行」后交给悬浮助手运行的临时任务。
+     */
+    val instantRunTask = MutableLiveData<XTask>()
+
     var windowWidth: Int = -1
 
     var windowHeight: Int = -1

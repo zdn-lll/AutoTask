@@ -17,7 +17,8 @@ enum class InspectorMode(@StringRes labelRes: Int) {
     UI_OBJECT_INDEXES(R.string.ui_object_indexes),
     UI_OBJECT_RELATIVES(R.string.ui_object_relatives),
     COORDS(R.string.coords), GESTURE_RECORDER(R.string.record_gesture),
-    TASK_ASSISTANT(R.string.task_assistant);
+    TASK_ASSISTANT(R.string.task_assistant),
+    INSTANT_RUN_ASSISTANT(R.string.task_assistant);
 
     val label: String = labelRes.str
 }

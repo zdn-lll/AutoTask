@@ -28,6 +28,7 @@ import top.xjunz.tasker.BuildConfig
 import top.xjunz.tasker.R
 import top.xjunz.tasker.app
 import top.xjunz.tasker.databinding.DialogFloatingInspectorBinding
+import top.xjunz.tasker.engine.task.XTask
 import top.xjunz.tasker.ktx.*
 import top.xjunz.tasker.service.A11yAutomatorService
 import top.xjunz.tasker.service.a11yAutomatorService
@@ -58,6 +59,9 @@ class FloatingInspectorDialog : BaseBottomSheetDialog<DialogFloatingInspectorBin
         val onError = MutableLiveData<Throwable>()
 
         var mode = InspectorMode.COMPONENT
+
+        /** 1.4.7: instant-run assistant 要运行的临时任务 */
+        var instantRunTask: XTask? = null
 
         var doOnSucceeded: Runnable? = null
 
@@ -109,7 +113,7 @@ class FloatingInspectorDialog : BaseBottomSheetDialog<DialogFloatingInspectorBin
         } else {
             toast(R.string.tip_floating_inspector_enabled)
         }
-        a11yAutomatorService.showFloatingInspector(viewModel.mode)
+        a11yAutomatorService.showFloatingInspector(viewModel.mode, viewModel.instantRunTask)
         if (viewModel.mode == InspectorMode.COMPONENT) {
             a11yAutomatorService.startListeningComponentChanges()
         }
@@ -140,6 +144,13 @@ class FloatingInspectorDialog : BaseBottomSheetDialog<DialogFloatingInspectorBin
 
     fun setMode(mode: InspectorMode) = doWhenCreated {
         viewModel.mode = mode
+    }
+
+    /**
+     * 1.4.7: 测试规则长按运行 —— 把临时任务交给悬浮助手（INSTANT_RUN_ASSISTANT）。
+     */
+    fun setInstantRunTask(task: XTask) = doWhenCreated {
+        viewModel.instantRunTask = task
     }
 
     private fun <T> launchIntentSafely(launcher: ActivityResultLauncher<T>, param: T) =

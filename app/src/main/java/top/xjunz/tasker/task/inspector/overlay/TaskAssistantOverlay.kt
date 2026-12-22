@@ -38,7 +38,12 @@ class TaskAssistantOverlay(inspector: FloatingInspector) :
 
     private fun initTasks() {
         tasks.clear()
-        tasks.addAll(TaskStorage.getOneshotTasks())
+        if (vm.currentMode.value == InspectorMode.INSTANT_RUN_ASSISTANT) {
+            // 1.4.7: 测试规则 —— 悬浮助手里只显示临时任务
+            vm.instantRunTask.value?.let { tasks.add(it) }
+        } else {
+            tasks.addAll(TaskStorage.getOneshotTasks())
+        }
     }
 
     override fun modifyLayoutParams(base: WindowManager.LayoutParams) {
@@ -109,8 +114,13 @@ class TaskAssistantOverlay(inspector: FloatingInspector) :
 
     private fun observeLivedata() {
         inspector.observeMultiple(vm.currentMode, vm.isCollapsed) {
-            rootView.isVisible = vm.currentMode eq InspectorMode.TASK_ASSISTANT
+            rootView.isVisible = (vm.currentMode eq InspectorMode.TASK_ASSISTANT ||
+                    vm.currentMode eq InspectorMode.INSTANT_RUN_ASSISTANT)
                     && vm.isCollapsed.isNotTrue
+        }
+        inspector.observe(vm.instantRunTask) {
+            initTasks()
+            adapter.notifyDataSetChanged()
         }
         inspector.observe(vm.isCollapsed) {
             if (!it) {

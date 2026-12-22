@@ -114,7 +114,9 @@ class InspectorViewOverlay(inspector: FloatingInspector) :
                         } else {
                             rootView.isVisible = false
                         }
-                    } else if (vm.currentMode eq InspectorMode.TASK_ASSISTANT) {
+                    } else if (vm.currentMode eq InspectorMode.TASK_ASSISTANT ||
+                        vm.currentMode eq InspectorMode.INSTANT_RUN_ASSISTANT
+                    ) {
                         rootView.isVisible = false
                     } else if (vm.currentMode eq InspectorMode.UI_OBJECT ||
                         vm.currentMode eq InspectorMode.UI_OBJECT_INDEXES ||

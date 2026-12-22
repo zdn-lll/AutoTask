@@ -189,16 +189,22 @@ class A11yAutomatorService : AccessibilityService(), AutomatorService, IUiAutoma
         prepareWorkerMode(Preferences.enableWakeLock)
     }
 
-    fun showFloatingInspector(mode: InspectorMode) {
+    fun showFloatingInspector(mode: InspectorMode, task: XTask? = null) {
         if (isInspectorShown) {
             if (inspector.mode != mode) {
                 // Collapse first to dodge complex conditions
                 inspectorViewModel.isCollapsed.value = true
                 inspectorViewModel.currentMode.value = mode
             }
+            if (task != null) {
+                inspectorViewModel.instantRunTask.value = task
+            }
         } else {
             inspectorViewModel = InspectorViewModel()
             inspectorViewModel.currentMode.value = mode
+            if (task != null) {
+                inspectorViewModel.instantRunTask.value = task
+            }
             inspector = FloatingInspector(this, inspectorViewModel)
             inspector.show()
         }

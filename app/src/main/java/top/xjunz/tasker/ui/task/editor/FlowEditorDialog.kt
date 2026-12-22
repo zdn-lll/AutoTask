@@ -46,6 +46,7 @@ import top.xjunz.tasker.task.runtime.ITaskCompletionCallback
 import top.xjunz.tasker.task.runtime.LocalTaskManager
 import top.xjunz.tasker.service.currentService
 import top.xjunz.tasker.service.serviceController
+import top.xjunz.tasker.task.inspector.InspectorMode
 import top.xjunz.tasker.ui.base.BaseDialogFragment
 import top.xjunz.tasker.ui.common.PreferenceHelpDialog
 import top.xjunz.tasker.ui.common.TextEditorDialog
@@ -53,6 +54,7 @@ import top.xjunz.tasker.ui.main.ColorScheme
 import top.xjunz.tasker.ui.main.EventCenter.doOnEventReceived
 import top.xjunz.tasker.ui.task.selector.AppletSelectorDialog
 import top.xjunz.tasker.ui.task.showcase.TaskCreatorDialog
+import top.xjunz.tasker.ui.task.inspector.FloatingInspectorDialog
 import top.xjunz.tasker.util.ClickListenerUtil.setNoDoubleClickListener
 import top.xjunz.tasker.util.formatMinSecMills
 import top.xjunz.tasker.util.formatTime
@@ -185,6 +187,18 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
             // 1.4.0 测试规则：不显示确认按钮，FAB 变为「运行」
             binding.ibCheck.isVisible = false
             binding.fabAction.setNoDoubleClickListener { onTestFabClicked() }
+            // 1.4.7: 长按「运行」交给悬浮助手运行
+            binding.fabAction.setOnLongClickListener {
+                if (vm.isTestRunning) return@setOnLongClickListener true
+                val task = vm.task
+                task.flow = vm.flow as RootFlow
+                task.metadata.checksum = vm.calculateChecksum()
+                LocalTaskManager.addOneshotTaskIfAbsent(task)
+                FloatingInspectorDialog().setMode(InspectorMode.INSTANT_RUN_ASSISTANT)
+                    .setInstantRunTask(task)
+                    .show(childFragmentManager)
+                true
+            }
             updateTestFab()
         }
         if (vm.flow is RootFlow) {
