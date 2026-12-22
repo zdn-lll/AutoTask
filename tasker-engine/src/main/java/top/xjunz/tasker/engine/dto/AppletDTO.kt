@@ -12,6 +12,7 @@ import top.xjunz.shared.ktx.readBool
 import top.xjunz.shared.ktx.readMap
 import top.xjunz.shared.ktx.writeBool
 import top.xjunz.tasker.engine.applet.base.Applet
+import top.xjunz.tasker.engine.applet.base.ControlFlow
 import top.xjunz.tasker.engine.applet.base.Flow
 import top.xjunz.tasker.engine.applet.factory.AppletFactory
 import top.xjunz.tasker.engine.dto.AppletArgumentSerializer.deserializeArgumentsPreVersionCode16
@@ -135,7 +136,7 @@ class AppletDTO(
 
     fun toAppletPreVersionCode16(factory: AppletFactory): Applet {
         val prototype = factory.createAppletById(id, false)
-        prototype.relation = relation
+        if (prototype !is ControlFlow) prototype.relation = relation
         prototype.isEnabled = isEnabled
         prototype.isInverted = isInverted
         prototype.referents = referents ?: emptyMap()
@@ -152,7 +153,11 @@ class AppletDTO(
 
     fun toApplet(factory: AppletFactory, compatMode: Boolean): Applet {
         val prototype = factory.createAppletById(id, compatMode)
-        prototype.relation = relation
+        // 1.4.7 DTOs may omit "r" for control flows (their relation field is a plain int and is
+        // not enforced). Our ControlFlow relation setter only accepts the relation required by
+        // the flow type (e.g. REL_ANYWAY or REL_OR), so keep the prototype's own relation
+        // instead of applying the stored value.
+        if (prototype !is ControlFlow) prototype.relation = relation
         prototype.isEnabled = isEnabled
         prototype.isInverted = isInverted
         prototype.referents = referents ?: emptyMap()
