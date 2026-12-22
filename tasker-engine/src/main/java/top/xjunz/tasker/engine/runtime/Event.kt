@@ -142,7 +142,7 @@ class Event private constructor(
     private fun extrasHashcode(): Int {
         var hash = 0
         extras.forEach { key, value ->
-            hash += 31 * hash + key + value.hashCode()
+            hash += 31 * hash + key + (value?.hashCode() ?: 0)
         }
         return hash
     }
