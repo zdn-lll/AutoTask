@@ -5,13 +5,9 @@
 package top.xjunz.tasker.task.applet.option.registry
 
 import android.content.ComponentName
-import android.content.Intent
-import android.net.Uri
 import top.xjunz.tasker.R
 import top.xjunz.tasker.bridge.ActivityManagerBridge
-import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.bridge.PackageManagerBridge
-import top.xjunz.tasker.engine.applet.action.doubleArgsAction
 import top.xjunz.tasker.engine.applet.action.simpleSingleArgAction
 import top.xjunz.tasker.engine.applet.action.simpleSingleNonNullArgAction
 import top.xjunz.tasker.isPrivilegedProcess
@@ -19,6 +15,8 @@ import top.xjunz.tasker.service.ensurePremium
 import top.xjunz.tasker.task.applet.action.LaunchAppAction
 import top.xjunz.tasker.task.applet.action.MoveAppToFrontAction
 import top.xjunz.tasker.task.applet.action.SwitchToPreviousAppAction
+import top.xjunz.tasker.task.applet.action.ViewUriAction
+import top.xjunz.tasker.task.applet.action.ViewUriViaPackageAction
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
 import top.xjunz.tasker.task.applet.flow.ref.ComponentInfoWrapper
 import top.xjunz.tasker.task.applet.value.VariantArgType
@@ -78,33 +76,12 @@ class ApplicationActionRegistry(id: Int) : AppletOptionRegistry(id) {
 
     @AppletOrdinal(0x0003)
     val viewUri = appletOption(R.string.view_uri) {
-        simpleSingleNonNullArgAction<String> {
-            val intent = Intent(Intent.ACTION_VIEW)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            intent.data = Uri.parse(it)
-            ContextBridge.getContext().startActivity(intent)
-            true
-        }
+        ViewUriAction()
     }.withValueArgument<String>(R.string.uri)
 
     @AppletOrdinal(0x0004)
     val viewUriViaPackage = appletOption(R.string.view_uri_via_package) {
-        doubleArgsAction<Any?, String> { arg0, uri, _ ->
-            val pkg = when (arg0) {
-                is String -> arg0
-                is ComponentInfoWrapper -> arg0.packageName
-                else -> null
-            }
-            checkNotNull(pkg) {
-                "Arg [package name] is null"
-            }
-            val intent = Intent(Intent.ACTION_VIEW)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            intent.setPackage(pkg)
-            intent.data = Uri.parse(uri)
-            ContextBridge.getContext().startActivity(intent)
-            true
-        }
+        ViewUriViaPackageAction()
     }.withBinaryArgument<ComponentInfoWrapper, String>(
         R.string.specified_app, variantValueType = VariantArgType.TEXT_PACKAGE_NAME
     ).withValueArgument<String>(R.string.uri)

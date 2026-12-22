@@ -4,8 +4,11 @@
 
 package top.xjunz.tasker.task.applet.action
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import top.xjunz.tasker.bridge.ActivityManagerBridge
+import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.bridge.PackageManagerBridge
 import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.base.AppletResult
@@ -89,5 +92,42 @@ class SwitchToPreviousAppAction : Applet() {
             ?: return AppletResult.EMPTY_FAILURE
         ActivityManagerBridge.startComponent(component)
         return AppletResult.EMPTY_SUCCESS
+    }
+}
+
+private fun openUri(uri: String, pkg: String?): AppletResult {
+    return try {
+        val intent = Intent(Intent.ACTION_VIEW)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (pkg != null) intent.setPackage(pkg)
+        intent.data = Uri.parse(uri)
+        ContextBridge.getContext().startActivity(intent)
+        AppletResult.EMPTY_SUCCESS
+    } catch (t: Throwable) {
+        // 1.3.1 / 1.4.7 na.w: report the failure instead of propagating the exception
+        AppletResult.failed(t.message ?: t.toString())
+    }
+}
+
+/**
+ * Opens a URI with the default handler.
+ */
+class ViewUriAction : Applet() {
+
+    override suspend fun apply(runtime: TaskRuntime): AppletResult {
+        val uri = getArgument(0, runtime) as? String ?: return AppletResult.EMPTY_FAILURE
+        return openUri(uri, null)
+    }
+}
+
+/**
+ * Opens a URI with a specific package.
+ */
+class ViewUriViaPackageAction : Applet() {
+
+    override suspend fun apply(runtime: TaskRuntime): AppletResult {
+        val pkg = packageNameOf(getArgument(0, runtime)) ?: return AppletResult.EMPTY_FAILURE
+        val uri = getArgument(1, runtime) as? String ?: return AppletResult.EMPTY_FAILURE
+        return openUri(uri, pkg)
     }
 }
