@@ -5,6 +5,7 @@
 package top.xjunz.tasker.task.applet.flow
 
 import android.view.accessibility.AccessibilityNodeInfo
+import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.applet.base.ScopeFlow
 import top.xjunz.tasker.engine.runtime.TaskRuntime
@@ -17,6 +18,8 @@ import top.xjunz.tasker.task.applet.util.UiObjectLocator
  * Finds a UI object satisfying the nested criteria in the active window.
  */
 class CurrentWindowFindUiObject : ContainsUiObject() {
+
+    override val missingRootFailureRes: Int = R.string.failure_window_not_found
 
     override fun getUiObjectSearchRoot(runtime: TaskRuntime): AccessibilityNodeInfo? {
         return uiAutomation.rootInActiveWindow

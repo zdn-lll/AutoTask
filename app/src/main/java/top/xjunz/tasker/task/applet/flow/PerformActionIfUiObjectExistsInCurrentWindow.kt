@@ -5,6 +5,7 @@
 package top.xjunz.tasker.task.applet.flow
 
 import android.view.accessibility.AccessibilityNodeInfo
+import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 import top.xjunz.tasker.service.uiAutomation
@@ -37,9 +38,11 @@ abstract class PerformActionIfUiObjectExistsInCurrentWindow : ContainsUiObject()
         return origin
     }
 
-    final override fun getUiObjectSearchRoot(runtime: TaskRuntime): AccessibilityNodeInfo {
+    final override fun getUiObjectSearchRoot(runtime: TaskRuntime): AccessibilityNodeInfo? {
         return uiAutomation.rootInActiveWindow
     }
+
+    override val missingRootFailureRes: Int = R.string.failure_window_not_found
 
     override suspend fun matchUiObject(node: AccessibilityNodeInfo, runtime: TaskRuntime): Boolean {
         return super.matchUiObject(node, runtime)

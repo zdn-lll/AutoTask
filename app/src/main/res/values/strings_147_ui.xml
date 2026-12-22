@@ -15,6 +15,8 @@
     <string name="failure_null_relative_widget">无法根据该相对位置找到控件，可能是因为：\n• 当前未处于正确的程序或页面。\n• 屏幕内容改变导致该相对位置的控件消失。\n• 该相对位置不正确，请重新指定。</string>
     <string name="failure_file_not_exists">文件不存在</string>
     <string name="failure_app_list_not_defined">未指定应用程序名单</string>
+    <string name="format_failure_ref_widget_not_found">控件【%s】不存在</string>
+    <string name="failure_window_not_found">未捕获到屏幕，可能是因为： \n• 当前页面未加载完成，可以尝试在此规则前添加【延时】规则，以等待当前页面加载完成。 \n• 由于系统限制或当前应用程序的限制，此页面不允许被捕获。</string>
     <string name="which_group_value">要提取的捕获组序号</string>
     <string name="try_move_to_front">尝试移动到前台</string>
     <string name="help_move_to_front">尝试移动到前台：如果要启动的应用程序存在于最近的任务之中，不再全新启动该应用程序而是将已有的该应用程序切换到前台。<b>仅在Shizuku模式下生效。</b></string>

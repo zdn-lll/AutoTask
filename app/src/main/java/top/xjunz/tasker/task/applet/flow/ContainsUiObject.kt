@@ -5,11 +5,14 @@
 package top.xjunz.tasker.task.applet.flow
 
 import android.view.accessibility.AccessibilityNodeInfo
+import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.applet.base.ScopeFlow
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 import top.xjunz.tasker.ktx.ensureRefresh
 import top.xjunz.tasker.ktx.findFirst
+import top.xjunz.tasker.ktx.format
+import top.xjunz.tasker.ktx.str
 import top.xjunz.tasker.task.applet.flow.ref.UiObjectReferent
 
 /**
@@ -22,6 +25,12 @@ open class ContainsUiObject : ScopeFlow<UiObjectTarget>() {
     override val isRepetitive: Boolean = true
 
     protected var matchedNode: AccessibilityNodeInfo? = null
+
+    /**
+     * 1.4.7 `eb.r.e0()`: the localized failure used when the search root can not be obtained.
+     * 0 means falling back to the generic "referenced widget does not exist" message.
+     */
+    protected open val missingRootFailureRes: Int = 0
 
     override fun initializeTarget(runtime: TaskRuntime): UiObjectTarget {
         return UiObjectTarget()
@@ -70,9 +79,22 @@ open class ContainsUiObject : ScopeFlow<UiObjectTarget>() {
         return null
     }
 
+    /**
+     * 1.4.7 `eb.r.Y`: when the search root is missing, either a subclass-provided message
+     * (`e0()`) is returned, or `format_failure_ref_widget_not_found` formatted with the name
+     * of the referenced widget (the reference at index 0).
+     */
+    private fun getMissingRootFailure(): AppletResult {
+        if (missingRootFailureRes != 0) {
+            return AppletResult.failed(missingRootFailureRes.str)
+        }
+        val name = references[0] ?: return AppletResult.EMPTY_FAILURE
+        return AppletResult.failed(R.string.format_failure_ref_widget_not_found.format(name))
+    }
+
     override suspend fun applyFlow(runtime: TaskRuntime): AppletResult {
         val ctx = runtime.target
-        val root = getUiObjectSearchRoot(runtime) ?: return AppletResult.EMPTY_FAILURE
+        val root = getUiObjectSearchRoot(runtime) ?: return getMissingRootFailure()
         root.ensureRefresh()
         val includeInvisible = hasEnabledApplet<IncludeInvisibleUiObject>()
         val optimize = hasEnabledApplet<OptimizeSearchPerformance>()
