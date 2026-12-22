@@ -31,4 +31,8 @@
         android:id="@+id/item_add_comment"
         android:title="@string/edit_comment" />
 
+    <item
+        android:id="@+id/item_execute_rules"
+        android:title="@string/test_rules" />
+
 </menu>

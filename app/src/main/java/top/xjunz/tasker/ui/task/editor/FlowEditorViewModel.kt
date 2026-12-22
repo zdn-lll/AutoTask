@@ -104,6 +104,13 @@ class FlowEditorViewModel(states: SavedStateHandle) : FlowViewModel(states) {
 
     var isInTrackMode: Boolean = false
 
+    /**
+     * 1.4.0: 测试规则模式（临时任务，只运行不保存）。
+     */
+    var isInTestMode: Boolean = false
+
+    var isTestRunning: Boolean = false
+
     var ignoreRepeatedTitle = false
 
     private fun multiSelect(applet: Applet) {

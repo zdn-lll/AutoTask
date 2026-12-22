@@ -7,6 +7,8 @@ package top.xjunz.tasker.ui.task.editor
 import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -40,7 +42,10 @@ import top.xjunz.tasker.task.applet.*
 import top.xjunz.tasker.task.applet.option.AppletOption
 import top.xjunz.tasker.task.applet.option.AppletOptionFactory
 import top.xjunz.tasker.task.applet.option.descriptor.ArgumentDescriptor
+import top.xjunz.tasker.task.runtime.ITaskCompletionCallback
 import top.xjunz.tasker.task.runtime.LocalTaskManager
+import top.xjunz.tasker.service.currentService
+import top.xjunz.tasker.service.serviceController
 import top.xjunz.tasker.ui.base.BaseDialogFragment
 import top.xjunz.tasker.ui.common.PreferenceHelpDialog
 import top.xjunz.tasker.ui.common.TextEditorDialog
@@ -117,8 +122,8 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
         } else {
             binding.rvTaskEditor.adapter = adapter
         }
-        vm.isFabVisible.value =
-            vm.isInEditionMode || (vm.isSelectingReferent && gvm.selectedReferents.isNotEmpty())
+        vm.isFabVisible.value = vm.isInTestMode || vm.isInEditionMode ||
+                (vm.isSelectingReferent && gvm.selectedReferents.isNotEmpty())
         if (vm.isSelectingReferent) {
             binding.fabAction.text = R.string.confirm_reference.text
             binding.fabAction.setIconResource(R.drawable.ic_baseline_add_link_24)
@@ -176,6 +181,12 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                 }
             }
         }
+        if (vm.isInTestMode) {
+            // 1.4.0 测试规则：不显示确认按钮，FAB 变为「运行」
+            binding.ibCheck.isVisible = false
+            binding.fabAction.setNoDoubleClickListener { onTestFabClicked() }
+            updateTestFab()
+        }
         if (vm.flow is RootFlow) {
             binding.rvBreadCrumbs.isVisible = false
         } else {
@@ -221,7 +232,7 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                     R.string.highlight_color.str.foreColored()
                 )
             }
-        } else if (vm.isRoot) {
+        } else if (vm.isRoot && !vm.isInTestMode) {
             binding.tvTitle.setNoDoubleClickListener {
                 TaskMetadataEditor().init(vm.metadata) {
                     vm.selectionLiveData.notifySelfChanged()
@@ -331,7 +342,7 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                     )
                 }
                 binding.containerPlaceholder.isVisible = it.isEmpty()
-                vm.isFabVisible.value = it.isEmpty()
+                vm.isFabVisible.value = it.isEmpty() || vm.isInTestMode
             }
         }
         observeTransient(vm.onAppletChanged) {
@@ -346,7 +357,7 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                 binding.tvTitle.text = R.string.format_select.formatSpans(name.foreColored())
             } else if (it.isEmpty()) {
                 if (vm.isRoot) {
-                    if (!vm.isReadyOnly) {
+                    if (!vm.isReadyOnly && !vm.isInTestMode) {
                         binding.tvTitle.setDrawableEnd(R.drawable.ic_chevron_right_24px)
                     }
                     binding.tvTitle.text = vm.metadata.title
@@ -564,6 +575,57 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                     .toTypedArray()
             )
             gvm.currentSnapshotIndex.postValue(0)
+        }
+    }
+
+    /**
+     * 1.4.0: 测试规则模式 —— 临时任务只运行不保存。
+     */
+    fun setTestMode() = doWhenCreated {
+        vm.isInTestMode = true
+    }
+
+    private fun updateTestFab() {
+        binding.fabAction.setText(if (vm.isTestRunning) R.string.stop else R.string.run_test)
+        binding.fabAction.setIconResource(
+            if (vm.isTestRunning) R.drawable.ic_baseline_stop_24
+            else R.drawable.ic_baseline_play_arrow_24
+        )
+    }
+
+    private fun onTestFabClicked() {
+        val task = vm.task
+        if (vm.isTestRunning) {
+            currentService.stopOneshotTask(task)
+            return
+        }
+        if (!serviceController.isServiceRunning) {
+            toast(R.string.service_not_started)
+            return
+        }
+        task.flow = vm.flow as RootFlow
+        task.metadata.checksum = vm.calculateChecksum()
+        // Shizuku 模式下服务端按 checksum 查找任务，需先登记
+        LocalTaskManager.addOneshotTaskIfAbsent(task)
+        vm.isTestRunning = true
+        updateTestFab()
+        val callback = object : ITaskCompletionCallback.Stub() {
+            override fun onTaskCompleted(isSuccessful: Boolean) {
+                Handler(Looper.getMainLooper()).post {
+                    vm.isTestRunning = false
+                    if (view != null) updateTestFab()
+                    toast(
+                        R.string.format_task_finished.format(
+                            (if (isSuccessful) R.string.succeeded else R.string.failed).str
+                        )
+                    )
+                }
+            }
+        }
+        runCatching { currentService.scheduleOneshotTask(task, callback) }.onFailure {
+            vm.isTestRunning = false
+            updateTestFab()
+            toast(R.string.service_not_started)
         }
     }
 

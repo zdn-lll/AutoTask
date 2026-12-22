@@ -14,10 +14,15 @@ import top.xjunz.tasker.R
 import top.xjunz.tasker.engine.applet.base.Applet
 import top.xjunz.tasker.engine.applet.base.ControlFlow
 import top.xjunz.tasker.engine.applet.base.Flow
+import top.xjunz.tasker.engine.applet.base.RootFlow
 import top.xjunz.tasker.engine.applet.base.StaticError
+import top.xjunz.tasker.engine.applet.util.clone
 import top.xjunz.tasker.engine.applet.util.isContainer
 import top.xjunz.tasker.engine.applet.util.isDescendantOf
 import top.xjunz.tasker.engine.applet.util.previous
+import top.xjunz.tasker.engine.dto.AppletChecksum
+import top.xjunz.tasker.engine.dto.AppletDTO.Serializer.toDTO
+import top.xjunz.tasker.engine.task.XTask
 import top.xjunz.tasker.ktx.configHeaderTitle
 import top.xjunz.tasker.ktx.configInputType
 import top.xjunz.tasker.ktx.format
@@ -122,7 +127,8 @@ class AppletOperationMenuHelper(
             menu.removeItem(R.id.item_select)
         }
         if (applet !is Flow || applet.maxSize == 0) {
-            menu.removeGroup(R.id.group_more)
+            // 1.4.7: group_more 里只剩「打开为新任务」不适用，测试规则对所有规则可用
+            menu.removeItem(R.id.item_open_in_new)
         }
         if (applet is ControlFlow) {
             if (factory.flowRegistry.getPeerOptions(applet, true).isEmpty()) {
@@ -199,6 +205,8 @@ class AppletOperationMenuHelper(
                 }.show(fm)
             }
 
+            R.id.item_execute_rules -> startRuleTest(applets.toList())
+
             R.id.item_copy -> viewModel.copyApplets(applets.toList())
 
             R.id.item_paste -> {
@@ -209,6 +217,26 @@ class AppletOperationMenuHelper(
             else -> return false
         }
         return true
+    }
+
+    /**
+     * 1.4.0: 测试规则 —— 用选中的规则组一个临时单次任务，打开测试页直接运行。
+     * 对齐 1.4.7 `vb/c` 的 item_execute_rules 与 `ea/t.a`（新 RootFlow + PreloadFlow + 选中规则）。
+     */
+    private fun startRuleTest(applets: List<Applet>) {
+        if (applets.isEmpty()) return
+        val root = factory.flowRegistry.rootFlow.yield() as RootFlow
+        root.add(factory.flowRegistry.preloadFlow.yield())
+        applets.forEach { root.add(it.clone(factory)) }
+        val task = XTask()
+        task.flow = root
+        val metadata = XTask.Metadata(
+            title = R.string.test_rules.str,
+            taskType = XTask.TYPE_ONESHOT
+        )
+        metadata.checksum = AppletChecksum.calculateChecksum(root.toDTO(), metadata)
+        task.metadata = metadata
+        FlowEditorDialog().initBase(task, false).setTestMode().show(fm)
     }
 
     private fun showRuleInfo(anchor: View?, applet: Applet) {

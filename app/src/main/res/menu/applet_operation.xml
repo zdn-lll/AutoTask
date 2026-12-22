@@ -66,6 +66,9 @@
         <item android:title="@string/more" />
 
         <item
+            android:id="@+id/item_execute_rules"
+            android:title="@string/test_rules" />
+        <item
             android:id="@+id/item_open_in_new"
             android:title="@string/open_in_new" />
     </group>
