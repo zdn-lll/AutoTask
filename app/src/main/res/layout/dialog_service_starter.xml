@@ -123,6 +123,17 @@
             android:text="@string/remember_operating_mode"
             android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sw_hide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_surface"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="16dp"
+            android:text="@string/hide_from_recents"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

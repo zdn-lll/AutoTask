@@ -29,6 +29,11 @@ object Preferences {
      */
     var rememberOperatingMode by global.primitive("remember_operating_mode", false)
 
+    /**
+     * Whether this app should be hidden from the recent tasks list. Added in AutoTask 1.4.4.
+     */
+    var hideFromRecents by global.primitive("hide_from_recents", false)
+
     var showLongClickToSelectTip by global.primitive("tip_long_click_to_select", true)
     var showSwipeToRemoveTip by global.primitive("tip_swipe_to_remove", true)
     var showDragToMoveTip by global.primitive("tip_drag_to_move", true)

@@ -67,6 +67,11 @@ class ServiceStarterDialog : BaseBottomSheetDialog<DialogServiceStarterBinding>(
         binding.swRemember.setOnCheckedChangeListener { _, isChecked ->
             Preferences.rememberOperatingMode = isChecked
         }
+        binding.swHide.isChecked = Preferences.hideFromRecents
+        binding.swHide.setOnCheckedChangeListener { _, isChecked ->
+            Preferences.hideFromRecents = isChecked
+            setExcludeFromRecents(isChecked)
+        }
         binding.btnGrantOverlay.setNoDoubleClickListener {
             toast(R.string.pls_enable_overlay_manually)
             overlaySettingLauncher.launch(
@@ -114,6 +119,13 @@ class ServiceStarterDialog : BaseBottomSheetDialog<DialogServiceStarterBinding>(
                 it.setIconResource(R.drawable.ic_done_24px)
                 it.text = R.string.granted.text
             }
+        }
+    }
+
+    private fun setExcludeFromRecents(exclude: Boolean) {
+        val appTasks = requireContext().getSystemService(android.app.ActivityManager::class.java)?.appTasks
+        if (!appTasks.isNullOrEmpty()) {
+            appTasks[0].setExcludeFromRecents(exclude)
         }
     }
 

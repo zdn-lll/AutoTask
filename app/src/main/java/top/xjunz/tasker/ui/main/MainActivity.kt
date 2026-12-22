@@ -179,6 +179,10 @@ class MainActivity : AppCompatActivity(), DialogStackManager.Callback {
     override fun onResume() {
         super.onResume()
         serviceController.syncStatus()
+        val appTasks = getSystemService(android.app.ActivityManager::class.java)?.appTasks
+        if (!appTasks.isNullOrEmpty()) {
+            appTasks[0].setExcludeFromRecents(Preferences.hideFromRecents)
+        }
     }
 
     private fun observeData() {
