@@ -108,6 +108,12 @@ object VariantArgType {
     /** Task identifier selected from the list of oneshot tasks. */
     const val TEXT_ONESHOT_TASK_ID = 14 shl 16 or Applet.ARG_TYPE_TEXT
 
+    /** Root index path of a UI object, picked with the floating inspector. */
+    const val TEXT_UI_INDEXES = 15 shl 16 or Applet.ARG_TYPE_TEXT
+
+    /** Relative position of a UI object, picked with the floating inspector. */
+    const val TEXT_UI_RELATIVE = 16 shl 16 or Applet.ARG_TYPE_TEXT
+
     fun shouldIgnoreVariantTypeWhenMatching(type: Int): Boolean {
         return type == NONE || type and MASK_IGNORE_VARIANT_TYPE_WHEN_MATCHING != 0
     }

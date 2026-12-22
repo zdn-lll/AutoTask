@@ -16,6 +16,7 @@ import top.xjunz.tasker.R
 import top.xjunz.tasker.databinding.DialogTextEditorBinding
 import top.xjunz.tasker.ktx.doWhenCreated
 import top.xjunz.tasker.ktx.format
+import top.xjunz.tasker.ktx.formatAsHtml
 import top.xjunz.tasker.ktx.setSelectionToEnd
 import top.xjunz.tasker.ktx.show
 import top.xjunz.tasker.ktx.str
@@ -193,15 +194,42 @@ class TextEditorDialog : BaseDialogFragment<DialogTextEditorBinding>() {
             }
             return@l false
         }
-        binding.cvContainer.isVisible = viewModel.variantType == VariantArgType.TEXT_ACTIVITY
-        binding.cvContainer.setNoDoubleClickListener {
-            FloatingInspectorDialog().setMode(InspectorMode.COMPONENT).show(childFragmentManager)
+        // 1.4.7: the indexes / relative position inputs can be filled with the floating inspector.
+        val pickMode = when (viewModel.variantType) {
+            VariantArgType.TEXT_ACTIVITY -> InspectorMode.COMPONENT
+            VariantArgType.TEXT_UI_INDEXES -> InspectorMode.UI_OBJECT_INDEXES
+            VariantArgType.TEXT_UI_RELATIVE -> InspectorMode.UI_OBJECT_RELATIVES
+            else -> null
+        }
+        binding.cvContainer.isVisible = pickMode != null
+        if (pickMode != null) {
+            binding.tvTip.text =
+                R.string.format_enable_floating_inspector.formatAsHtml(pickMode.label)
+            binding.cvContainer.setNoDoubleClickListener {
+                FloatingInspectorDialog().setMode(pickMode).show(childFragmentManager)
+            }
         }
         doOnEventRoutedWithValue<ComponentInfoWrapper>(FloatingInspector.EVENT_COMPONENT_SELECTED) {
-            it.paneTitle?.run {
-                inputBox.setText(this)
+            if (viewModel.variantType == VariantArgType.TEXT_ACTIVITY) {
+                it.paneTitle?.run {
+                    inputBox.setText(this)
+                    inputBox.setSelectionToEnd()
+                    toast(R.string.format_added.format(this))
+                }
+            }
+        }
+        doOnEventRoutedWithValue<String>(FloatingInspector.EVENT_NODE_INDEXES_SELECTED) {
+            if (viewModel.variantType == VariantArgType.TEXT_UI_INDEXES) {
+                inputBox.setText(it)
                 inputBox.setSelectionToEnd()
-                toast(R.string.format_added.format(this))
+                toast(R.string.format_added.format(it))
+            }
+        }
+        doOnEventRoutedWithValue<String>(FloatingInspector.EVENT_NODE_RELATIVE_SELECTED) {
+            if (viewModel.variantType == VariantArgType.TEXT_UI_RELATIVE) {
+                inputBox.setText(it)
+                inputBox.setSelectionToEnd()
+                toast(R.string.format_added.format(it))
             }
         }
     }

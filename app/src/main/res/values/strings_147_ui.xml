@@ -22,6 +22,10 @@
     <string name="format_failure_reference_not_registered">【%1$s】不存在，可能是因为： \n• 提供【%1$s】的规则未被执行或执行失败 \n• 用户新增了规则，但是却没有引用该规则</string>
     <string name="ignore_all">忽略全部</string>
     <string name="remember_the_config">记住这次配置</string>
+    <string name="ui_object_indexes">控件索引</string>
+    <string name="ui_object_relatives">控件相对位置</string>
+    <string name="tip_select_next_widget">请继续选择下一个控件</string>
+    <string name="note_select_relatives">请选择不同的控件</string>
     <string name="which_group_value">要提取的捕获组序号</string>
     <string name="try_move_to_front">尝试移动到前台</string>
     <string name="help_move_to_front">尝试移动到前台：如果要启动的应用程序存在于最近的任务之中，不再全新启动该应用程序而是将已有的该应用程序切换到前台。<b>仅在Shizuku模式下生效。</b></string>

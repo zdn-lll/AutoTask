@@ -20,6 +20,8 @@ import top.xjunz.tasker.task.applet.option.AppletOptionFactory
 import top.xjunz.tasker.task.applet.util.UiObjectLocator
 import top.xjunz.tasker.task.applet.value.Distance
 import top.xjunz.tasker.task.inspector.FloatingInspector
+import top.xjunz.tasker.task.inspector.InspectorMode
+import top.xjunz.tasker.task.inspector.StableNodeInfo
 import top.xjunz.tasker.ui.base.inlineAdapter
 import top.xjunz.tasker.ui.main.EventCenter
 import top.xjunz.tasker.util.ClickListenerUtil.setNoDoubleClickListener
@@ -38,6 +40,9 @@ class NodeInfoOverlay(inspector: FloatingInspector) :
     private val allApplets = mutableListOf<Applet>()
 
     private var checkedApplets = emptyList<Applet>()
+
+    /** 1.4.7: the first picked node when selecting a relative position (two-step pick). */
+    private var selectedNode: StableNodeInfo? = null
 
     override fun modifyLayoutParams(base: WindowManager.LayoutParams) {
         super.modifyLayoutParams(base)
@@ -71,10 +76,49 @@ class NodeInfoOverlay(inspector: FloatingInspector) :
      * position (bounds).
      */
     private fun collectApplets() {
+        when (vm.currentMode.require()) {
+            InspectorMode.UI_OBJECT_INDEXES -> {
+                collectIndexes()
+                return
+            }
+
+            InspectorMode.UI_OBJECT_RELATIVES -> {
+                collectRelatives()
+                return
+            }
+
+            else -> Unit
+        }
         collectProperties()
         collectIndexes()
         collectHierarchyInfo()
         collectMatrixInfo()
+    }
+
+    /**
+     * 1.4.7 `collectRelatives`: builds the relative position path from the first selected node
+     * to the current one. A positive step climbs that many parents and a negative step descends
+     * to the child `-step - 1` (see [UiObjectLocator.relativeOf]).
+     */
+    private fun collectRelatives() {
+        val from = selectedNode?.source ?: return
+        val to = vm.highlightNode.require().source
+        val fromPath = UiObjectLocator.pathOf(from) ?: return
+        val toPath = UiObjectLocator.pathOf(to) ?: return
+        var common = 0
+        while (common < minOf(fromPath.size, toPath.size) && fromPath[common] == toPath[common]) {
+            common++
+        }
+        val steps = ArrayList<String>()
+        val climb = fromPath.size - common
+        if (climb > 0) steps.add(climb.toString())
+        for (i in common until toPath.size) {
+            steps.add((-toPath[i]).toString())
+        }
+        if (steps.isEmpty()) return
+        allApplets.add(
+            uiObjectRegistry.relativeMatches.yieldWithFirstValue(steps.joinToString(":"))
+        )
     }
 
     private fun collectProperties() {
@@ -208,9 +252,29 @@ class NodeInfoOverlay(inspector: FloatingInspector) :
             checkedApplets = allApplets - uncheckedApplets
             vm.isCollapsed.value = true
             vm.showNodeInfo.value = false
-            EventCenter.routeEvent(
-                FloatingInspector.EVENT_NODE_INFO_SELECTED, ArrayList(checkedApplets)
-            )
+            when (vm.currentMode.require()) {
+                InspectorMode.UI_OBJECT_INDEXES -> {
+                    checkedApplets.lastOrNull()?.let {
+                        EventCenter.routeEvent(
+                            FloatingInspector.EVENT_NODE_INDEXES_SELECTED,
+                            it.values[0].toString()
+                        )
+                    }
+                }
+
+                InspectorMode.UI_OBJECT_RELATIVES -> {
+                    checkedApplets.lastOrNull()?.let {
+                        EventCenter.routeEvent(
+                            FloatingInspector.EVENT_NODE_RELATIVE_SELECTED,
+                            it.values[0].toString()
+                        )
+                    }
+                }
+
+                else -> EventCenter.routeEvent(
+                    FloatingInspector.EVENT_NODE_INFO_SELECTED, ArrayList(checkedApplets)
+                )
+            }
             checkedApplets = emptyList()
         }
         binding.container.background = context.createMaterialShapeDrawable()
@@ -219,8 +283,13 @@ class NodeInfoOverlay(inspector: FloatingInspector) :
                 animateHide()
                 allApplets.clear()
                 uncheckedApplets.clear()
+                selectedNode = null
             } else if (vm.highlightNode.isNull()) {
                 vm.makeToast(R.string.no_node_selected)
+            } else if (vm.currentMode.require() == InspectorMode.UI_OBJECT_RELATIVES
+                && handleRelativeSelection()
+            ) {
+                // Waiting for the second pick.
             } else {
                 binding.tvTitle.text =
                     R.string.format_current.format(vm.currentMode.require().label)
@@ -234,6 +303,25 @@ class NodeInfoOverlay(inspector: FloatingInspector) :
                 }
             }
         }
+    }
+
+    /**
+     * 1.4.7: selecting a relative position takes two picks. Returns true when the pick was
+     * consumed as the first step (or an invalid one), false when the pair is ready to show.
+     */
+    private fun handleRelativeSelection(): Boolean {
+        val current = vm.highlightNode.require()
+        val first = selectedNode
+        if (first == null) {
+            selectedNode = current
+            vm.makeToast(R.string.tip_select_next_widget)
+            return true
+        }
+        if (first === current || first.source == current.source) {
+            vm.makeToast(R.string.note_select_relatives)
+            return true
+        }
+        return false
     }
 
 }

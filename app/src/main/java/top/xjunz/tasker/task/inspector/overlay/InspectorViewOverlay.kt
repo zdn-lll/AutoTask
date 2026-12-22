@@ -92,7 +92,7 @@ class InspectorViewOverlay(inspector: FloatingInspector) :
             inspector.observe(vm.isCollapsed) {
                 if (it) {
                     rootView.isVisible = false
-                    if (vm.currentMode eq InspectorMode.UI_OBJECT) {
+                    if (vm.currentMode eq InspectorMode.UI_OBJECT || vm.currentMode eq InspectorMode.UI_OBJECT_INDEXES || vm.currentMode eq InspectorMode.UI_OBJECT_RELATIVES) {
                         screenshot?.recycle()
                         screenshot = null
                         windowNode = null
@@ -116,7 +116,10 @@ class InspectorViewOverlay(inspector: FloatingInspector) :
                         }
                     } else if (vm.currentMode eq InspectorMode.TASK_ASSISTANT) {
                         rootView.isVisible = false
-                    } else if (vm.currentMode eq InspectorMode.UI_OBJECT) {
+                    } else if (vm.currentMode eq InspectorMode.UI_OBJECT ||
+                        vm.currentMode eq InspectorMode.UI_OBJECT_INDEXES ||
+                        vm.currentMode eq InspectorMode.UI_OBJECT_RELATIVES
+                    ) {
                         captureWindowSnapshot()
                     }
                 }
@@ -126,8 +129,10 @@ class InspectorViewOverlay(inspector: FloatingInspector) :
                 inspectorView.invalidate()
             }
             inspector.observe(vm.currentMode) {
-                inspectorView.isVisible =
-                    it == InspectorMode.COORDS || it == InspectorMode.UI_OBJECT
+                inspectorView.isVisible = it == InspectorMode.COORDS ||
+                        it == InspectorMode.UI_OBJECT ||
+                        it == InspectorMode.UI_OBJECT_INDEXES ||
+                        it == InspectorMode.UI_OBJECT_RELATIVES
                 gestureRecorderView.isVisible = it == InspectorMode.GESTURE_RECORDER
             }
             inspector.observeTransient(vm.onCoordinateSelected) {

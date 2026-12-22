@@ -27,6 +27,8 @@ class FloatingInspector(baseContext: Context, val viewModel: InspectorViewModel)
         const val EVENT_COORDINATE_SELECTED = "inspector.event.COORDINATE_SELECTED"
         const val EVENT_COMPONENT_SELECTED = "inspector.event.COMPONENT_SELECTED"
         const val EVENT_NODE_INFO_SELECTED = "inspector.event.NODE_INFO_SELECTED"
+        const val EVENT_NODE_INDEXES_SELECTED = "inspector.event.NODE_INDEXES_SELECTED"
+        const val EVENT_NODE_RELATIVE_SELECTED = "inspector.event.NODE_RELATIVE_SELECTED"
         const val EVENT_GESTURES_RECORDED = "inspector.event.GESTURES_RECORDED"
         const val EVENT_REQUEST_EDIT_GESTURES = "inspector.event.REQUEST_EDIT_GESTURES"
 

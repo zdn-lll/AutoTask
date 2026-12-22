@@ -44,7 +44,8 @@ class ExpandedBubbleOverlay(inspector: FloatingInspector) :
             }
             ibConfirm.setNoDoubleClickListener {
                 when (vm.currentMode.require()) {
-                    InspectorMode.UI_OBJECT -> vm.showNodeInfo.value = true
+                    InspectorMode.UI_OBJECT, InspectorMode.UI_OBJECT_INDEXES,
+                    InspectorMode.UI_OBJECT_RELATIVES -> vm.showNodeInfo.value = true
                     InspectorMode.COMPONENT -> vm.onComponentSelected.value = true
                     InspectorMode.COORDS -> vm.onCoordinateSelected.value = true
                     InspectorMode.GESTURE_RECORDER -> vm.showGestures.value = true
@@ -119,7 +120,8 @@ class ExpandedBubbleOverlay(inspector: FloatingInspector) :
                 ibRecordAction.isVisible = false
                 cvToolbar.isVisible = true
                 when (it) {
-                    InspectorMode.UI_OBJECT -> {
+                    InspectorMode.UI_OBJECT, InspectorMode.UI_OBJECT_INDEXES,
+                    InspectorMode.UI_OBJECT_RELATIVES -> {
                         ibPinScreenshot.isVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                         ibLayers.isVisible = true
                         ibGamePad.isVisible = true

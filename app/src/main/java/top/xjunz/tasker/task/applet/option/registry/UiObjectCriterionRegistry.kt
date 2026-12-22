@@ -381,7 +381,7 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
             val actual = expected?.let { UiObjectLocator.pathOf(t.source) }
             AppletResult.emptyResult(expected != null && actual != null && actual.contentEquals(expected))
         }
-    }.withValueArgument<String>(R.string.indexes)
+    }.withValueArgument<String>(R.string.indexes, VariantArgType.TEXT_UI_INDEXES)
         .withHelperText(R.string.help_widget_index)
 
     @AppletOrdinal(0x05_03)
@@ -406,7 +406,7 @@ class UiObjectCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
     @AppletOrdinal(0x05_05)
     val relativeMatches = invertibleAppletOption(R.string.its_relative_widget_matches) {
         UiObjectRelativeMatches()
-    }.withValueArgument<String>(R.string.relative_position)
+    }.withValueArgument<String>(R.string.relative_position, VariantArgType.TEXT_UI_RELATIVE)
         .withScopeRegistryId(BootstrapOptionRegistry.ID_UI_OBJECT_CRITERION_REGISTRY)
         .withHelperText(R.string.help_relative_position)
 
