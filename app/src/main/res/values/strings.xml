@@ -379,9 +379,9 @@
     <string name="current_focus_input">当前输入的文本框</string>
     <string name="anyway">无论如何</string>
     <string name="then">然后</string>
-    <string name="tip_applet_relation"><b>然后：</b>只有上一条规则执行成功后才会执行当前规则。
-\n\n<b>否则：</b>只有上一条规则执行失败后才会执行当前规则。
-\n\n<b>无论如何：</b>无论上一条规则执行成功或失败，都会执行当前规则。</string>
+    <string name="tip_applet_relation"><b>成功后：</b>只有上一条规则执行成功后才会执行当前规则。
+\n\n<b>失败后：</b>只有上一条规则执行失败后才会执行当前规则。
+\n\n<b>无论如何：</b>无论上一条规则执行成功或失败，都会执行当前规则（条件文本不再显示，可通过规则菜单的"切换条件"更改）。</string>
     <string name="wait_until">等待条件满足</string>
     <string name="wait_timeout">最多等待时长</string>
     <string name="tip_wait_timeout">若超过最多等待时长后仍然未满足条件，将不会继续等待，视为执行失败。</string>

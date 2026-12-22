@@ -44,6 +44,9 @@
         android:id="@+id/item_select_all"
         android:title="@string/select_all" />
     <item
+        android:id="@+id/item_toggle_condition"
+        android:title="@string/toggle_condition" />
+    <item
         android:id="@+id/item_rule_info"
         android:title="@string/rule_info" />
     <item

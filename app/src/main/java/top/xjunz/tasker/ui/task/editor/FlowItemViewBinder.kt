@@ -75,7 +75,9 @@ class FlowItemViewBinder(private val vm: FlowEditorViewModel) {
                 title = if (applet.controlFlow is If) R.string.matches_rule_set.text
                 else R.string.execute_rule_set.text
             }
-            if (title != null && applet.index != 0 && applet.previous !is PreloadFlow && applet !is ControlFlow) {
+            if (title != null && applet.index != 0 && applet.previous !is PreloadFlow
+                && applet !is ControlFlow && !applet.isAnyway
+            ) {
                 title = AppletOption.makeRelationSpan(title, applet)
             }
 

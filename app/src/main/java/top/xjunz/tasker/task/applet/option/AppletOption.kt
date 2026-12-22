@@ -13,7 +13,12 @@ import top.xjunz.shared.ktx.casted
 import top.xjunz.tasker.R
 import top.xjunz.tasker.app
 import top.xjunz.tasker.engine.applet.base.Applet
+import top.xjunz.tasker.engine.applet.base.ControlFlow
+import top.xjunz.tasker.engine.applet.base.Do
+import top.xjunz.tasker.engine.applet.base.If
+import top.xjunz.tasker.engine.applet.action.Action
 import top.xjunz.tasker.engine.applet.util.isAttached
+import top.xjunz.tasker.engine.applet.util.previous
 import top.xjunz.tasker.ktx.*
 import top.xjunz.tasker.task.applet.option.descriptor.ArgumentDescriptor
 import top.xjunz.tasker.task.applet.option.descriptor.ValueDescriptor
@@ -108,9 +113,27 @@ class AppletOption(
 
         fun makeRelationSpan(origin: CharSequence, applet: Applet): CharSequence {
             val relation = if (applet.supportsAnywayRelation) {
-                if (applet.isAnd) R.string.then.str
-                else if (applet.isOr) R.string._else.str
-                else R.string.anyway.str
+                val prev = applet.previous
+                when {
+                    applet.isOr -> {
+                        // After an action or a control flow, use "otherwise"; after others,
+                        // use "if failed" so that the text is consistent with the semantics.
+                        if (prev is ControlFlow || prev is Action) R.string.otherwise.str
+                        else R.string.if_failed.str
+                    }
+
+                    applet.isAnyway -> R.string.anyway.str
+
+                    else -> {
+                        if (prev !is ControlFlow && prev !is Action) {
+                            R.string.if_succeeded.str
+                        } else if (applet !is If || (prev !is If && prev !is Do)) {
+                            R.string.and_then.str
+                        } else {
+                            R.string._and.str
+                        }
+                    }
+                }
             } else {
                 if (applet.isAnd) R.string._and.str else R.string._or.str
             }

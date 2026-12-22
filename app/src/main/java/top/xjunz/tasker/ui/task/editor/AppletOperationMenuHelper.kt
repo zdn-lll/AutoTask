@@ -17,6 +17,7 @@ import top.xjunz.tasker.engine.applet.base.Flow
 import top.xjunz.tasker.engine.applet.base.StaticError
 import top.xjunz.tasker.engine.applet.util.isContainer
 import top.xjunz.tasker.engine.applet.util.isDescendantOf
+import top.xjunz.tasker.engine.applet.util.previous
 import top.xjunz.tasker.ktx.configHeaderTitle
 import top.xjunz.tasker.ktx.configInputType
 import top.xjunz.tasker.ktx.format
@@ -28,6 +29,7 @@ import top.xjunz.tasker.ktx.text
 import top.xjunz.tasker.ktx.toast
 import top.xjunz.tasker.task.applet.option.AppletOptionFactory
 import top.xjunz.tasker.task.applet.value.VariantArgType
+import top.xjunz.tasker.task.applet.flow.PreloadFlow
 import top.xjunz.tasker.ui.common.PreferenceHelpDialog
 import top.xjunz.tasker.ui.common.TextEditorDialog
 import top.xjunz.tasker.ui.demo.DragToMoveDemo
@@ -104,6 +106,11 @@ class AppletOperationMenuHelper(
         // Not child addable
         if (applet !is Flow || applet.size == applet.maxSize) {
             menu.removeItem(R.id.item_add_inside)
+        }
+        // No condition to toggle when the rule has no previous sibling or is a control flow,
+        // as the relation text is not shown for them.
+        if (applet.index == 0 || applet is ControlFlow || applet.previous is PreloadFlow) {
+            menu.removeItem(R.id.item_toggle_condition)
         }
         if (!Preferences.showDragToMoveTip) {
             menu.removeItem(R.id.item_move)
@@ -313,6 +320,11 @@ class AppletOperationMenuHelper(
                 } else {
                     viewModel.onAppletChanged.value = applet
                 }
+            }
+
+            R.id.item_toggle_condition -> {
+                applet.toggleRelation()
+                viewModel.onAppletChanged.value = applet
             }
 
             R.id.item_move -> PreferenceHelpDialog().init(R.string.tip, R.string.tip_drag_to_move) {

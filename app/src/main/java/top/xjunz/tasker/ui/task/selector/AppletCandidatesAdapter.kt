@@ -87,7 +87,7 @@ class AppletCandidatesAdapter(
         val applet = currentList[position]
         holder.itemView.translationX = 0F
         holder.binding.let {
-            val showRelation = position != 0 && applet.index != 0
+            val showRelation = position != 0 && applet.index != 0 && !applet.isAnyway
             val option = AppletOptionFactory.requireOption(applet)
             var title = if (option.descAsTitle) option.describe(applet)
             else option.loadSpannedTitle(applet)

@@ -45,4 +45,9 @@
     <string name="not_is_screen_on">设备已熄屏</string>
     <string name="not_format_contains_matches_regex">%s不包含文本满足正则表达式</string>
     <string name="shell_execution_output">执行后的输出</string>
+    <string name="toggle_condition">切换条件</string>
+    <string name="if_succeeded">"成功后: "</string>
+    <string name="if_failed">"失败后: "</string>
+    <string name="otherwise">否则</string>
+    <string name="and_then">那么</string>
 </resources>
