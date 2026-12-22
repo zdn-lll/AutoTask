@@ -30,6 +30,9 @@ class LongDuration(val day: Int, val hour: Int, val min: Int, val sec: Int) {
     }
 
     fun toMilliseconds(): Long {
-        return day * (1000 * 60 * 60 * 24) + hour * (1000 * 60 * 60) + min * (1000 * 60) + sec * 1000L
+        // 1.3.2: 指定【天】较大时按 Int 相乘会溢出成负数，导致【暂停执行指定时长】崩溃；
+        // 各分量一律按 Long 运算。
+        return day * (1000L * 60 * 60 * 24) + hour * (1000L * 60 * 60) +
+                min * (1000L * 60) + sec * 1000L
     }
 }
