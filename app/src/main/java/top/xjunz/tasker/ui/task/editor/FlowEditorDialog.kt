@@ -404,13 +404,26 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                 binding.ibDismiss.setContentDescriptionAndTooltip(R.string.quit_multi_selection.text)
             }
             if (!vm.isInTrackMode) {
-                binding.ibMenu.isVisible = it.isNotEmpty()
+                // 1.3.0: 编辑页无选中时右上角显示【教程】入口（1.4.7 vb/j → vb/u1）
+                val showTutorial =
+                    it.isEmpty() && vm.isRoot && !vm.isReadyOnly && !vm.isInTestMode &&
+                            !vm.isSelectingReferent
+                binding.ibMenu.isVisible = it.isNotEmpty() || showTutorial
                 if (it.isNotEmpty()) {
+                    binding.ibMenu.setIconResource(R.drawable.ic_menu_24px)
+                    binding.ibMenu.setContentDescriptionAndTooltip(R.string.more.text)
                     val popup = if (it.size > 1) menuHelper.createBatchMenu(binding.ibMenu, it)
                     else menuHelper.createStandaloneMenu(binding.ibMenu, it.single())
                     binding.ibMenu.setOnTouchListener(popup.dragToOpenListener)
                     binding.ibMenu.setNoDoubleClickListener {
                         popup.show()
+                    }
+                } else if (showTutorial) {
+                    binding.ibMenu.setOnTouchListener(null)
+                    binding.ibMenu.setIconResource(R.drawable.ic_baseline_help_outline_24)
+                    binding.ibMenu.setContentDescriptionAndTooltip(R.string.tutorial.str)
+                    binding.ibMenu.setNoDoubleClickListener {
+                        RuleTutorialDialog.show(requireContext(), childFragmentManager)
                     }
                 }
             }
