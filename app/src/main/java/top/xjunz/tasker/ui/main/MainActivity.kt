@@ -496,9 +496,16 @@ class MainActivity : AppCompatActivity(), DialogStackManager.Callback {
             .setMessage(R.string.format_task_error.format(task.title))
             .setPositiveButton(android.R.string.ok, null)
             .setNeutralButton(R.string.edit_task) { _, _ ->
-                FlowEditorDialog().initBase(task, false).doOnTaskEdited {
+                val dialog = FlowEditorDialog().initBase(task, false).doOnTaskEdited {
                     viewModel.updateTask(prevChecksum, task)
-                }.setFlowToNavigate(error.victim.hierarchy).show(supportFragmentManager)
+                }.setStaticError(error)
+                // A victim nested inside a child flow is not visible in the root rule list:
+                // drill into the flow containing it (1.4.7 navigates to the victim's parent flow).
+                val parent = error.victim.parent
+                if (parent != null && parent !== task.flow) {
+                    dialog.setFlowToNavigate(parent.hierarchy)
+                }
+                dialog.show(supportFragmentManager)
             }
             .setNegativeButton(R.string.ignore_and_continue) { _, _ -> onEnable() }
             .show()

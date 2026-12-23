@@ -35,6 +35,7 @@ import top.xjunz.tasker.engine.applet.base.RootFlow
 import top.xjunz.tasker.engine.applet.base.StaticError
 import top.xjunz.tasker.engine.applet.util.buildHierarchy
 import top.xjunz.tasker.engine.applet.util.findChildByHierarchy
+import top.xjunz.tasker.engine.applet.util.hierarchyInAncestor
 import top.xjunz.tasker.engine.applet.util.isContainer
 import top.xjunz.tasker.engine.applet.util.whichReference
 import top.xjunz.tasker.engine.task.TaskSnapshot
@@ -792,7 +793,12 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
 
     fun setStaticError(error: StaticError?) = doWhenCreated {
         if (error != null) {
-            vm.staticError = StaticError(vm.flow[error.victim.index], error.code, error.arg)
+            // The victim may be nested below the flow shown here, and this dialog may work on a
+            // clone of the task's root flow, so locate the corresponding applet by hierarchy path.
+            val victim = vm.flow.findChildByHierarchy(
+                error.victim.hierarchyInAncestor(vm.flow)
+            )
+            vm.staticError = StaticError(victim, error.code, error.arg)
         }
     }
 
