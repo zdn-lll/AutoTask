@@ -11,6 +11,7 @@ import top.xjunz.tasker.engine.runtime.Event
 import top.xjunz.tasker.ktx.array
 import top.xjunz.tasker.ktx.format
 import top.xjunz.tasker.task.applet.anno.AppletOrdinal
+import top.xjunz.tasker.task.applet.criterion.BatteryCapacityChangedCriterion
 import top.xjunz.tasker.task.applet.criterion.BluetoothEventFilter
 import top.xjunz.tasker.task.applet.criterion.EventFilter
 import top.xjunz.tasker.task.applet.criterion.FileEventCriterion
@@ -186,7 +187,7 @@ class EventCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
 
     @AppletOrdinal(0x0018)
     val batteryCapacityChanged =
-        eventFilterOption(Event.EVENT_ON_BATTERY_CAPACITY_CHANGED, R.string.on_battery_capacity_changed)
+        appletOption(R.string.on_battery_capacity_changed) { BatteryCapacityChangedCriterion() }
             .withOptionalValueArgument<Int>(R.string.batter_capacity, VariantArgType.INT_PERCENT)
             .withOptionalValueArgument<Int>(
                 R.string.change_direction,

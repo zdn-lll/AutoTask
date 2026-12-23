@@ -26,9 +26,11 @@ object BatteryManagerBridge {
     val isCharging: Boolean
         get() {
             val context = ContextBridge.getContext()
-            val sticky = context.registerReceiver(
-                null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-            )
+            // The Shizuku remote process is not a registered app process, so AMS refuses
+            // registerReceiver with a SecurityException. Fall back to BatteryManager there.
+            val sticky = runCatching {
+                context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            }.getOrNull()
             if (sticky != null) {
                 val status = sticky.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
                 if (status != -1) {

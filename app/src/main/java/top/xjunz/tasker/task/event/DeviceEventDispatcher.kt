@@ -12,6 +12,8 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import top.xjunz.shared.trace.logcat
+import top.xjunz.shared.trace.logcatStackTrace
 import top.xjunz.tasker.bridge.ContextBridge
 import top.xjunz.tasker.engine.runtime.Event
 import top.xjunz.tasker.engine.task.EventDispatcher
@@ -131,7 +133,11 @@ class DeviceEventDispatcher : EventDispatcher() {
                 context.registerReceiver(receiver, filter)
             }
             registered = true
+        }.onFailure {
+            logcat("DeviceEventDispatcher: registerReceiver failed: $it")
+            it.logcatStackTrace()
         }
+        logcat("DeviceEventDispatcher: registered=$registered, context=${context.javaClass.name}")
         // Seed the previous capacity so the first sticky broadcast does not look like a change.
         runCatching {
             val sticky = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
