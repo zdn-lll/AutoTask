@@ -38,7 +38,7 @@ class UiObjectFlowRegistry(id: Int) : AppletOptionRegistry(id) {
         .hasCompositeTitle()
 
     @AppletOrdinal(1)
-    val uiObjectMatches = appletOption(R.string.format_ui_object_matches) {
+    val uiObjectMatches = invertibleAppletOption(R.string.format_ui_object_matches) {
         UiObjectMatches()
     }.withRefArgument<AccessibilityNodeInfo>(R.string.ui_object)
         .withResult<AccessibilityNodeInfo>(R.string.matched_ui_object)
