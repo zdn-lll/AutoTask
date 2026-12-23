@@ -98,4 +98,6 @@
     <string name="official_account_image_name">自动任务APP微信公众号.png</string>
     <string name="wait_for_shizuku">正在等待Shizuku或Sui服务可用…</string>
     <string name="cancel_auto_starting">取消启动</string>
+    <string name="alert">提示</string>
+    <string name="format_task_error">任务%s包含错误，仍然要继续吗？\n\n*请注意，包含错误的任务通常无法成功运行或者运行结果不符合预期。</string>
 </resources>

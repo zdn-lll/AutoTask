@@ -35,6 +35,8 @@ import top.xjunz.shared.trace.logcatStackTrace
 import top.xjunz.shared.utils.illegalArgument
 import top.xjunz.tasker.*
 import top.xjunz.tasker.databinding.ActivityMainBinding
+import top.xjunz.tasker.engine.applet.base.StaticError
+import top.xjunz.tasker.engine.applet.util.buildHierarchy
 import top.xjunz.tasker.engine.applet.util.hierarchy
 import top.xjunz.tasker.engine.dto.XTaskDTO
 import top.xjunz.tasker.engine.task.XTask
@@ -201,7 +203,7 @@ class MainActivity : AppCompatActivity(), DialogStackManager.Callback {
                 XTask.TYPE_RESIDENT -> {
                     val title = if (task.isEnabled) R.string.prompt_disable_task.text
                     else R.string.prompt_enable_task.text
-                    makeSimplePromptDialog(msg = title) {
+                    val doToggle = {
                         if (!task.isEnabled && !isPremium && LocalTaskManager.getEnabledResidentTasks().size ==
                             ResidentTaskScheduler.MAX_ENABLED_RESIDENT_TASKS_FOR_NON_PREMIUM_USER
                         ) {
@@ -209,6 +211,22 @@ class MainActivity : AppCompatActivity(), DialogStackManager.Callback {
                         } else {
                             viewModel.toggleTask(task)
                         }
+                        Unit
+                    }
+                    makeSimplePromptDialog(msg = title) {
+                        if (!task.isEnabled) {
+                            // 1.2.4: 任务启用前检查其是否有错误，用户可选择修复错误或忽略并启用。
+                            val error = task.flow?.let {
+                                // 任务刚从存储加载时的层级还没建好，静态检查需要 parent/index
+                                it.buildHierarchy()
+                                it.performStaticCheck()
+                            }
+                            if (error != null) {
+                                showTaskStaticErrorDialog(task, error, doToggle)
+                                return@makeSimplePromptDialog
+                            }
+                        }
+                        doToggle()
                     }.setNeutralButton(
                         if (task.isEnabled) R.string.disable_all_tasks else R.string.enable_all_tasks
                     ) { _, _ ->
@@ -465,6 +483,25 @@ class MainActivity : AppCompatActivity(), DialogStackManager.Callback {
         serviceController.unbindService()
         DialogStackManager.destroyAll()
         ColorScheme.release()
+    }
+
+    /**
+     * 1.2.4: 任务启用前检查其是否有错误，用户可选择「编辑任务」修复错误，或者「忽略并继续」启用任务。
+     * 对齐 1.4.7 `rb/q`（MainActivity）的错误确认对话框（提示 / 编辑任务 / 忽略并继续）。
+     */
+    private fun showTaskStaticErrorDialog(task: XTask, error: StaticError, onEnable: () -> Unit) {
+        val prevChecksum = task.checksum
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.alert)
+            .setMessage(R.string.format_task_error.format(task.title))
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(R.string.edit_task) { _, _ ->
+                FlowEditorDialog().initBase(task, false).doOnTaskEdited {
+                    viewModel.updateTask(prevChecksum, task)
+                }.setFlowToNavigate(error.victim.hierarchy).show(supportFragmentManager)
+            }
+            .setNegativeButton(R.string.ignore_and_continue) { _, _ -> onEnable() }
+            .show()
     }
 
     @OptIn(ExperimentalSerializationApi::class)
