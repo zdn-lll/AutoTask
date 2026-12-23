@@ -159,29 +159,9 @@ class MainViewModel : ViewModel(), ServiceController.ServiceStateListener {
     }
 
     fun checkForUpdates() {
-        viewModelScope.launch {
-            checkingForUpdates.setValueIfObserved(true)
-            runCatching {
-                client.checkForUpdates()
-            }.onSuccess { response ->
-                if (response.status == HttpStatusCode.OK) {
-                    runCatching {
-                        Json.decodeFromString<UpdateInfo>(response.bodyAsText())
-                    }.onFailure {
-                        checkingForUpdatesError.setValueIfObserved(it.message)
-                    }.onSuccess {
-                        app.updateInfo.value = it
-                    }
-                } else {
-                    checkingForUpdatesError.setValueIfObserved(
-                        R.string.format_request_failed.format(response.status)
-                    )
-                }
-            }.onFailure {
-                checkingForUpdatesError.value = R.string.format_request_failed.format(it.message)
-            }
-            checkingForUpdates.setValueIfObserved(false)
-        }
+        // The original author no longer maintains the app. Checking for updates is left as an
+        // empty placeholder: the entry stays visible, but no request is made to the dead
+        // update server.
     }
 
     override fun onStartBinding() {

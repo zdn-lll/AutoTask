@@ -4,20 +4,16 @@
 
 package top.xjunz.tasker.util
 
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import rikka.shizuku.Shizuku
 import top.xjunz.tasker.BuildConfig
-import top.xjunz.tasker.R
-import top.xjunz.tasker.app
-import top.xjunz.tasker.ktx.format
-import top.xjunz.tasker.ktx.launchIntentSafely
-import top.xjunz.tasker.ktx.viewUrlSafely
 
 /**
  * @author xjunz 2023/03/06
+ *
+ * NOTE: the original author no longer maintains the app. The feedback channels (email and the
+ * QQ group) are kept as empty placeholders only: they no longer open any external link.
  */
 object Feedbacks {
 
@@ -38,33 +34,12 @@ object Feedbacks {
         }
     }
 
-    fun addGroup() {
-        app.viewUrlSafely("mqqapi://card/show_pslcard?src_type=internal&version=1&uin=258644994&card_type=group&source=qrcode")
-    }
+    /** Placeholder: the feedback QQ group link is no longer opened. */
+    fun addGroup() = Unit
 
-    fun feedbackByEmail(file: Uri?) {
-        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(
-            Intent.EXTRA_SUBJECT, R.string.mail_subject.format(formatCurrentTime())
-        ).putExtra(Intent.EXTRA_TEXT, R.string.mail_body.format(dumpEnvInfo()))
-            .putExtra(Intent.EXTRA_EMAIL, arrayOf("webackup.feedback@gmail.com"))
-        if (file != null) {
-            intent.putExtra(Intent.EXTRA_STREAM, file)
-            val resInfoList = app.packageManager.queryIntentActivities(
-                intent, PackageManager.MATCH_DEFAULT_ONLY
-            )
-            for (resolveInfo in resInfoList) {
-                val packageName = resolveInfo.activityInfo.packageName
-                app.grantUriPermission(packageName, file, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-        }
-        app.launchIntentSafely(intent)
-    }
+    /** Placeholder: the feedback email is no longer opened. */
+    fun feedbackByEmail(file: Uri?) = Unit
 
-    fun feedbackErrorByEmail(error: String) {
-        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(
-            Intent.EXTRA_SUBJECT, R.string.mail_subject.format(formatCurrentTime())
-        ).putExtra(Intent.EXTRA_TEXT, R.string.mail_body.format(dumpEnvInfo() + "\n" + error))
-            .putExtra(Intent.EXTRA_EMAIL, arrayOf("webackup.feedback@gmail.com"))
-        app.launchIntentSafely(intent)
-    }
+    /** Placeholder: the feedback email is no longer opened. */
+    fun feedbackErrorByEmail(error: String) = Unit
 }

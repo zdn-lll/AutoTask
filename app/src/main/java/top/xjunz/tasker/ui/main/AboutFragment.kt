@@ -181,17 +181,7 @@ class AboutFragment : BaseFragment<FragmentAboutBinding>(), ScrollTarget,
         }
         when (option) {
             MainOption.Feedback -> {
-                val menu = PopupMenu(requireContext(), view, Gravity.END)
-                menu.inflate(R.menu.feedbacks)
-                menu.setOnMenuItemClickListener {
-                    when (it.itemId) {
-                        R.id.item_feedback_email -> Feedbacks.feedbackByEmail(null)
-
-                        R.id.item_feedback_group -> Feedbacks.addGroup()
-                    }
-                    return@setOnMenuItemClickListener true
-                }
-                menu.show()
+                // 反馈 & 交流：原作者已不再维护，留空占位（入口保留，不发起任何外部连接）
             }
 
             MainOption.About -> {
