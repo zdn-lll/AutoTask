@@ -28,10 +28,13 @@ class ApplicationActionRegistry(id: Int) : AppletOptionRegistry(id) {
 
     @AppletOrdinal(0x0000)
     val forceStopApp = appletOption(R.string.format_force_stop) {
-        simpleSingleArgAction<ComponentInfoWrapper> {
-            checkNotNull(it)
+        simpleSingleArgAction<Any> {
+            // 1.4.7 `na.u`: the app argument may be either a ComponentInfoWrapper (reference)
+            // or a plain package name string (value); accept both.
+            val pkg = if (it is ComponentInfoWrapper) it.packageName else it?.toString()
+            checkNotNull(pkg)
             if (isPrivilegedProcess) {
-                ActivityManagerBridge.forceStopPackage(it.packageName)
+                ActivityManagerBridge.forceStopPackage(pkg)
                 true
             } else {
                 false
