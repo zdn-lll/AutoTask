@@ -5,6 +5,7 @@
 package top.xjunz.tasker.task.inspector.overlay
 
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -33,17 +34,29 @@ abstract class FloatingInspectorOverlay<B : ViewDataBinding>(val inspector: Floa
         windowManager.updateViewLayout(rootView, layoutParams)
     }
 
+    /**
+     * The visible display frame of this overlay (1.4.7 `FloatingAssistantOverlay.windowRect`).
+     * It excludes the navigation bar and other system insets, so drag clamping keeps the
+     * floating assistant inside the usable area instead of the raw display bounds.
+     */
+    private val windowRect = Rect()
+
+    private fun updateWindowRect() {
+        rootView.getWindowVisibleDisplayFrame(windowRect)
+    }
+
     protected fun offsetViewInWindow(offsetX: Int, offsetY: Int) {
         check(layoutParams.gravity == Gravity.CENTER)
+        updateWindowRect()
         layoutParams.x = MathUtils.clamp(
             layoutParams.x + offsetX,
-            rootView.width / 2 - vm.windowWidth / 2,
-            vm.windowWidth / 2 - rootView.width / 2
+            rootView.width / 2 - windowRect.width() / 2,
+            windowRect.width() / 2 - rootView.width / 2
         )
         layoutParams.y = MathUtils.clamp(
             layoutParams.y + offsetY,
-            rootView.height / 2 - vm.windowHeight / 2,
-            vm.windowHeight / 2 - rootView.height / 2
+            rootView.height / 2 - windowRect.height() / 2,
+            windowRect.height() / 2 - rootView.height / 2
         )
         updateViewLayout()
     }
@@ -114,6 +127,7 @@ abstract class FloatingInspectorOverlay<B : ViewDataBinding>(val inspector: Floa
     fun init() {
         modifyLayoutParams(layoutParams)
         createOverlayView()
+        updateWindowRect()
         onOverlayInflated()
     }
 
