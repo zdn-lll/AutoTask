@@ -186,6 +186,14 @@ abstract class Applet {
     var minApiLevel: Int = -1
 
     /**
+     * 1.4.7 flag 0x200: this applet has been marked broken on the current device (e.g. its
+     * event cannot be observed here), so it can never work.
+     *
+     * @see StaticError.ERR_BROKEN
+     */
+    var isBroken = false
+
+    /**
      * Get the id of the registry where the applet is created.
      */
     inline val registryId get() = id ushr 16 and 0xFF
@@ -246,7 +254,7 @@ abstract class Applet {
                 return StaticError.ERR_NOT_REACHABLE
             }
         }
-        if (minApiLevel > 0 && Build.VERSION.SDK_INT < minApiLevel) {
+        if (isBroken || (minApiLevel > 0 && Build.VERSION.SDK_INT < minApiLevel)) {
             return StaticError.ERR_BROKEN
         }
         return StaticError.ERR_NONE

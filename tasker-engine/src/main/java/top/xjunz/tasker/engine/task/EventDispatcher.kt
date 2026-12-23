@@ -19,6 +19,12 @@ abstract class EventDispatcher {
 
     abstract fun onRegistered()
 
+    /**
+     * 1.4.7 `p()[I`: the event types this dispatcher cannot observe on this device
+     * (e.g. the network callback failed to register).
+     */
+    open fun getDisabledEvents(): IntArray? = null
+
     open fun addCallback(callback: Callback) {
         callbacks.add(callback)
     }

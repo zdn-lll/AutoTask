@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (c) 2023 xjunz. All rights reserved.
  */
 
@@ -74,6 +74,17 @@ internal class StaticErrorTest {
     fun appletRequiringHigherApiLevelIsBroken() {
         val root = RootFlow()
         val leaf = DSLApplet().apply { minApiLevel = 100 }
+        root.add(leaf)
+        root.buildHierarchy()
+        val error = root.performStaticCheck()
+        assertSame(leaf, error?.victim)
+        assertEquals(StaticError.ERR_BROKEN, error?.code)
+    }
+
+    @Test
+    fun markedBrokenAppletIsBroken() {
+        val root = RootFlow()
+        val leaf = DSLApplet().apply { isBroken = true }
         root.add(leaf)
         root.buildHierarchy()
         val error = root.performStaticCheck()

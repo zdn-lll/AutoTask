@@ -45,4 +45,15 @@ class MetaEventDispatcher : EventDispatcher() {
     override fun onRegistered() {
         // no-op
     }
+
+    /**
+     * 1.4.7 `ib.g.p()[I`: aggregate the disabled event types reported by every dispatcher.
+     */
+    override fun getDisabledEvents(): IntArray? {
+        val disabled = LinkedHashSet<Int>()
+        allDispatchers.values.forEach { dispatcher ->
+            dispatcher.getDisabledEvents()?.let { disabled.addAll(it.toList()) }
+        }
+        return if (disabled.isEmpty()) null else disabled.toIntArray()
+    }
 }

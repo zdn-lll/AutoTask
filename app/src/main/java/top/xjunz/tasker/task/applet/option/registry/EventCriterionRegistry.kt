@@ -25,6 +25,18 @@ class EventCriterionRegistry(id: Int) : AppletOptionRegistry(id) {
 
     private fun eventFilterOption(event: Int, label: Int) = appletOption(label) {
         EventFilter(event)
+    }.also { it.eventId = event }
+
+    /**
+     * 1.4.7 `ma.q.markEventsAsBroken`: mark the event options whose events cannot be observed
+     * on this device, so applets created from them are statically flagged as broken.
+     */
+    fun markEventsAsBroken(events: IntArray) {
+        getAllOptions().forEach { option ->
+            if (option.eventId != -1 && option.eventId in events) {
+                option.isBroken = true
+            }
+        }
     }
 
     @AppletOrdinal(0x0000)

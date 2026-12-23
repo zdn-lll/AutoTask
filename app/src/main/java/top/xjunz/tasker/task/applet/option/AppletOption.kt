@@ -205,6 +205,18 @@ class AppletOption(
     var minApiLevel: Int = -1
 
     /**
+     * 1.4.7: the event type this option listens to, used to match the disabled events reported
+     * by the event dispatcher. -1 for non-event options.
+     */
+    var eventId: Int = -1
+
+    /**
+     * 1.4.7 flag 0x200: this option has been marked broken on the current device (e.g. its
+     * event cannot be observed). Applets created from it get [Applet.isBroken] set.
+     */
+    var isBroken = false
+
+    /**
      * The index in all categories.
      */
     val categoryIndex: Int get() = categoryId ushr 8
@@ -341,6 +353,7 @@ class AppletOption(
             it.isInverted = isInverted
             it.isInvertible = isInvertible
             it.minApiLevel = minApiLevel
+            it.isBroken = isBroken
             if (initialValues.isNotEmpty()) {
                 it.values = arrayMapOf(*initialValues)
             }

@@ -13,6 +13,7 @@ import top.xjunz.tasker.engine.applet.base.AppletResult
 import top.xjunz.tasker.engine.runtime.TaskRuntime
 import top.xjunz.tasker.engine.task.XTask
 import top.xjunz.tasker.task.applet.flow.ref.ComponentInfoWrapper
+import top.xjunz.tasker.task.applet.option.AppletOptionFactory
 import top.xjunz.tasker.task.event.A11yEventDispatcher
 import top.xjunz.tasker.task.event.DeviceEventDispatcher
 import top.xjunz.tasker.task.event.MetaEventDispatcher
@@ -88,6 +89,12 @@ interface AutomatorService {
         //eventDispatcher.registerEventDispatcher(ClipboardEventDispatcher())
         eventDispatcher.addCallback(residentTaskScheduler)
         eventDispatcher.addCallback(oneshotTaskScheduler)
+        // 1.4.7: the dispatchers report the events they cannot observe on this device; the
+        // matching event options are marked broken so the static check flags them.
+        eventDispatcher.getDisabledEvents()?.let { disabled ->
+            AppletOptionFactory.preloadIfNeeded()
+            AppletOptionFactory.eventRegistry.markEventsAsBroken(disabled)
+        }
     }
 
     fun prepareWorkerMode(acquireWakeLock: Boolean) {

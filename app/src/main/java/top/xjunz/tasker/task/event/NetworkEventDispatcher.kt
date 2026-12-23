@@ -105,12 +105,32 @@ class NetworkEventDispatcher : EventDispatcher() {
 
     override fun destroy() {
         handler.removeCallbacks(delayedRefresh)
-        cm.unregisterNetworkCallback(networkCallback)
+        if (!registrationFailed) {
+            cm.unregisterNetworkCallback(networkCallback)
+        }
     }
+
+    private var registrationFailed = false
 
     override fun onRegistered() {
         isNetworkAvailable = currentNetworkAvailable()
         currentWifiSSID = ConnectivityManagerBridge.getCurrentConnectedWifiSSID()
-        cm.registerDefaultNetworkCallback(networkCallback)
+        try {
+            cm.registerDefaultNetworkCallback(networkCallback)
+            registrationFailed = false
+        } catch (t: Throwable) {
+            // 1.4.7 ib.i.p(): if the network callback cannot be registered, the network events
+            // will never fire on this device.
+            registrationFailed = true
+        }
+    }
+
+    override fun getDisabledEvents(): IntArray? {
+        return if (registrationFailed) {
+            intArrayOf(
+                Event.EVENT_ON_NETWORK_AVAILABLE,
+                Event.EVENT_ON_NETWORK_UNAVAILABLE
+            )
+        } else null
     }
 }

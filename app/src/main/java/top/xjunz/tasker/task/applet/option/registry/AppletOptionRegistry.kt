@@ -90,6 +90,8 @@ abstract class AppletOptionRegistry(val id: Int) {
         return@lazy ret
     }
 
+    fun getAllOptions(): List<AppletOption> = allOptions
+
     fun createAppletFromId(id: Int): Applet {
         return allOptions.firstOrNull { it.appletId == id }?.yield()
             ?: error("Unknown applet id 0x${id.toString(16)} in registry ${javaClass.simpleName} (id=$this)")
