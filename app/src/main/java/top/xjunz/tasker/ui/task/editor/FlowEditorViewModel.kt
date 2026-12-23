@@ -111,6 +111,11 @@ class FlowEditorViewModel(states: SavedStateHandle) : FlowViewModel(states) {
 
     var isTestRunning: Boolean = false
 
+    /**
+     * 1.4.7 `vm.Q == 2`: a test run has finished and its result (snapshots) can be inspected.
+     */
+    var hasTestRunResult: Boolean = false
+
     var ignoreRepeatedTitle = false
 
     private fun multiSelect(applet: Applet) {

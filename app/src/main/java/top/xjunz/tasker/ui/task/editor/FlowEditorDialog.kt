@@ -424,7 +424,9 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                 val showTutorial =
                     it.isEmpty() && vm.isRoot && !vm.isReadyOnly && !vm.isInTestMode &&
                             !vm.isSelectingReferent
-                binding.ibMenu.isVisible = it.isNotEmpty() || showTutorial
+                val showTestHistory = it.isEmpty() && vm.isInTestMode && vm.hasTestRunResult &&
+                        !vm.isSelectingReferent
+                binding.ibMenu.isVisible = it.isNotEmpty() || showTutorial || showTestHistory
                 if (it.isNotEmpty()) {
                     binding.ibMenu.setIconResource(R.drawable.ic_menu_24px)
                     binding.ibMenu.setContentDescriptionAndTooltip(R.string.more.text)
@@ -441,6 +443,8 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
                     binding.ibMenu.setNoDoubleClickListener {
                         RuleTutorialDialog.show(requireContext(), childFragmentManager)
                     }
+                } else if (showTestHistory) {
+                    showTestHistoryEntry()
                 }
             }
         }
@@ -504,23 +508,25 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
             }
         }
         observeNotNull(gvm.currentSnapshotIndex) {
-            if (!vm.isInTrackMode) return@observeNotNull
+            if (!vm.isInTrackMode && !vm.isInTestMode) return@observeNotNull
             val snapshot = gvm.allSnapshots.require()[it]
             if (gvm.currentSnapshot !== snapshot) {
                 gvm.currentSnapshot = snapshot
             }
-            binding.tvHeaderTitle.text = R.string.format_task_snapshots.format(
-                it + 1, gvm.allSnapshots.require().size
-            )
-            binding.tvHeaderDesc.text = R.string.format_task_snapshot_info_1.formatAsHtml(
-                snapshot.startTimestamp.formatTime(),
-                if (snapshot.isRunning) "-" else snapshot.endTimestamp.formatTime(),
-                if (snapshot.isRunning) R.string.running.str
-                else if (snapshot.isSuccessful) R.string.succeeded.str
-                else R.string.failed.str,
-                if (snapshot.isRunning) "-"
-                else formatMinSecMills(snapshot.endTimestamp - snapshot.startTimestamp)
-            )
+            if (vm.isInTrackMode) {
+                binding.tvHeaderTitle.text = R.string.format_task_snapshots.format(
+                    it + 1, gvm.allSnapshots.require().size
+                )
+                binding.tvHeaderDesc.text = R.string.format_task_snapshot_info_1.formatAsHtml(
+                    snapshot.startTimestamp.formatTime(),
+                    if (snapshot.isRunning) "-" else snapshot.endTimestamp.formatTime(),
+                    if (snapshot.isRunning) R.string.running.str
+                    else if (snapshot.isSuccessful) R.string.succeeded.str
+                    else R.string.failed.str,
+                    if (snapshot.isRunning) "-"
+                    else formatMinSecMills(snapshot.endTimestamp - snapshot.startTimestamp)
+                )
+            }
             adapter.notifyItemRangeChanged(0, adapter.currentList.size)
         }
         doOnEventReceived<Applet>(AppletOption.EVENT_TOGGLE_RELATION) {
@@ -556,7 +562,10 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
 
                     TaskAssistantOverlay.EVENT_INSTANT_RUN_END -> {
                         vm.isTestRunning = false
+                        vm.hasTestRunResult = true
                         updateTestFab()
+                        showTestHistoryEntry()
+                        refreshTestResultSnapshot()
                     }
                 }
             }
@@ -691,6 +700,55 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
         )
     }
 
+    /**
+     * 1.4.7 `vb/o0` state 2 (has result): the header menu turns into a run-history entry
+     * (history icon, tag `snapshots`) which opens the snapshot selector.
+     */
+    private fun showTestHistoryEntry() {
+        if (!vm.isInTestMode || vm.isSelectingReferent || vm.selections.isNotEmpty()) return
+        binding.ibMenu.setOnTouchListener(null)
+        binding.ibMenu.isVisible = true
+        binding.ibMenu.setIconResource(R.drawable.baseline_history_24)
+        binding.ibMenu.setContentDescriptionAndTooltip(R.string.snapshots.text)
+        binding.ibMenu.setNoDoubleClickListener { openTestRunHistory() }
+    }
+
+    private fun openTestRunHistory() {
+        if (!gvm.allSnapshots.isNull()) {
+            TaskSnapshotSelectorDialog().show(childFragmentManager)
+            return
+        }
+        lifecycleScope.launch(Dispatchers.Default) {
+            val snapshots = LocalTaskManager.getAllSnapshots(vm.task)
+                .sortedWith(TaskSnapshot.BY_FURTHEST_RUN)
+            gvm.allSnapshots.postValue(snapshots.toTypedArray())
+            gvm.currentSnapshotIndex.postValue(0)
+            launch(Dispatchers.Main) {
+                if (view != null) TaskSnapshotSelectorDialog().show(childFragmentManager)
+            }
+        }
+    }
+
+    /**
+     * 1.4.7 `vb/o0.c(snapshot)`: show the just finished run's result in place, i.e. mark each
+     * rule with its execution result (the same rendering as the run-history page).
+     */
+    private fun refreshTestResultSnapshot() {
+        lifecycleScope.launch(Dispatchers.Default) {
+            val snapshots = LocalTaskManager.getAllSnapshots(vm.task)
+                .sortedWith(TaskSnapshot.BY_FURTHEST_RUN)
+                .toTypedArray()
+            launch(Dispatchers.Main) {
+                if (view == null) return@launch
+                gvm.allSnapshots.value = snapshots
+                if (snapshots.isEmpty()) return@launch
+                gvm.currentSnapshot = snapshots[0]
+                gvm.currentSnapshotIndex.value = 0
+                adapter.notifyItemRangeChanged(0, adapter.currentList.size)
+            }
+        }
+    }
+
     private fun onTestFabClicked() {
         val task = vm.task
         if (vm.isTestRunning) {
@@ -711,7 +769,12 @@ class FlowEditorDialog : BaseDialogFragment<DialogFlowEditorBinding>() {
             override fun onTaskCompleted(isSuccessful: Boolean) {
                 Handler(Looper.getMainLooper()).post {
                     vm.isTestRunning = false
-                    if (view != null) updateTestFab()
+                    vm.hasTestRunResult = true
+                    if (view != null) {
+                        updateTestFab()
+                        showTestHistoryEntry()
+                        refreshTestResultSnapshot()
+                    }
                     toast(
                         R.string.format_task_finished.format(
                             (if (isSuccessful) R.string.succeeded else R.string.failed).str

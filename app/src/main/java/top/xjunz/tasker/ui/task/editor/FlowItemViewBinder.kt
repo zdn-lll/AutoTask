@@ -212,7 +212,7 @@ class FlowItemViewBinder(private val vm: FlowEditorViewModel) {
                 tvComment.text = (R.string.comment.text.bold() + applet.comment!!)
                     .quoted(ColorScheme.colorTertiaryContainer)
             }
-            if (vm.isInTrackMode && gvm.currentSnapshot != null) {
+            if ((vm.isInTrackMode || vm.isInTestMode) && gvm.currentSnapshot != null) {
                 val snapshot = gvm.currentSnapshot!!
                 val succeeded = snapshot.succeededApplets.contains(applet)
                 val failure = snapshot.failedApplets[applet]
