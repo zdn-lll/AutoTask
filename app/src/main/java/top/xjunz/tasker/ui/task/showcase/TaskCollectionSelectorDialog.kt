@@ -26,5 +26,9 @@ class TaskCollectionSelectorDialog : BaseBottomSheetDialog<DialogTaskCollectionS
             TaskListDialog().setPreloadTaskMode().show(requireActivity().supportFragmentManager)
             dismiss()
         }
+        binding.containerOnlineTasks.setNoDoubleClickListener {
+            OnlineTaskDialog().show(requireActivity().supportFragmentManager)
+            dismiss()
+        }
     }
 }
