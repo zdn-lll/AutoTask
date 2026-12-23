@@ -339,6 +339,85 @@ class XTask : ValueRegistry() {
         fun onTaskFinished(runtime: TaskRuntime) {}
     }
 
+    /**
+     * 1.4.7 `XTask.Metadata.DeviceInfo` (`di`): the device on which a remote task was authored.
+     * Serialized only for remote tasks; brand and model are the only required fields there.
+     */
+    @Serializable
+    data class DeviceInfo(
+        @SerialName("api") var apiLevel: Int = -1,
+        @SerialName("br") var brand: String = "",
+        @SerialName("mo") var model: String = "",
+        @SerialName("sw") var screenWidth: Int = -1,
+        @SerialName("sh") var screenHeight: Int = -1,
+    ) : Parcelable {
+
+        constructor(parcel: Parcel) : this(
+            parcel.readInt(),
+            parcel.readString() ?: "",
+            parcel.readString() ?: "",
+            parcel.readInt(),
+            parcel.readInt()
+        )
+
+        override fun writeToParcel(parcel: Parcel, flags: Int) {
+            parcel.writeInt(apiLevel)
+            parcel.writeString(brand)
+            parcel.writeString(model)
+            parcel.writeInt(screenWidth)
+            parcel.writeInt(screenHeight)
+        }
+
+        override fun describeContents(): Int {
+            return 0
+        }
+
+        companion object CREATOR : Parcelable.Creator<DeviceInfo> {
+            override fun createFromParcel(parcel: Parcel): DeviceInfo {
+                return DeviceInfo(parcel)
+            }
+
+            override fun newArray(size: Int): Array<DeviceInfo?> {
+                return arrayOfNulls(size)
+            }
+        }
+    }
+
+    /**
+     * 1.4.7 `XTask.Metadata.LocalInfo` (`li`): local import bookkeeping of a remote task.
+     * [ordinal] is the position in the online task list, [importTimestamp] the last import time.
+     */
+    @Serializable
+    data class LocalInfo(
+        @SerialName("o") var ordinal: Int = -1,
+        @SerialName("it") var importTimestamp: Long = -1,
+    ) : Parcelable {
+
+        constructor(parcel: Parcel) : this(parcel.readInt(), parcel.readLong())
+
+        override fun writeToParcel(parcel: Parcel, flags: Int) {
+            parcel.writeInt(ordinal)
+            parcel.writeLong(importTimestamp)
+        }
+
+        override fun describeContents(): Int {
+            return 0
+        }
+
+        companion object CREATOR : Parcelable.Creator<LocalInfo> {
+            override fun createFromParcel(parcel: Parcel): LocalInfo {
+                return LocalInfo(parcel)
+            }
+
+            override fun newArray(size: Int): Array<LocalInfo?> {
+                return arrayOfNulls(size)
+            }
+        }
+    }
+
+    /**
+     * 1.4.7 `XTask.Metadata` (`ba.x`), same serial names and declaration order.
+     */
     @Serializable
     data class Metadata(
         @SerialName("ti") var title: String,
@@ -355,7 +434,13 @@ class XTask : ValueRegistry() {
 
         @SerialName("a") var author: String? = null,
 
+        /** Author contact information (AutoTask 1.4.x). Part of the task checksum. */
+        @SerialName("aci") var authorContactInfo: String? = null,
+
         @SerialName("p") var isPreload: Boolean = false,
+
+        /** Whether the task was downloaded from the online task list (AutoTask 1.4.x). */
+        @SerialName("ir") var isRemote: Boolean = false,
 
         /**
          * Do not set the default version to BuildConfig.VERSION_CODE, because old version
@@ -364,11 +449,23 @@ class XTask : ValueRegistry() {
          */
         @SerialName("v") var version: Int = 0,
 
-        /** Author contact information (AutoTask 1.4.x). Part of the task checksum. */
-        @SerialName("aci") var authorContactInfo: String? = null,
+        /** Device the task was authored on (AutoTask 1.4.x, remote tasks only). */
+        @SerialName("di") var deviceInfo: DeviceInfo? = null,
+
+        /** Remote task key: `<internalName>/latest.xtsk` (AutoTask 1.4.x). */
+        @SerialName("in") var internalName: String? = null,
 
         /** Task id (AutoTask 1.4.x). Part of the task checksum. */
         @SerialName("tid") var tid: String? = null,
+
+        /** Revision of a remote task as published by its author (AutoTask 1.4.x). */
+        @SerialName("tv") var taskVersion: Int = -1,
+
+        /** Local import bookkeeping of a remote task (AutoTask 1.4.x). */
+        @SerialName("li") var localInfo: LocalInfo? = null,
+
+        /** The tid this task had before it was imported as a new task (AutoTask 1.4.x). */
+        @SerialName("previousTid") var previousTid: String? = null,
     ) : Parcelable {
 
         inline val identifier get() = checksum.toString().md5.substring(0, 7)
@@ -383,9 +480,15 @@ class XTask : ValueRegistry() {
             parcel.readLong(),
             parcel.readLong(),
             parcel.readString(),
+            parcel.readString(),
+            parcel.readByte() != 0.toByte(),
             parcel.readByte() != 0.toByte(),
             parcel.readInt(),
+            parcel.readParcelable(DeviceInfo::class.java.classLoader),
             parcel.readString(),
+            parcel.readString(),
+            parcel.readInt(),
+            parcel.readParcelable(LocalInfo::class.java.classLoader),
             parcel.readString()
         )
 
@@ -397,10 +500,16 @@ class XTask : ValueRegistry() {
             parcel.writeLong(modificationTimestamp)
             parcel.writeLong(checksum)
             parcel.writeString(author)
-            parcel.writeByte(if (isPreload) 1 else 0)
-            parcel.writeInt(version)
             parcel.writeString(authorContactInfo)
+            parcel.writeByte(if (isPreload) 1 else 0)
+            parcel.writeByte(if (isRemote) 1 else 0)
+            parcel.writeInt(version)
+            parcel.writeParcelable(deviceInfo, flags)
+            parcel.writeString(internalName)
             parcel.writeString(tid)
+            parcel.writeInt(taskVersion)
+            parcel.writeParcelable(localInfo, flags)
+            parcel.writeString(previousTid)
         }
 
         override fun describeContents(): Int {
