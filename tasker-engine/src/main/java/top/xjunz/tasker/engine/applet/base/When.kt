@@ -15,6 +15,13 @@ open class When : ControlFlow() {
 
     override val requiredIndex: Int = 1
 
+    /**
+     * 1.4.7 flag 0x40 on `whenFlow`: a failed top-level condition terminates the whole task.
+     *
+     * @see onPostApply
+     */
+    override val terminatesTaskOnFailure: Boolean = true
+
     override fun staticCheckMyself(): Int {
         if (requireParent().getOrNull(index + 1) == null) {
             return StaticError.ERR_WHEN_NO_FELLOW

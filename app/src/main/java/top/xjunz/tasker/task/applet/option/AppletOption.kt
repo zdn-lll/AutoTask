@@ -340,6 +340,7 @@ class AppletOption(
             it.name = name
             it.isInverted = isInverted
             it.isInvertible = isInvertible
+            it.minApiLevel = minApiLevel
             if (initialValues.isNotEmpty()) {
                 it.values = arrayMapOf(*initialValues)
             }

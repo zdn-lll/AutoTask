@@ -33,11 +33,29 @@ class StaticError(val victim: Applet, val code: Int, val arg: String? = null) {
         const val ERR_ELSEIF_NOT_FOLLOWING_DO = 3
         const val ERR_WHEN_NO_FELLOW = 4
 
+        /**
+         * 1.4.7 `v9.f.f()`, prompt_not_reachable: the previous peer rule terminates the task
+         * once it fails, so this "otherwise" rule can never be reached.
+         */
+        const val ERR_NOT_REACHABLE = 6
+
+        /**
+         * 1.4.7 `v9.f.f()`, prompt_broken: this rule does not work on the current device
+         * (marked broken, or it requires a higher API level).
+         */
+        const val ERR_BROKEN = 7
+
         const val PROMPT_ADD_INSIDE = 0
 
         const val PROMPT_ADD_BEFORE = 1
         const val PROMPT_ADD_AFTER = 2
         const val PROMPT_RESET_REFERENCE = 3
+
+        /**
+         * 1.4.7: these errors have no quick fix action; the user must edit the rule itself.
+         */
+        const val PROMPT_NOT_REACHABLE = 4
+        const val PROMPT_BROKEN = 5
     }
 
     val prompt: Int by lazy {
@@ -45,6 +63,8 @@ class StaticError(val victim: Applet, val code: Int, val arg: String? = null) {
             ERR_FLOW_NO_ELEMENT -> PROMPT_ADD_INSIDE
             ERR_WHEN_NO_FELLOW, ERR_IF_NOT_FOLLOWED_BY_DO -> PROMPT_ADD_AFTER
             ERR_INVALID_REFERENCE -> PROMPT_RESET_REFERENCE
+            ERR_NOT_REACHABLE -> PROMPT_NOT_REACHABLE
+            ERR_BROKEN -> PROMPT_BROKEN
             else -> illegalArgument()
         }
     }

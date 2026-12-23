@@ -84,6 +84,8 @@
         <item>请在该规则前添加规则</item>
         <item>请在该规则后添加规则</item>
         <item>请在该规则后添加规则</item>
+        <item>此规则始终不会被执行，因为它的前一条规则失败后会使任务终止。 请修改前一条规则或者修改该规则的条件不为【否则】。</item>
+        <item>此规则无法在此设备上正常工作，请将其替换或移除。</item>
     </string-array>
     <string-array name="swipe_metrics_hints">
         <item>滑动方向</item>

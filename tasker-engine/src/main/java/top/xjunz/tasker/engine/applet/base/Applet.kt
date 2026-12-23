@@ -4,6 +4,7 @@
 
 package top.xjunz.tasker.engine.applet.base
 
+import android.os.Build
 import androidx.annotation.CheckResult
 import top.xjunz.shared.utils.illegalArgument
 import top.xjunz.shared.utils.unsupportedOperation
@@ -171,6 +172,20 @@ abstract class Applet {
     open val supportsAnywayRelation: Boolean = false
 
     /**
+     * 1.4.7 flag 0x40: once this applet fails, the task is terminated (e.g. [When]). A rule that
+     * relies on its failure (an "otherwise" rule) can never be reached then.
+     *
+     * @see StaticError.ERR_NOT_REACHABLE
+     */
+    open val terminatesTaskOnFailure: Boolean = false
+
+    /**
+     * 1.4.7: the minimum API level required by this applet, copied from the option definition.
+     * -1 means no restriction.
+     */
+    var minApiLevel: Int = -1
+
+    /**
      * Get the id of the registry where the applet is created.
      */
     inline val registryId get() = id ushr 16 and 0xFF
@@ -217,6 +232,24 @@ abstract class Applet {
 
     fun requireParent() = requireNotNull(parent) {
         "Parent not found!"
+    }
+
+    /**
+     * 1.4.7 `v9.f.f()`: per-applet static checks shared by every applet (not only flows).
+     *
+     * @return one of the error codes in [StaticError], or [StaticError.ERR_NONE]
+     */
+    open fun staticCheckMyself(): Int {
+        if (relation == REL_OR && supportsAnywayRelation) {
+            val prev = parent?.getOrNull(index - 1)
+            if (prev != null && prev.terminatesTaskOnFailure) {
+                return StaticError.ERR_NOT_REACHABLE
+            }
+        }
+        if (minApiLevel > 0 && Build.VERSION.SDK_INT < minApiLevel) {
+            return StaticError.ERR_BROKEN
+        }
+        return StaticError.ERR_NONE
     }
 
     open fun toggleRelation() {

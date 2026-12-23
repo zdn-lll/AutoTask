@@ -86,30 +86,38 @@ open class Flow(private val elements: MutableList<Applet> = ArrayList()) : Apple
     }
 
     open fun performStaticCheck(): StaticError? {
+        // 1.4.7 v9.w.R(): a disabled flow is treated as removed, so do not check it.
+        if (!isEnabled) return null
         val errorCode = staticCheckMyself()
         if (errorCode != StaticError.ERR_NONE) {
             return StaticError(this, errorCode)
         }
-        forEach {
-            if (it is Flow) {
-                val error = it.performStaticCheck()
-                if (error != null) {
-                    return error
-                }
+        for (child in this) {
+            if (!child.isEnabled) continue
+            val error = if (child is Flow) {
+                child.performStaticCheck()
+            } else {
+                // 1.4.7 v9.w.R(): non-flow children are checked through v9.f.f() as well, so the
+                // unreachable/broken checks apply to every rule.
+                val code = child.staticCheckMyself()
+                if (code != StaticError.ERR_NONE) StaticError(child, code) else null
+            }
+            if (error != null) {
+                return error
             }
         }
         return null
     }
 
     @CallSuper
-    protected open fun staticCheckMyself(): Int {
+    override fun staticCheckMyself(): Int {
         // Code layer checks: find bugs
         check(size <= maxSize)
         // User layer checks: find improper operations
         if (requiredSize != 0 && isEmpty()) {
             return StaticError.ERR_FLOW_NO_ELEMENT
         }
-        return StaticError.ERR_NONE
+        return super.staticCheckMyself()
     }
 
     final override suspend fun apply(runtime: TaskRuntime): AppletResult {
