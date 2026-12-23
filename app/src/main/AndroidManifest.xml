@@ -38,6 +38,7 @@
     <application
         android:name=".App"
         android:allowBackup="true"
+        android:directBootAware="true"
         android:enableOnBackInvokedCallback="true"
         android:hasFragileUserData="true"
         android:icon="@mipmap/ic_launcher"
@@ -102,6 +103,7 @@
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
+            android:directBootAware="true"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"
@@ -131,11 +133,13 @@
 
         <service
             android:name=".service.StandbyForegroundService"
+            android:directBootAware="true"
             android:exported="false"
             android:foregroundServiceType="shortService" />
 
         <receiver
             android:name=".autostart.AutoStarter"
+            android:directBootAware="true"
             android:enabled="false"
             android:exported="true">
             <intent-filter>

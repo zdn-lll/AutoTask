@@ -8,6 +8,8 @@ import android.app.Application
 import android.content.SharedPreferences
 import android.content.res.Resources.Theme
 import android.os.Build
+import android.os.UserManager
+import androidx.core.content.edit
 import androidx.lifecycle.MutableLiveData
 import com.microsoft.appcenter.AppCenter
 import com.microsoft.appcenter.analytics.Analytics
@@ -48,6 +50,8 @@ class App : Application() {
             private set
 
         private const val SHARED_FILE_CACHE_SUBDIR_NAME = "share"
+
+        private const val PREF_MIGRATED_TO_DPS = "migrated_to_dps"
     }
 
     fun setAppTheme(theme: Theme) {
@@ -79,13 +83,33 @@ class App : Application() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             HiddenApiBypass.addHiddenApiExemptions("")
         }
-        PremiumMixin.premiumContextStoragePath =
-            File(getExternalFilesDir(""), PremiumMixin.PREMIUM_CONTEXT_FILE_NAME).path
-        PremiumMixin.loadPremiumFromFileSafely()
+        // Direct boot (1.4.7 directBootAware): external storage is not mounted before the
+        // user unlocks, so getExternalFilesDir() can be null there.
+        getExternalFilesDir("")?.let {
+            PremiumMixin.premiumContextStoragePath =
+                File(it, PremiumMixin.PREMIUM_CONTEXT_FILE_NAME).path
+            PremiumMixin.loadPremiumFromFileSafely()
+        }
     }
 
+    /**
+     * 1.4.7 `GlobalPreferences.init()`: the global preferences live in device-protected storage
+     * and are migrated out of the credential-encrypted storage once, so that the boot receiver
+     * and the standby service can read them before the user unlocks the device.
+     */
     fun sharedPrefsOf(name: String): SharedPreferences {
-        return getSharedPreferences(name, MODE_PRIVATE)
+        val dp = createDeviceProtectedStorageContext()
+        var prefs = dp.getSharedPreferences(name, MODE_PRIVATE)
+        if (name == "global" && !prefs.getBoolean(PREF_MIGRATED_TO_DPS, false)) {
+            val unlocked = getSystemService(UserManager::class.java)?.isUserUnlocked ?: true
+            if (unlocked) {
+                if (runCatching { dp.moveSharedPreferencesFrom(this, name) }.getOrDefault(false)) {
+                    prefs = dp.getSharedPreferences(name, MODE_PRIVATE)
+                }
+                prefs.edit().putBoolean(PREF_MIGRATED_TO_DPS, true).apply()
+            }
+        }
+        return prefs
     }
 }
 
