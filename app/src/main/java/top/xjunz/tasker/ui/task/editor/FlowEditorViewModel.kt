@@ -37,6 +37,7 @@ import top.xjunz.tasker.ktx.toast
 import top.xjunz.tasker.task.applet.flow.PreloadFlow
 import top.xjunz.tasker.task.applet.option.AppletOptionFactory
 import top.xjunz.tasker.task.applet.option.descriptor.ArgumentDescriptor
+import top.xjunz.tasker.task.applet.option.descriptor.ValueDescriptor
 import top.xjunz.tasker.task.editor.AppletReferenceEditor
 import top.xjunz.tasker.task.storage.TaskStorage
 import top.xjunz.tasker.ui.task.showcase.TaskCreatorDialog
@@ -347,11 +348,69 @@ class FlowEditorViewModel(states: SavedStateHandle) : FlowViewModel(states) {
         check(replacements.isNotEmpty())
         val parent = target.requireParent()
         val index = target.index
+        if (replacements.size == 1) {
+            carryOverOnReplace(target, replacements[0])
+        }
         parent.removeAt(index)
         parent.addAll(index, replacements)
         replacements.forEach { it.parent = parent }
         updateChildrenIndexesIfNeeded(parent)
         notifyFlowChanged()
+    }
+
+    /**
+     * 1.4.7 wb/m.e 的「替换为」状态继承：只有当新规则与原规则都是【如果】，或两者来自同一个
+     * 注册表时才把原规则的子规则、类型兼容的参数/引用/结果名以及关系位（支持【无论如何】时）
+     * 过继给新规则。1.4.6 收窄了这个条件：把【那么】替换成【如果】时不再把【那么】的子规则
+     * 带进【如果】里（两者注册表不同、也不都是【如果】）。
+     */
+    private fun carryOverOnReplace(target: Applet, replacement: Applet) {
+        val bothIf = target is If && replacement is If
+        if (!bothIf && target.registryId != replacement.registryId) return
+        if (target !is Flow || replacement !is Flow) return
+        replacement.addAll(target)
+        replacement.forEachIndexed { index, child ->
+            child.parent = replacement
+            child.index = index
+        }
+        if (replacement.isEmpty()) return
+        val oldOption = AppletOptionFactory.findOption(target) ?: return
+        val newOption = AppletOptionFactory.findOption(replacement) ?: return
+        if (oldOption.arguments.size == newOption.arguments.size) {
+            val values = HashMap<Int, Any>(replacement.values)
+            val references = HashMap<Int, String>(replacement.references)
+            for (i in oldOption.arguments.indices) {
+                if (!isDescriptorCompatible(oldOption.arguments[i], newOption.arguments[i])) continue
+                target.values[i]?.let { values[i] = it }
+                target.references[i]?.let { references[i] = it }
+            }
+            replacement.values = values
+            replacement.references = references
+        }
+        if (oldOption.results.size == newOption.results.size) {
+            val referents = HashMap<Int, String>(replacement.referents)
+            for (i in oldOption.results.indices) {
+                if (!isDescriptorCompatible(oldOption.results[i], newOption.results[i])) continue
+                target.referents[i]?.let { referents[i] = it }
+            }
+            replacement.referents = referents
+        }
+        if (replacement.supportsAnywayRelation && replacement.relation != target.relation) {
+            replacement.relation = target.relation
+        }
+    }
+
+    private fun isDescriptorCompatible(old: ValueDescriptor, new: ValueDescriptor): Boolean {
+        if (old.valueType != new.valueType) return false
+        if (old.variantValueType != new.variantValueType) return false
+        if (old.isCollection != new.isCollection) return false
+        if (old is ArgumentDescriptor && new is ArgumentDescriptor) {
+            if (old.referenceType != new.referenceType) return false
+            if (old.isReferenceOnly != new.isReferenceOnly) return false
+            if (old.isValueOnly != new.isValueOnly) return false
+            if (old.isOptional != new.isOptional) return false
+        }
+        return true
     }
 
     // 1.3.2: 复制/粘贴规则（1.4.4 支持跨任务）——规则以 AppletDTO 的 JSON 存在剪贴板
