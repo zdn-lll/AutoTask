@@ -44,34 +44,37 @@ class CollapsedBubbleOverlay(
         base.y = vm.bubbleY
     }
 
-    override fun onOverlayInflated() {
-        super.onOverlayInflated()
-        binding.bubbleWrapper.setOnDragListener { state, offsetX, offsetY ->
-            when (state) {
-                FloatingDraggableLayout.STATE_DRAG_STARTED -> {
-                    trashBinOverlay.layout()
-                    trashBinOverlay.fadeIn()
-                }
-                FloatingDraggableLayout.STATE_DRAGGING -> {
-                    offsetViewInWindow(offsetX.toInt(), offsetY.toInt())
-                    vm.bubbleX = layoutParams.x
-                    vm.bubbleY = layoutParams.y
-                    if (trashBinOverlay.isInside(this)) {
-                        desaturate()
-                    } else {
-                        saturate()
-                    }
-                }
-                FloatingDraggableLayout.STATE_DRAG_ENDED -> {
-                    if (trashBinOverlay.isInside(this)) {
-                        rootView.animate().alpha(0F).withEndAction {
-                            a11yAutomatorService.destroyFloatingInspector()
-                        }.start()
-                    }
-                    trashBinOverlay.fadeOut()
+    override fun getDraggableLayout(): FloatingDraggableLayout = binding.bubbleWrapper
+
+    override fun onDragStateChanged(state: Int, dx: Float, dy: Float) {
+        super.onDragStateChanged(state, dx, dy)
+        when (state) {
+            FloatingDraggableLayout.STATE_DRAG_STARTED -> {
+                trashBinOverlay.layout()
+                trashBinOverlay.fadeIn()
+            }
+            FloatingDraggableLayout.STATE_DRAGGING -> {
+                vm.bubbleX = layoutParams.x
+                vm.bubbleY = layoutParams.y
+                if (trashBinOverlay.isInside(this)) {
+                    desaturate()
+                } else {
+                    saturate()
                 }
             }
+            FloatingDraggableLayout.STATE_DRAG_ENDED -> {
+                if (trashBinOverlay.isInside(this)) {
+                    rootView.animate().alpha(0F).withEndAction {
+                        a11yAutomatorService.destroyFloatingInspector()
+                    }.start()
+                }
+                trashBinOverlay.fadeOut()
+            }
         }
+    }
+
+    override fun onOverlayInflated() {
+        super.onOverlayInflated()
         binding.ibCenter.setNoDoubleClickListener {
             if (vm.currentMode eq InspectorMode.COMPONENT) {
                 if (vm.currentComponent.isNull()) {

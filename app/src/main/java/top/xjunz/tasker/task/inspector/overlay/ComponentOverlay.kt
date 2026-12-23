@@ -18,13 +18,10 @@ import top.xjunz.tasker.ui.widget.FloatingDraggableLayout
 class ComponentOverlay(inspector: FloatingInspector) :
     FloatingInspectorOverlay<OverlayComponentBinding>(inspector) {
 
+    override fun getDraggableLayout(): FloatingDraggableLayout = binding.draggableRoot
+
     override fun onOverlayInflated() {
         super.onOverlayInflated()
-        binding.draggableRoot.setOnDragListener { state: Int, offsetX: Float, offsetY: Float ->
-            if (state == FloatingDraggableLayout.STATE_DRAGGING) {
-                offsetViewInWindow(offsetX.toInt(), offsetY.toInt())
-            }
-        }
         rootView.doOnPreDraw {
             layoutParams.y = it.height / 2 - vm.windowHeight / 2
             updateViewLayout()

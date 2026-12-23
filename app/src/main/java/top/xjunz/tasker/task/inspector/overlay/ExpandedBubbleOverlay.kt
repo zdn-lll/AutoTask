@@ -16,6 +16,7 @@ import top.xjunz.tasker.databinding.OverlayBubbleExpandedBinding
 import top.xjunz.tasker.ktx.*
 import top.xjunz.tasker.task.inspector.FloatingInspector
 import top.xjunz.tasker.task.inspector.InspectorMode
+import top.xjunz.tasker.ui.widget.FloatingDraggableLayout
 import top.xjunz.tasker.util.ClickListenerUtil.setNoDoubleClickListener
 
 /**
@@ -30,6 +31,14 @@ class ExpandedBubbleOverlay(inspector: FloatingInspector) :
         base.y = vm.bubbleY
     }
 
+    override fun getDraggableLayout(): FloatingDraggableLayout = binding.draggableRoot
+
+    override fun onDragStateChanged(state: Int, dx: Float, dy: Float) {
+        super.onDragStateChanged(state, dx, dy)
+        vm.bubbleX = layoutParams.x
+        vm.bubbleY = layoutParams.y
+    }
+
     override fun onOverlayInflated() {
         super.onOverlayInflated()
         binding.apply {
@@ -37,11 +46,6 @@ class ExpandedBubbleOverlay(inspector: FloatingInspector) :
             ibLeft.asPointerController(KeyEvent.KEYCODE_DPAD_LEFT)
             ibRight.asPointerController(KeyEvent.KEYCODE_DPAD_RIGHT)
             ibTop.asPointerController(KeyEvent.KEYCODE_DPAD_UP)
-            draggableRoot.setOnDragListener { _, offsetX, offsetY ->
-                offsetViewInWindow(offsetX.toInt(), offsetY.toInt())
-                vm.bubbleX = layoutParams.x
-                vm.bubbleY = layoutParams.y
-            }
             ibConfirm.setNoDoubleClickListener {
                 when (vm.currentMode.require()) {
                     InspectorMode.UI_OBJECT, InspectorMode.UI_OBJECT_INDEXES,

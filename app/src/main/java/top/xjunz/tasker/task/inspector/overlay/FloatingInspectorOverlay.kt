@@ -17,6 +17,7 @@ import androidx.core.view.isVisible
 import androidx.databinding.ViewDataBinding
 import top.xjunz.shared.ktx.casted
 import top.xjunz.tasker.task.inspector.FloatingInspector
+import top.xjunz.tasker.ui.widget.FloatingDraggableLayout
 import top.xjunz.tasker.util.Motions
 import top.xjunz.tasker.util.ReflectionUtil.superClassFirstParameterizedType
 
@@ -113,7 +114,30 @@ abstract class FloatingInspectorOverlay<B : ViewDataBinding>(val inspector: Floa
     }
 
     open fun onOverlayInflated() {
+        updateWindowRect()
         rootView.accessibilityDelegate = this
+        // 1.4.7 FloatingAssistantOverlay: the base class wires the draggable layout to
+        // [onDragStateChanged] so subclasses only override the state handling they need.
+        getDraggableLayout()?.setOnDragListener { state, dx, dy ->
+            onDragStateChanged(state, dx, dy)
+        }
+    }
+
+    /**
+     * 1.4.7 `FloatingAssistantOverlay.getDraggableLayout()`: the draggable layout whose drag
+     * events are dispatched to [onDragStateChanged]. Null means this overlay is not draggable.
+     */
+    open fun getDraggableLayout(): FloatingDraggableLayout? = null
+
+    /**
+     * 1.4.7 `FloatingAssistantOverlay.onDragStateChanged(state, dx, dy)`.
+     * The window rect is refreshed when a drag starts; only dragging moves the window.
+     */
+    open fun onDragStateChanged(state: Int, dx: Float, dy: Float) {
+        when (state) {
+            FloatingDraggableLayout.STATE_DRAG_STARTED -> updateWindowRect()
+            FloatingDraggableLayout.STATE_DRAGGING -> offsetViewInWindow(dx.toInt(), dy.toInt())
+        }
     }
 
     open fun modifyLayoutParams(base: WindowManager.LayoutParams) {
@@ -127,7 +151,7 @@ abstract class FloatingInspectorOverlay<B : ViewDataBinding>(val inspector: Floa
     fun init() {
         modifyLayoutParams(layoutParams)
         createOverlayView()
-        updateWindowRect()
+        // 1.4.7: onOverlayInflated() refreshes windowRect first.
         onOverlayInflated()
     }
 

@@ -104,17 +104,21 @@ class TaskAssistantOverlay(inspector: FloatingInspector) :
         }
     }
 
+    override fun getDraggableLayout(): FloatingDraggableLayout =
+        binding.root as FloatingDraggableLayout
+
+    override fun onDragStateChanged(state: Int, dx: Float, dy: Float) {
+        super.onDragStateChanged(state, dx, dy)
+        vm.bubbleX = layoutParams.x
+        vm.bubbleY = layoutParams.y
+    }
+
     override fun onOverlayInflated() {
         super.onOverlayInflated()
         initTasks()
         binding.rvTask.adapter = adapter
         binding.ibCollapse.setNoDoubleClickListener {
             vm.isCollapsed.value = true
-        }
-        (binding.root as FloatingDraggableLayout).setOnDragListener { _, offsetX, offsetY ->
-            offsetViewInWindow(offsetX.toInt(), offsetY.toInt())
-            vm.bubbleX = layoutParams.x
-            vm.bubbleY = layoutParams.y
         }
         binding.ibCollapse.doOnPreDraw {
             binding.ibRoute.translationX = -it.width.toFloat() - 8.dp
