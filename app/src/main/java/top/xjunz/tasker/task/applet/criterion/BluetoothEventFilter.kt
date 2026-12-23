@@ -28,12 +28,16 @@ class BluetoothEventFilter : Applet() {
             Event.EVENT_ON_BLUETOOTH_CONNECTED
         }
         val expected = values[0] as? String
-        val hit = runtime.events?.firstOrNull {
-            it.type == type && (expected == null ||
-                    it.getExtra<String>(DeviceEventDispatcher.EXTRA_BLUETOOTH_DEVICE_NAME) == expected)
-        } ?: return AppletResult.EMPTY_FAILURE
-        return AppletResult.succeeded(
-            hit.getExtra<String?>(DeviceEventDispatcher.EXTRA_BLUETOOTH_DEVICE_NAME)
-        )
+        val hit = runtime.events?.firstOrNull { it.type == type } ?: return AppletResult.EMPTY_FAILURE
+        val actual = hit.getExtra<String?>(DeviceEventDispatcher.EXTRA_BLUETOOTH_DEVICE_NAME)
+        // 1.4.7 ra/g.N: a non-matching device yields a failure carrying the actual device name
+        // (null name collapses to the empty failure).
+        return if (expected == null || expected == actual) {
+            AppletResult.succeeded(actual)
+        } else if (actual == null) {
+            AppletResult.EMPTY_FAILURE
+        } else {
+            AppletResult.failed(actual)
+        }
     }
 }
