@@ -363,6 +363,12 @@ class XTask : ValueRegistry() {
          * legacy task.
          */
         @SerialName("v") var version: Int = 0,
+
+        /** Author contact information (AutoTask 1.4.x). Part of the task checksum. */
+        @SerialName("aci") var authorContactInfo: String? = null,
+
+        /** Task id (AutoTask 1.4.x). Part of the task checksum. */
+        @SerialName("tid") var tid: String? = null,
     ) : Parcelable {
 
         inline val identifier get() = checksum.toString().md5.substring(0, 7)
@@ -378,7 +384,9 @@ class XTask : ValueRegistry() {
             parcel.readLong(),
             parcel.readString(),
             parcel.readByte() != 0.toByte(),
-            parcel.readInt()
+            parcel.readInt(),
+            parcel.readString(),
+            parcel.readString()
         )
 
         override fun writeToParcel(parcel: Parcel, flags: Int) {
@@ -391,6 +399,8 @@ class XTask : ValueRegistry() {
             parcel.writeString(author)
             parcel.writeByte(if (isPreload) 1 else 0)
             parcel.writeInt(version)
+            parcel.writeString(authorContactInfo)
+            parcel.writeString(tid)
         }
 
         override fun describeContents(): Int {

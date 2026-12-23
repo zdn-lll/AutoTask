@@ -77,36 +77,34 @@ class AppletDTO(
 
     private fun Boolean.toInt(): Int = if (this) 1 else 0
 
-    internal fun calculateChecksum(crc32: CRC32, prevVersionCode16: Boolean) {
-        crc32.apply {
-            update(id)
-            update(relation)
-            update(isEnabled.toInt())
-            update(isInverted.toInt())
-            if (prevVersionCode16) {
-                serialized?.let {
-                    update(it.toByteArray())
-                }
-            } else {
-                values?.forEach { (t, u) ->
-                    update(t)
-                    update(u.toByteArray())
-                }
+    internal fun calculateChecksum(crc32: CRC32, prevVersionCode16: Boolean, salted: Boolean = false) {
+        AppletChecksum.updateInt(crc32, id, salted)
+        AppletChecksum.updateInt(crc32, relation, salted)
+        AppletChecksum.updateInt(crc32, isEnabled.toInt(), salted)
+        AppletChecksum.updateInt(crc32, isInverted.toInt(), salted)
+        if (prevVersionCode16) {
+            serialized?.let {
+                AppletChecksum.updateBytes(crc32, it.toByteArray(), salted)
             }
-            referents?.forEach { (t, u) ->
-                update(t)
-                update(u.toByteArray())
+        } else {
+            values?.forEach { (t, u) ->
+                AppletChecksum.updateInt(crc32, t, salted)
+                AppletChecksum.updateBytes(crc32, u.toByteArray(), salted)
             }
-            references?.forEach { (t, u) ->
-                update(t)
-                update(u.toByteArray())
-            }
-            comment?.let {
-                update(it.toByteArray())
-            }
-            elements?.forEach {
-                it.calculateChecksum(crc32, prevVersionCode16)
-            }
+        }
+        referents?.forEach { (t, u) ->
+            AppletChecksum.updateInt(crc32, t, salted)
+            AppletChecksum.updateBytes(crc32, u.toByteArray(), salted)
+        }
+        references?.forEach { (t, u) ->
+            AppletChecksum.updateInt(crc32, t, salted)
+            AppletChecksum.updateBytes(crc32, u.toByteArray(), salted)
+        }
+        comment?.let {
+            AppletChecksum.updateBytes(crc32, it.toByteArray(), salted)
+        }
+        elements?.forEach {
+            it.calculateChecksum(crc32, prevVersionCode16, salted)
         }
     }
 
